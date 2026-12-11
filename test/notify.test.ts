@@ -281,8 +281,59 @@ describe('알림: 웹훅과 MCP events', () => {
     notifier().emit('security', '시험', '본문');
     const peek = (await call(client, 'list_unread_activity', { markRead: false })).data;
     assert.equal(peek.events.length, 1);
-    assert.equal((await call(client, 'list_unread_activity', {})).data.events[0].title, '시험');
+    assert.equal(peek.events[0].title, '시험');
+    // markRead=false여도(Meta Muse가 이렇게 부른다) 같은 연결은 같은 알림을 다시 받지 않는다. 웹 화면에서는 안 읽은 채로 남는다.
+    assert.equal((await call(client, 'list_unread_activity', { markRead: false })).data.events.length, 0);
+    assert.ok(
+      notifier()
+        .unread(100, false)
+        .events.some((e: J) => e.title === '시험'),
+    );
     await client.close();
+  });
+
+  it('안 읽은 알림은 연결마다 따로: 한 앱이 읽어도 다른 앱은 받고, 종류·프로필로 거르고, 자기 연결 알림은 빼고 준다', async () => {
+    const a = await connectAgent(app, 'read');
+    const b = await connectAgent(app, 'read');
+    await call(a.client, 'list_unread_activity', { limit: 100 });
+    await call(b.client, 'list_unread_activity', { limit: 100 });
+    const n = notifier();
+    n.emit('trade', '코인 추세20 KRW-BTC 체결', '매수', { symbol: 'KRW-BTC', profile: '코인 추세20' }, 'pt1');
+    n.emit('trade', '주식 RSI 005930 체결', '매수', { symbol: '005930' }, 'pt2'); // 예전 알림처럼 data에 프로필이 없다
+    n.emit('large_expense', '큰 지출 500,000원', '가구', {}, 'pt3');
+    const ra = (await call(a.client, 'list_unread_activity', { markRead: false })).data;
+    assert.deepEqual(
+      ra.events.map((e: J) => e.kind),
+      ['trade', 'trade', 'large_expense'],
+    );
+    assert.equal((await call(a.client, 'list_unread_activity', {})).data.events.length, 0, 'a는 다시 받지 않는다');
+    const onlyTrade = (await call(b.client, 'list_unread_activity', { profile: '주식 RSI' })).data;
+    assert.deepEqual(
+      onlyTrade.events.map((e: J) => e.title),
+      ['주식 RSI 005930 체결'],
+      'b는 a가 읽은 것과 상관없이 받는다',
+    );
+    assert.equal((await call(b.client, 'list_unread_activity', {})).data.events.length, 0, '거른 것도 지나간 것으로 친다');
+    n.emit('trade', '코인 추세20 KRW-ETH 체결', '매도', { symbol: 'KRW-ETH', profile: '코인 추세20' }, 'pt4');
+    n.emit('security', '인증 실패 5건', '...', {}, 'pt5');
+    const kinds = (await call(b.client, 'list_unread_activity', { kinds: ['security'] })).data;
+    assert.deepEqual(
+      kinds.events.map((e: J) => e.kind),
+      ['security'],
+    );
+    // 자기 자신이 연결된 알림은 그 앱에게 주지 않는다
+    const me = String(
+      (app.ledger.get("SELECT actor FROM activity WHERE action = 'tool:list_unread_activity' ORDER BY id DESC LIMIT 1") as J).actor,
+    ).slice(4);
+    n.emit('agent_connected', `외부 에이전트 연결: ${me}`, '...', { client: me }, 'pt6');
+    n.emit('agent_connected', '외부 에이전트 연결: Other', '...', { client: 'Other' }, 'pt7');
+    const own = (await call(a.client, 'list_unread_activity', { kinds: ['agent_connected'] })).data;
+    assert.deepEqual(
+      own.events.map((e: J) => e.data.client),
+      ['Other'],
+    );
+    await a.client.close();
+    await b.client.close();
   });
 
   it('연결 키: 만들고, MCP에 쓰고, 끊는다', async () => {

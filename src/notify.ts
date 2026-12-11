@@ -889,7 +889,7 @@ export class Notifier {
   private scanTrades(): number {
     if (!this.stateRoot || !existsSync(this.stateRoot)) return 0;
     // 기본 프로필의 봇은 `<종목>/`, 다른 프로필의 봇은 `p<번호>/<종목>/` 아래에 있다.
-    const logs: { key: string; label: string; symbol: string; file: string }[] = [];
+    const logs: { key: string; label: string; symbol: string; file: string; profile?: string }[] = [];
     for (const name of readdirSync(this.stateRoot).sort()) {
       const dir = join(this.stateRoot, name);
       if (!statSync(dir).isDirectory()) continue;
@@ -898,12 +898,19 @@ export class Notifier {
         const pr = this.L.get('SELECT name FROM paper_profiles WHERE id = ?', Number(m[1]));
         for (const sym of readdirSync(dir).sort()) {
           const f = join(dir, sym, 'events.log');
-          if (existsSync(f)) logs.push({ key: `${name}/${sym}`, label: `${pr ? pr.name : name} ${sym}`, symbol: sym, file: f });
+          if (existsSync(f))
+            logs.push({
+              key: `${name}/${sym}`,
+              label: `${pr ? pr.name : name} ${sym}`,
+              symbol: sym,
+              file: f,
+              ...(pr && { profile: String(pr.name) }),
+            });
         }
       } else if (existsSync(join(dir, 'events.log'))) logs.push({ key: name, label: name, symbol: name, file: join(dir, 'events.log') });
     }
     let made = 0;
-    for (const { key: logKey, label, symbol, file: f } of logs) {
+    for (const { key: logKey, label, symbol, file: f, profile } of logs) {
       const key = `cursor_trade:${logKey}`;
       const stored = this.get(key);
       const pos = stored === null ? -1 : Number.parseInt(stored, 10);
@@ -930,7 +937,7 @@ export class Notifier {
             'trade',
             `${label} 체결`,
             line.trim().slice(0, 300),
-            { symbol, line: line.trim().slice(0, 300) },
+            { symbol, line: line.trim().slice(0, 300), ...(profile && { profile }) },
             `trade:${createHash('sha1').update(`${logKey}:${line}`).digest('hex')}`,
           )
             ? 1
@@ -1043,21 +1050,67 @@ export class Notifier {
   }
 
   /** 웹훅이 없는 앱(Meta Muse 예약 작업)용: 아직 안 읽은 알림을 오래된 것부터. 기본으로 읽음 표시를 한다. */
-  unread(limit = 20, markRead = true) {
+  /**
+   * 안 읽은 알림. MCP 연결(subscriber)마다 읽은 자리를 따로 둔다: 한 앱이 읽어도 다른 앱에서는 그대로 새 알림이고,
+   * 같은 앱은 같은 알림을 두 번 받지 않는다. 그 앱 자신이 연결된 일(agent_connected)은 그 앱에게 보내지 않는다.
+   * 연결의 자리는 markRead와 상관없이 늘 옮긴다(Meta Muse는 markRead=false로 부른다. 그래도 같은 알림을 다시 받지 않게).
+   * markRead는 주인 전체의 읽음 표시(웹 화면, 연결 없는 호출)만 정한다.
+   */
+  unread(limit = 20, markRead = true, o: { subscriber?: string | null; app?: string | null; kinds?: string[]; profile?: string } = {}) {
     const n = Math.min(Math.max(limit, 1), 100);
-    const rows = this.store.unread(OWNER, n);
-    if (markRead)
+    const want = (e: NotifyEvent) => {
+      const v = this.eventView(e);
+      if (o.kinds?.length && !o.kinds.includes(v.kind)) return false;
+      if (o.profile) {
+        if (v.kind !== 'trade') return false;
+        const p = (v.data as { profile?: string }).profile;
+        if (p ? p !== o.profile : !v.title.startsWith(`${o.profile} `)) return false;
+      }
+      if (o.app && v.kind === 'agent_connected' && (v.data as { client?: string }).client === o.app) return false;
+      return true;
+    };
+    if (!o.subscriber) {
+      const rows = this.store.unread(OWNER, 500).filter(want).slice(0, n);
+      if (markRead)
+        this.store.markRead(
+          rows.map((r) => r.id),
+          nowIso(this.now()),
+        );
+      return { events: rows.map((r) => this.unreadView(r)), more: rows.length === n };
+    }
+    const key = `read_pos:${o.subscriber}`;
+    const pos = JSON.parse(this.get(key) ?? 'null') as { at: string; ids: string[] } | null;
+    // 처음 읽는 연결은 지난 하루치부터 본다(그 전 알림이 한꺼번에 쏟아지지 않게).
+    const since = pos?.at ?? new Date(this.now().getTime() - 86_400_000).toISOString();
+    const seen = new Set(pos?.ids ?? []);
+    const fresh = this.store
+      .recentEvents(OWNER, 1000)
+      .filter((e) => e.type !== 'test' && (e.createdAt > since || (e.createdAt === since && !seen.has(e.id))))
+      .sort((x, y) => x.createdAt.localeCompare(y.createdAt) || x.id.localeCompare(y.id));
+    const wanted = fresh.filter(want);
+    const rows = wanted.slice(0, n);
+    const more = wanted.length > n;
+    if (markRead && rows.length)
       this.store.markRead(
         rows.map((r) => r.id),
         nowIso(this.now()),
       );
-    return {
-      events: rows.map((r) => {
-        const v = this.eventView(r);
-        return { id: v.id, kind: v.kind, title: v.title, text: v.text, data: v.data, created_at: v.created_at, kind_label: v.kind_label };
-      }),
-      more: rows.length === n,
-    };
+    if (fresh.length) {
+      // 다 보여 줬으면 끝까지, 남았으면 마지막으로 보여 준 것까지 지나간 것으로 친다(거른 종류도 함께 지나간다).
+      const upto = (more ? rows.at(-1) : fresh.at(-1)) as NotifyEvent;
+      const upIdx = fresh.indexOf(upto);
+      const same = fresh
+        .slice(0, upIdx + 1)
+        .filter((e) => e.createdAt === upto.createdAt)
+        .map((e) => e.id);
+      this.set(key, JSON.stringify({ at: upto.createdAt, ids: upto.createdAt === pos?.at ? [...seen, ...same] : same }));
+    }
+    return { events: rows.map((r) => this.unreadView(r)), more };
+  }
+
+  private unreadView(r: NotifyEvent) {
+    const v = this.eventView(r);
+    return { id: v.id, kind: v.kind, title: v.title, text: v.text, data: v.data, created_at: v.created_at, kind_label: v.kind_label };
   }
 
   history(limit = 50) {

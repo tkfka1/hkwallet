@@ -45,6 +45,8 @@ export interface Ctx extends Services {
   ledger: Ledger;
   actor: string;
   ip?: string | null;
+  /** MCP로 부른 연결(`grant:<id>`, `key:<id>`). 웹·CLI에서 부르면 없다 */
+  subscriber?: string | null;
 }
 
 export class ToolError extends Error {
@@ -148,7 +150,7 @@ export class Registry {
   }
 
   /** 도구를 실행한다. null 인자는 빠진 것으로 본다(화면이 비운 칸을 null로 보낸다). */
-  async call(name: string, rawArgs: unknown, actor: string, ip?: string | null): Promise<unknown> {
+  async call(name: string, rawArgs: unknown, actor: string, ip?: string | null, subscriber?: string | null): Promise<unknown> {
     const channel = actor.split(':', 1)[0] as string;
     const t0 = performance.now();
     const ms = () => Math.round(performance.now() - t0);
@@ -171,7 +173,10 @@ export class Registry {
       let result: unknown;
       try {
         result = toJsonable(
-          await (tool.handler as (c: Ctx, a: unknown) => unknown)({ ledger: this.ledger, ...this.svc, actor, ip: ip ?? null }, parsed.data),
+          await (tool.handler as (c: Ctx, a: unknown) => unknown)(
+            { ledger: this.ledger, ...this.svc, actor, ip: ip ?? null, subscriber: subscriber ?? null },
+            parsed.data,
+          ),
         );
       } catch (e) {
         if (e instanceof LedgerError) throw new ToolError(e.message);

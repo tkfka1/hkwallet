@@ -68,7 +68,7 @@ export function createMcpServer(registry: Registry, caller: Caller, version: str
             const r = await registry.svc.agent.cliTool(caller.turn, t.name, (args ?? {}) as Record<string, unknown>);
             return { isError: !r.ok, content: [{ type: 'text' as const, text: JSON.stringify(r.result).slice(0, 60000) }] };
           }
-          const result = await registry.call(t.name, args, caller.actor, caller.ip);
+          const result = await registry.call(t.name, args, caller.actor, caller.ip, caller.subscriber);
           const structured: Record<string, unknown> = Array.isArray(result)
             ? { items: result }
             : result && typeof result === 'object'
