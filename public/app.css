@@ -46,3 +46,5 @@ a.hk-chip { text-decoration: none; }
 .hkw-chart__line--hold { stroke: var(--hk-color-fg-subtle); stroke-dasharray: 5 4; stroke-width: 2; }
 .hkw-legend--line::before { background: var(--hk-color-accent-bg); }
 .hkw-legend--hold::before { background: var(--hk-color-fg-subtle); }
+/* hkaiservice 0.5.1: 숨긴 라벨이 페이지 기준으로 놓이면 폰에서 화면 전체가 스크롤된다. 바로 위 부모를 기준으로 삼는다. */
+:where(.hk-main, .hk-dialog) :has(> .hk-visually-hidden) { position: relative; }

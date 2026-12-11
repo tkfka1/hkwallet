@@ -18,4 +18,4 @@ hkwallet은 [hkaimcp 표준 스택](https://github.com/tkfka1/hkaimcp/blob/main/
 - 모든 요청은 활동 기록에 남기되 비밀값은 남기지 않는다. 상태를 바꾸는 웹 요청은 같은 Origin만 받는다.
 - 실제 주문 API는 부르지 않는다. 모의투자와 자동매매는 가상 체결이다.
 - 실제 거래·잔고, API 키, AI 로그인 정보, 운영 주소를 코드·테스트·문서에 넣지 않는다. 시험 데이터는 지어낸 값만 쓴다.
-- 끝내기 전에 `npm run check`가 통과해야 한다. 새 동작에는 `test/`에 시험을 더한다.
+- 끝내기 전에 `npm run check`가 통과해야 한다. MCP·OAuth를 바꿨으면 서버를 띄워 `npx hkaimcp check <주소>/mcp --register --strict`도 통과시킨다(CI가 같은 검사를 한다). 새 동작에는 `test/`에 시험을 더한다.

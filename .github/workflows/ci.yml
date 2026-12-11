@@ -19,6 +19,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: hkaimcp check (MCP and OAuth conformance)
+        run: |
+          export HKWALLET_DATA_DIR=$RUNNER_TEMP/chk HKWALLET_WEB_ORIGIN=http://127.0.0.1:8788 PORT=8788
+          node src/main.ts > $RUNNER_TEMP/server.log 2>&1 &
+          B=http://127.0.0.1:8788
+          for i in $(seq 1 30); do curl -fs $B/healthz >/dev/null && break; sleep 1; done
+          curl -fs -c /tmp/chk -o /dev/null -H "Origin: $B" -d 'password=ci-check-password&confirm=ci-check-password&next=/' $B/setup
+          export HKAIMCP_TOKEN=$(curl -fs -b /tmp/chk -H "Origin: $B" -H 'Content-Type: application/json' -d '{"name":"ci"}' $B/api/v1/keys | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).key))")
+          npx hkaimcp check $B/mcp --register --strict
       - name: Start with demo data
         run: |
           export HKWALLET_DATA_DIR=$RUNNER_TEMP/data HKWALLET_WEB_ORIGIN=http://127.0.0.1:8787

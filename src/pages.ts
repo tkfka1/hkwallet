@@ -19,12 +19,12 @@ export const MESSAGE_CSP = BASE_CSP;
 export const APP_CSP =
   "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; style-src-attr 'unsafe-inline'; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 
-const HK_CSS = 'https://cdn.jsdelivr.net/gh/tkfka1/hkaiservice@v0.4.3/dist/hkaiservice.css';
-const HK_CSS_SRI = 'sha384-McsBaPAEdrZkG6AbvU+yp/HaKuTvPlfuBtt6xOnvay39DN9eH9ergw+vTxdo5dSs';
+const HK_CSS = 'https://cdn.jsdelivr.net/gh/tkfka1/hkaiservice@v0.5.3/dist/hkaiservice.css';
+const HK_CSS_SRI = 'sha384-k9kprV01kVddzfIcyGh2X+xfmqon5E5OJrTvGSGJ+00BK738DjxANTcY4cdJhZgp';
 
 function page(title: string, body: string): string {
   return `<!doctype html>
-<html lang="ko">
+<html lang="ko" data-accent="sage">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

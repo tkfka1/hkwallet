@@ -1470,7 +1470,7 @@ routes.settings = {
               <label><input type="radio" name="density" value="compact" data-hk-density checked>촘촘하게</label></fieldset></div>
           <div class="hk-setting"><span class="hk-setting__label" id="lbl-accent">테마 색</span>
             <fieldset class="hk-swatches" aria-labelledby="lbl-accent"><legend class="hk-visually-hidden">테마 색</legend>
-              ${[["green", "그린"], ["blue", "블루"], ["teal", "틸"], ["orange", "오렌지"], ["pink", "핑크"], ["graphite", "그래파이트"]].map(([v, t]) =>
+              ${[["sage", "세이지"], ["classic", "클래식 블루"], ["peri", "페리"], ["mocha", "모카"], ["magenta", "마젠타"], ["graphite", "그래파이트"]].map(([v, t]) =>
                 `<label class="hk-swatch" style="--_swatch: var(--hk-swatch-${v})"><input type="radio" name="accent" value="${v}" data-hk-accent><span>${t}</span></label>`).join("")}
             </fieldset></div>
         </div>
