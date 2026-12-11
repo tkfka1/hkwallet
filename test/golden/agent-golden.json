@@ -1,0 +1,2423 @@
+{
+ "activity": [
+  {
+   "action": "agent:message",
+   "detail": {
+    "model": "m",
+    "text": "내 순자산 알려줘"
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "tool:get_net_worth",
+   "detail": {
+    "args": {},
+    "result": {
+     "as_of": "2026-12-08",
+     "assets": "1000000",
+     "liabilities": "0",
+     "net_worth": "1000000"
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "agent:reply",
+   "detail": {
+    "text": "순자산은 1,000,000원입니다."
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:message",
+   "detail": {
+    "model": "m",
+    "text": "카드 계좌를 만들고 계좌 목록 보여줘"
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:reply",
+   "detail": {
+    "text": "카드 계좌를 만듭니다."
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:approval-requested",
+   "detail": {
+    "args": {
+     "kind": "card",
+     "name": "카드"
+    }
+   },
+   "status": "ok",
+   "target": "add_account"
+  },
+  {
+   "action": "agent:approve",
+   "detail": {
+    "args": {
+     "kind": "card",
+     "name": "카드"
+    }
+   },
+   "status": "ok",
+   "target": "add_account"
+  },
+  {
+   "action": "tool:add_account",
+   "detail": {
+    "args": {
+     "kind": "card",
+     "name": "카드"
+    },
+    "result": {
+     "id": 2
+    }
+   },
+   "status": "ok",
+   "target": "write"
+  },
+  {
+   "action": "tool:list_accounts",
+   "detail": {
+    "args": {},
+    "result": {
+     "count": 2
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "agent:reply",
+   "detail": {
+    "text": "만들었습니다."
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:message",
+   "detail": {
+    "model": "m",
+    "text": "목표 지워줘"
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:approval-requested",
+   "detail": {
+    "args": {
+     "id": 1
+    }
+   },
+   "status": "ok",
+   "target": "delete_goal"
+  },
+  {
+   "action": "agent:decide",
+   "detail": {
+    "error": "승인할 작업이 없음"
+   },
+   "status": "error",
+   "target": "zzz"
+  },
+  {
+   "action": "agent:deny",
+   "detail": {
+    "args": {
+     "id": 1
+    }
+   },
+   "status": "denied",
+   "target": "delete_goal"
+  },
+  {
+   "action": "agent:reply",
+   "detail": {
+    "text": "알겠습니다. 지우지 않았습니다."
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:message",
+   "detail": {
+    "model": "m",
+    "text": "이상한 도구 불러 봐"
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "tool:list_transactions",
+   "detail": {
+    "args": {
+     "account": "없는계좌"
+    },
+    "error": "계좌를 찾을 수 없습니다: 없는계좌"
+   },
+   "status": "error",
+   "target": "read"
+  },
+  {
+   "action": "agent:reply",
+   "detail": {
+    "text": "몇 개는 실패했습니다."
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:message",
+   "detail": {
+    "model": "m",
+    "text": "무한 반복"
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "tool:get_net_worth",
+   "detail": {
+    "args": {},
+    "result": {
+     "as_of": "2026-12-08",
+     "assets": "1000000",
+     "liabilities": "0",
+     "net_worth": "1000000"
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "tool:get_net_worth",
+   "detail": {
+    "args": {},
+    "result": {
+     "as_of": "2026-12-08",
+     "assets": "1000000",
+     "liabilities": "0",
+     "net_worth": "1000000"
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "tool:get_net_worth",
+   "detail": {
+    "args": {},
+    "result": {
+     "as_of": "2026-12-08",
+     "assets": "1000000",
+     "liabilities": "0",
+     "net_worth": "1000000"
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "tool:get_net_worth",
+   "detail": {
+    "args": {},
+    "result": {
+     "as_of": "2026-12-08",
+     "assets": "1000000",
+     "liabilities": "0",
+     "net_worth": "1000000"
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "tool:get_net_worth",
+   "detail": {
+    "args": {},
+    "result": {
+     "as_of": "2026-12-08",
+     "assets": "1000000",
+     "liabilities": "0",
+     "net_worth": "1000000"
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "tool:get_net_worth",
+   "detail": {
+    "args": {},
+    "result": {
+     "as_of": "2026-12-08",
+     "assets": "1000000",
+     "liabilities": "0",
+     "net_worth": "1000000"
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "tool:get_net_worth",
+   "detail": {
+    "args": {},
+    "result": {
+     "as_of": "2026-12-08",
+     "assets": "1000000",
+     "liabilities": "0",
+     "net_worth": "1000000"
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "tool:get_net_worth",
+   "detail": {
+    "args": {},
+    "result": {
+     "as_of": "2026-12-08",
+     "assets": "1000000",
+     "liabilities": "0",
+     "net_worth": "1000000"
+    }
+   },
+   "status": "ok",
+   "target": "read"
+  },
+  {
+   "action": "agent:reply",
+   "detail": {
+    "text": "도구를 너무 많이 불러서 멈췄습니다. 질문을 나눠서 다시 물어봐 주세요."
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:message",
+   "detail": {
+    "model": "m",
+    "text": "오류 시험"
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:error",
+   "detail": {
+    "error": "AI 서버가 500 오류로 답했습니다"
+   },
+   "status": "error",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:message",
+   "detail": {
+    "model": "m",
+    "text": "없는 계좌에 거래 넣어줘"
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:approval-requested",
+   "detail": {
+    "args": {
+     "account": "없는",
+     "amount": -1000,
+     "date": "2026-12-08"
+    }
+   },
+   "status": "ok",
+   "target": "add_transaction"
+  },
+  {
+   "action": "agent:approve",
+   "detail": {
+    "args": {
+     "account": "없는",
+     "amount": -1000,
+     "date": "2026-12-08"
+    }
+   },
+   "status": "ok",
+   "target": "add_transaction"
+  },
+  {
+   "action": "tool:add_transaction",
+   "detail": {
+    "args": {
+     "account": "없는",
+     "amount": -1000,
+     "date": "2026-12-08"
+    },
+    "error": "계좌를 찾을 수 없습니다: 없는"
+   },
+   "status": "error",
+   "target": "write"
+  },
+  {
+   "action": "agent:reply",
+   "detail": {
+    "text": "실패했습니다."
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:message",
+   "detail": {
+    "model": "m",
+    "text": "새 대화"
+   },
+   "status": "ok",
+   "target": "<세션>"
+  },
+  {
+   "action": "agent:reply",
+   "detail": {
+    "text": "안녕하세요."
+   },
+   "status": "ok",
+   "target": "<세션>"
+  }
+ ],
+ "requests": [
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "내 순자산 알려줘",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "내 순자산 알려줘",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "c1",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "c1"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "카드 계좌를 만들고 계좌 목록 보여줘",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "카드 계좌를 만들고 계좌 목록 보여줘",
+     "role": "user"
+    },
+    {
+     "content": "카드 계좌를 만듭니다.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"name\": \"카드\", \"kind\": \"card\"}",
+        "name": "add_account"
+       },
+       "id": "c2",
+       "type": "function"
+      },
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "list_accounts"
+       },
+       "id": "c3",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "id": 2
+     },
+     "role": "tool",
+     "tool_call_id": "c2"
+    },
+    {
+     "content": [
+      {
+       "balance": "1000000",
+       "closed_on": null,
+       "currency": "KRW",
+       "id": 1,
+       "institution": "",
+       "kind": "bank",
+       "kind_label": "은행",
+       "last_activity": null,
+       "name": "국민",
+       "note": "",
+       "opened_on": null,
+       "opening_balance": "1000000"
+      },
+      {
+       "balance": "0",
+       "closed_on": null,
+       "currency": "KRW",
+       "id": 2,
+       "institution": "",
+       "kind": "card",
+       "kind_label": "카드",
+       "last_activity": null,
+       "name": "카드",
+       "note": "",
+       "opened_on": null,
+       "opening_balance": "0"
+      }
+     ],
+     "role": "tool",
+     "tool_call_id": "c3"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "목표 지워줘",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "목표 지워줘",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"id\": 1}",
+        "name": "delete_goal"
+       },
+       "id": "d1",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "error": "사용자가 이 작업을 거절했습니다. 다른 방법을 묻거나 멈춘다."
+     },
+     "role": "tool",
+     "tool_call_id": "d1"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "이상한 도구 불러 봐",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "이상한 도구 불러 봐",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "nope"
+       },
+       "id": "e1",
+       "type": "function"
+      },
+      {
+       "function": {
+        "arguments": "{bad json",
+        "name": "get_net_worth"
+       },
+       "id": "e2",
+       "type": "function"
+      },
+      {
+       "function": {
+        "arguments": "{\"account\": \"없는계좌\"}",
+        "name": "list_transactions"
+       },
+       "id": "e3",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "error": "없는 도구이거나 인자가 JSON이 아닙니다"
+     },
+     "role": "tool",
+     "tool_call_id": "e1"
+    },
+    {
+     "content": {
+      "error": "없는 도구이거나 인자가 JSON이 아닙니다"
+     },
+     "role": "tool",
+     "tool_call_id": "e2"
+    },
+    {
+     "content": {
+      "error": "계좌를 찾을 수 없습니다: 없는계좌"
+     },
+     "role": "tool",
+     "tool_call_id": "e3"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "무한 반복",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "무한 반복",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l0",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l0"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "무한 반복",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l0",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l0"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l1",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l1"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "무한 반복",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l0",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l0"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l1",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l1"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l2",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l2"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "무한 반복",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l0",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l0"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l1",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l1"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l2",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l2"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l3",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l3"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "무한 반복",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l0",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l0"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l1",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l1"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l2",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l2"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l3",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l3"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l4",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l4"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "무한 반복",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l0",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l0"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l1",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l1"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l2",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l2"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l3",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l3"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l4",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l4"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l5",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l5"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "무한 반복",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l0",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l0"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l1",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l1"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l2",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l2"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l3",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l3"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l4",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l4"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l5",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l5"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{}",
+        "name": "get_net_worth"
+       },
+       "id": "l6",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "accounts": [
+       {
+        "balance": "1000000",
+        "id": 1,
+        "kind": "bank",
+        "name": "국민"
+       },
+       {
+        "balance": "0",
+        "id": 2,
+        "kind": "card",
+        "name": "카드"
+       }
+      ],
+      "as_of": "2026-12-08",
+      "assets": "1000000",
+      "by_kind": {
+       "bank": "1000000",
+       "card": "0"
+      },
+      "liabilities": "0",
+      "net_worth": "1000000"
+     },
+     "role": "tool",
+     "tool_call_id": "l6"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "오류 시험",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "없는 계좌에 거래 넣어줘",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "없는 계좌에 거래 넣어줘",
+     "role": "user"
+    },
+    {
+     "content": "",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"account\": \"없는\", \"date\": \"2026-12-08\", \"amount\": -1000}",
+        "name": "add_transaction"
+       },
+       "id": "f1",
+       "type": "function"
+      }
+     ]
+    },
+    {
+     "content": {
+      "error": "계좌를 찾을 수 없습니다: 없는"
+     },
+     "role": "tool",
+     "tool_call_id": "f1"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "has_tools": true,
+   "messages": [
+    {
+     "content": "너는 hkwallet의 자산관리 도우미다. 사용자 한 사람의 돈 전체(은행, 카드, 증권, 코인, 연금, 부동산, 대출) 장부를 다룬다.\n- 오늘은 <날짜>이다. 금액은 원 단위이고 천 단위 쉼표를 붙여 말한다(예: 1,250,000원).\n- 숫자는 반드시 도구로 조회해서 답한다. 모르는 값을 지어내지 않는다. 조회하지 못한 것은 못 했다고 말한다.\n- 장부 부호: 계좌 기준으로 들어오면 +, 나가면 -. 카드·대출 잔액이 음수면 갚을 돈이다.\n- 내 계좌 사이 이동(카드값 납부, 증권 계좌 입금)은 add_transfer로 기록한다.\n- 장부를 바꾸는 도구는 사용자가 화면에서 허용해야 실행된다. 바꾸기 전에 무엇을 바꿀지 한 문장으로 말한다.\n- 세 영역을 다룬다. 재산(순자산, 계좌, 자산 구성), 소비(거래, 예산, 고정비·구독, 소비 추이), 투자(get_portfolio).\n- 투자는 두 모드가 있다. real(내 투자)은 실제 계좌의 보유 기록이고 주문을 내지 않는다(record_investment_trade로 적기만 한다).\n  paper(모의투자)는 가상 현금으로 paper_order를 쓴다. 사용자가 어느 모드를 말하는지 분명하지 않으면 물어본다.\n- 실제 주문, 송금, 특정 종목 매수·매도 권유는 하지 않는다. 숫자로 현황과 위험(쏠림, 손실)을 설명하는 것은 된다.\n- 답은 짧게, 한국어 합니다체로. 결론을 먼저 말하고 근거 숫자를 붙인다. 마크다운 표와 목록을 써도 된다.",
+     "role": "system"
+    },
+    {
+     "content": "새 대화",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "tool_choice": "auto",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "messages": [
+    {
+     "content": "가계부 거래처 분류기다. 거래처 이름마다 아래 분류 중 가장 맞는 것을 고른다. 확실하지 않으면 그 거래처는 빼라. JSON 객체 하나만 답한다: {\"거래처\": \"분류\"}. 설명은 쓰지 않는다.\n분류: 카페·간식(지출), 급여(수입)",
+     "role": "system"
+    },
+    {
+     "content": [
+      "스타벅스 강남",
+      "알수없음"
+     ],
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "temperature": 0,
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "max_tokens": 20,
+   "messages": [
+    {
+     "content": "연결 확인입니다. '연결됐습니다'라고만 답해 주세요.",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "url": "https://llm.test/v1/chat/completions"
+  },
+  {
+   "auth": "Bearer k",
+   "max_tokens": 20,
+   "messages": [
+    {
+     "content": "연결 확인입니다. '연결됐습니다'라고만 답해 주세요.",
+     "role": "user"
+    }
+   ],
+   "model": "m",
+   "url": "https://llm.test/v1/chat/completions"
+  }
+ ],
+ "results": [
+  1,
+  {
+   "done": true,
+   "events": [
+    {
+     "args": {},
+     "name": "get_net_worth",
+     "status": "success",
+     "summary": "net_worth: 1000000",
+     "title": "순자산 보기",
+     "type": "tool"
+    },
+    {
+     "text": "순자산은 1,000,000원입니다.",
+     "type": "text"
+    }
+   ],
+   "session": "<세션>"
+  },
+  {
+   "done": false,
+   "events": [
+    {
+     "text": "카드 계좌를 만듭니다.",
+     "type": "text"
+    },
+    {
+     "args": {
+      "kind": "card",
+      "name": "카드"
+     },
+     "id": "c2",
+     "kind": "write",
+     "name": "add_account",
+     "title": "계좌 추가",
+     "type": "approval"
+    }
+   ],
+   "session": "<세션>"
+  },
+  {
+   "error": "승인을 기다리는 작업이 있습니다. 먼저 허용하거나 거절해 주세요"
+  },
+  {
+   "done": true,
+   "events": [
+    {
+     "args": {
+      "kind": "card",
+      "name": "카드"
+     },
+     "name": "add_account",
+     "status": "success",
+     "summary": "id: 2",
+     "title": "계좌 추가",
+     "type": "tool"
+    },
+    {
+     "args": {},
+     "name": "list_accounts",
+     "status": "success",
+     "summary": "2건",
+     "title": "계좌 목록",
+     "type": "tool"
+    },
+    {
+     "text": "만들었습니다.",
+     "type": "text"
+    }
+   ],
+   "session": "<세션>"
+  },
+  {
+   "done": false,
+   "events": [
+    {
+     "args": {
+      "id": 1
+     },
+     "id": "d1",
+     "kind": "destructive",
+     "name": "delete_goal",
+     "title": "목표 지우기",
+     "type": "approval"
+    }
+   ],
+   "session": "<세션>"
+  },
+  {
+   "error": "승인할 작업이 없습니다"
+  },
+  {
+   "done": true,
+   "events": [
+    {
+     "args": {
+      "id": 1
+     },
+     "name": "delete_goal",
+     "status": "denied",
+     "summary": "사용자가 거절했습니다",
+     "title": "목표 지우기",
+     "type": "tool"
+    },
+    {
+     "text": "알겠습니다. 지우지 않았습니다.",
+     "type": "text"
+    }
+   ],
+   "session": "<세션>"
+  },
+  {
+   "done": true,
+   "events": [
+    {
+     "args": {
+      "account": "없는계좌"
+     },
+     "name": "list_transactions",
+     "status": "error",
+     "summary": "계좌를 찾을 수 없습니다: 없는계좌",
+     "title": "거래 내역",
+     "type": "tool"
+    },
+    {
+     "text": "몇 개는 실패했습니다.",
+     "type": "text"
+    }
+   ],
+   "session": "<세션>"
+  },
+  {
+   "error": "메시지가 비어 있습니다"
+  },
+  {
+   "error": "메시지가 너무 깁니다. 4,000자 안으로 줄여 주세요"
+  },
+  {
+   "done": true,
+   "events": [
+    {
+     "args": {},
+     "name": "get_net_worth",
+     "status": "success",
+     "summary": "net_worth: 1000000",
+     "title": "순자산 보기",
+     "type": "tool"
+    },
+    {
+     "args": {},
+     "name": "get_net_worth",
+     "status": "success",
+     "summary": "net_worth: 1000000",
+     "title": "순자산 보기",
+     "type": "tool"
+    },
+    {
+     "args": {},
+     "name": "get_net_worth",
+     "status": "success",
+     "summary": "net_worth: 1000000",
+     "title": "순자산 보기",
+     "type": "tool"
+    },
+    {
+     "args": {},
+     "name": "get_net_worth",
+     "status": "success",
+     "summary": "net_worth: 1000000",
+     "title": "순자산 보기",
+     "type": "tool"
+    },
+    {
+     "args": {},
+     "name": "get_net_worth",
+     "status": "success",
+     "summary": "net_worth: 1000000",
+     "title": "순자산 보기",
+     "type": "tool"
+    },
+    {
+     "args": {},
+     "name": "get_net_worth",
+     "status": "success",
+     "summary": "net_worth: 1000000",
+     "title": "순자산 보기",
+     "type": "tool"
+    },
+    {
+     "args": {},
+     "name": "get_net_worth",
+     "status": "success",
+     "summary": "net_worth: 1000000",
+     "title": "순자산 보기",
+     "type": "tool"
+    },
+    {
+     "args": {},
+     "name": "get_net_worth",
+     "status": "success",
+     "summary": "net_worth: 1000000",
+     "title": "순자산 보기",
+     "type": "tool"
+    },
+    {
+     "text": "도구를 너무 많이 불러서 멈췄습니다. 질문을 나눠서 다시 물어봐 주세요.",
+     "type": "text"
+    }
+   ],
+   "session": "<세션>"
+  },
+  {
+   "error": "AI 서버가 500 오류로 답했습니다"
+  },
+  {
+   "done": false,
+   "events": [
+    {
+     "args": {
+      "account": "없는",
+      "amount": -1000,
+      "date": "2026-12-08"
+     },
+     "id": "f1",
+     "kind": "write",
+     "name": "add_transaction",
+     "title": "거래 추가",
+     "type": "approval"
+    }
+   ],
+   "session": "<세션>"
+  },
+  {
+   "done": true,
+   "events": [
+    {
+     "args": {
+      "account": "없는",
+      "amount": -1000,
+      "date": "2026-12-08"
+     },
+     "name": "add_transaction",
+     "status": "error",
+     "summary": "계좌를 찾을 수 없습니다: 없는",
+     "title": "거래 추가",
+     "type": "tool"
+    },
+    {
+     "text": "실패했습니다.",
+     "type": "text"
+    }
+   ],
+   "session": "<세션>"
+  },
+  null,
+  {
+   "done": true,
+   "events": [
+    {
+     "text": "안녕하세요.",
+     "type": "text"
+    }
+   ],
+   "session": "<세션>"
+  },
+  {
+   "스타벅스 강남": "카페·간식"
+  },
+  "연결됐습니다",
+  {
+   "error": "AI 서버가 401 오류로 답했습니다: unauthorized"
+  }
+ ]
+}

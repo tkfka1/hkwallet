@@ -1,0 +1,2240 @@
+{
+ "queries": {
+  "accounts_all": [
+   {
+    "balance": "9030584.40",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 1,
+    "institution": "국민은행",
+    "kind": "bank",
+    "kind_label": "은행",
+    "last_activity": "2026-12-01",
+    "name": "국민 입출금",
+    "note": "",
+    "opened_on": "2026-01-01",
+    "opening_balance": "1000000"
+   },
+   {
+    "balance": "50000",
+    "closed_on": "2026-11-15",
+    "currency": "KRW",
+    "id": 5,
+    "institution": "우리은행",
+    "kind": "bank",
+    "kind_label": "은행",
+    "last_activity": null,
+    "name": "옛 통장",
+    "note": "정리 예정",
+    "opened_on": "2025-01-01",
+    "opening_balance": "50000"
+   },
+   {
+    "balance": "1300000",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 3,
+    "institution": "토스증권",
+    "kind": "brokerage",
+    "kind_label": "증권",
+    "last_activity": "2026-11-10",
+    "name": "토스증권",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "-439900",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 2,
+    "institution": "신한카드",
+    "kind": "card",
+    "kind_label": "카드",
+    "last_activity": "2026-12-03",
+    "name": "신한카드",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "777",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 6,
+    "institution": "",
+    "kind": "cash",
+    "kind_label": "현금",
+    "last_activity": null,
+    "name": "미래 계좌",
+    "note": "",
+    "opened_on": "2027-01-01",
+    "opening_balance": "777"
+   },
+   {
+    "balance": "-100000000",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 4,
+    "institution": "",
+    "kind": "loan",
+    "kind_label": "대출",
+    "last_activity": null,
+    "name": "주담대",
+    "note": "",
+    "opened_on": "2026-03-01",
+    "opening_balance": "-100000000"
+   }
+  ],
+  "accounts_open": [
+   {
+    "balance": "9030584.40",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 1,
+    "institution": "국민은행",
+    "kind": "bank",
+    "kind_label": "은행",
+    "last_activity": "2026-12-01",
+    "name": "국민 입출금",
+    "note": "",
+    "opened_on": "2026-01-01",
+    "opening_balance": "1000000"
+   },
+   {
+    "balance": "1300000",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 3,
+    "institution": "토스증권",
+    "kind": "brokerage",
+    "kind_label": "증권",
+    "last_activity": "2026-11-10",
+    "name": "토스증권",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "-439900",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 2,
+    "institution": "신한카드",
+    "kind": "card",
+    "kind_label": "카드",
+    "last_activity": "2026-12-03",
+    "name": "신한카드",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "777",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 6,
+    "institution": "",
+    "kind": "cash",
+    "kind_label": "현금",
+    "last_activity": null,
+    "name": "미래 계좌",
+    "note": "",
+    "opened_on": "2027-01-01",
+    "opening_balance": "777"
+   },
+   {
+    "balance": "-100000000",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 4,
+    "institution": "",
+    "kind": "loan",
+    "kind_label": "대출",
+    "last_activity": null,
+    "name": "주담대",
+    "note": "",
+    "opened_on": "2026-03-01",
+    "opening_balance": "-100000000"
+   }
+  ],
+  "audit_actions": [
+   "add_account",
+   "add_account",
+   "add_account",
+   "add_account",
+   "add_account",
+   "add_account",
+   "update_account",
+   "add_category",
+   "add_rule",
+   "add_rule",
+   "add_rule",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transaction",
+   "add_transfer",
+   "update_transaction",
+   "update_transaction",
+   "set_category",
+   "set_category",
+   "set_valuation",
+   "set_valuation",
+   "set_valuation",
+   "set_budget",
+   "set_budget",
+   "set_budget",
+   "set_budget",
+   "close_account",
+   "import_csv",
+   "import_csv",
+   "import_csv",
+   "import_csv",
+   "import_csv",
+   "import_csv"
+  ],
+  "cashflow": {
+   "2026-09": {
+    "categories": [],
+    "expense": "0",
+    "income": "0",
+    "month": "2026-09",
+    "net": "0",
+    "transactions": 0
+   },
+   "2026-10": {
+    "categories": [
+     {
+      "amount": "-89000",
+      "budget": null,
+      "category": "쇼핑",
+      "remaining": null
+     },
+     {
+      "amount": "-55000",
+      "budget": "-500000",
+      "category": "식비",
+      "remaining": "445000"
+     },
+     {
+      "amount": "-33000",
+      "budget": null,
+      "category": "미분류 지출",
+      "remaining": null
+     },
+     {
+      "amount": "-12500",
+      "budget": null,
+      "category": "카페·간식",
+      "remaining": null
+     },
+     {
+      "amount": "3500000",
+      "budget": null,
+      "category": "급여",
+      "remaining": null
+     }
+    ],
+    "expense": "-189500",
+    "income": "3500000",
+    "month": "2026-10",
+    "net": "3310500",
+    "transactions": 5
+   },
+   "2026-11": {
+    "categories": [
+     {
+      "amount": "-300000",
+      "budget": null,
+      "category": "주거·관리비",
+      "remaining": null
+     },
+     {
+      "amount": "-136650.60",
+      "budget": null,
+      "category": "미분류 지출",
+      "remaining": null
+     },
+     {
+      "amount": "-29900",
+      "budget": "-200000",
+      "category": "쇼핑",
+      "remaining": "170100"
+     },
+     {
+      "amount": "-17000",
+      "budget": null,
+      "category": "구독",
+      "remaining": null
+     },
+     {
+      "amount": "-4500",
+      "budget": null,
+      "category": "카페·간식",
+      "remaining": null
+     },
+     {
+      "amount": "0",
+      "budget": "-400000",
+      "category": "식비",
+      "remaining": "400000"
+     },
+     {
+      "amount": "18235.00",
+      "budget": null,
+      "category": "미분류 수입",
+      "remaining": null
+     },
+     {
+      "amount": "3500000",
+      "budget": null,
+      "category": "급여",
+      "remaining": null
+     }
+    ],
+    "expense": "-488050.60",
+    "income": "3518235.00",
+    "month": "2026-11",
+    "net": "3030184.40",
+    "transactions": 22
+   },
+   "2026-12": {
+    "categories": [
+     {
+      "amount": "-250000",
+      "budget": null,
+      "category": "미분류 지출",
+      "remaining": null
+     },
+     {
+      "amount": "3500000",
+      "budget": null,
+      "category": "급여",
+      "remaining": null
+     }
+    ],
+    "expense": "-250000",
+    "income": "3500000",
+    "month": "2026-12",
+    "net": "3250000",
+    "transactions": 2
+   }
+  },
+  "categories": [
+   {
+    "id": 12,
+    "kind": "expense",
+    "name": "경조사·선물",
+    "parent_id": null
+   },
+   {
+    "id": 11,
+    "kind": "expense",
+    "name": "교육",
+    "parent_id": null
+   },
+   {
+    "id": 4,
+    "kind": "expense",
+    "name": "교통",
+    "parent_id": null
+   },
+   {
+    "id": 7,
+    "kind": "expense",
+    "name": "구독",
+    "parent_id": null
+   },
+   {
+    "id": 16,
+    "kind": "expense",
+    "name": "기타 지출",
+    "parent_id": null
+   },
+   {
+    "id": 24,
+    "kind": "expense",
+    "name": "반려동물",
+    "parent_id": null
+   },
+   {
+    "id": 13,
+    "kind": "expense",
+    "name": "보험",
+    "parent_id": null
+   },
+   {
+    "id": 3,
+    "kind": "expense",
+    "name": "생활용품",
+    "parent_id": null
+   },
+   {
+    "id": 14,
+    "kind": "expense",
+    "name": "세금·공과금",
+    "parent_id": null
+   },
+   {
+    "id": 9,
+    "kind": "expense",
+    "name": "쇼핑",
+    "parent_id": null
+   },
+   {
+    "id": 1,
+    "kind": "expense",
+    "name": "식비",
+    "parent_id": null
+   },
+   {
+    "id": 10,
+    "kind": "expense",
+    "name": "여가",
+    "parent_id": null
+   },
+   {
+    "id": 8,
+    "kind": "expense",
+    "name": "의료",
+    "parent_id": null
+   },
+   {
+    "id": 15,
+    "kind": "expense",
+    "name": "이자·수수료",
+    "parent_id": null
+   },
+   {
+    "id": 5,
+    "kind": "expense",
+    "name": "주거·관리비",
+    "parent_id": null
+   },
+   {
+    "id": 2,
+    "kind": "expense",
+    "name": "카페·간식",
+    "parent_id": null
+   },
+   {
+    "id": 6,
+    "kind": "expense",
+    "name": "통신",
+    "parent_id": null
+   },
+   {
+    "id": 17,
+    "kind": "income",
+    "name": "급여",
+    "parent_id": null
+   },
+   {
+    "id": 20,
+    "kind": "income",
+    "name": "기타 수입",
+    "parent_id": null
+   },
+   {
+    "id": 18,
+    "kind": "income",
+    "name": "부수입",
+    "parent_id": null
+   },
+   {
+    "id": 19,
+    "kind": "income",
+    "name": "이자·배당",
+    "parent_id": null
+   },
+   {
+    "id": 21,
+    "kind": "transfer",
+    "name": "이체",
+    "parent_id": null
+   },
+   {
+    "id": 22,
+    "kind": "transfer",
+    "name": "카드 대금",
+    "parent_id": null
+   },
+   {
+    "id": 23,
+    "kind": "transfer",
+    "name": "투자 이체",
+    "parent_id": null
+   }
+  ],
+  "history": [
+   {
+    "as_of": "2026-05-31",
+    "assets": "1050000",
+    "liabilities": "-100000000",
+    "month": "2026-05",
+    "net_worth": "-98950000"
+   },
+   {
+    "as_of": "2026-06-30",
+    "assets": "1050000",
+    "liabilities": "-100000000",
+    "month": "2026-06",
+    "net_worth": "-98950000"
+   },
+   {
+    "as_of": "2026-07-31",
+    "assets": "1050000",
+    "liabilities": "-100000000",
+    "month": "2026-07",
+    "net_worth": "-98950000"
+   },
+   {
+    "as_of": "2026-08-31",
+    "assets": "1050000",
+    "liabilities": "-100000000",
+    "month": "2026-08",
+    "net_worth": "-98950000"
+   },
+   {
+    "as_of": "2026-09-30",
+    "assets": "1050000",
+    "liabilities": "-100000000",
+    "month": "2026-09",
+    "net_worth": "-98950000"
+   },
+   {
+    "as_of": "2026-10-31",
+    "assets": "2982500",
+    "liabilities": "-100122000",
+    "month": "2026-10",
+    "net_worth": "-97139500"
+   },
+   {
+    "as_of": "2026-11-30",
+    "assets": "6730584.40",
+    "liabilities": "-100189900",
+    "month": "2026-11",
+    "net_worth": "-93459315.60"
+   },
+   {
+    "as_of": "2026-12-08",
+    "assets": "10330584.40",
+    "liabilities": "-100439900",
+    "month": "2026-12",
+    "net_worth": "-90109315.60"
+   }
+  ],
+  "import_hashes": [
+   "97506ccf5922342ff6041798fa12f994de079cf82bb30c098551e693a1216344",
+   "ca2bcd08194dbdfb24607f5ab730ff2027407ce57ee9a71e9a1476031362bad8",
+   "8b7a51b188685caafddf7b47cdc51aad475c529db583ec49c368c694789ffdf7",
+   "f9bddd5953a212dfe275e2dd57e30835ebe2d4fcb2c5e87cbd9cc3c30ceb4767",
+   "15a199f7ea6018b976c9446e3f8fb760481f5c9014fee3a105ce5410085d13c3",
+   "bd989cd9d77a87c2a14a77dcb7cdf5bdfed6a3075f1369660df2d45f38a14ba2",
+   "eeee430aee8cc830da793b452306358a4fb4bf4716896e3e5d139c14cae0cba6",
+   "b3bdf6c02d3e1c7740c693b069d34a58809c56ed5e1bf89a21315e79c4330558",
+   "a17b7cb8f98fd07ca225cacc1669039b544944ea0ede1dbe1d7d34066ac935ed",
+   "cfa6c04da2bd2ebdd971f851775ea3c10dba0e472c186e0153298b74f1c9d945",
+   "2b465e8e67adcfebffb1288373ed88545688c1ff2e61275d06bc37cad53de74e",
+   "fbc3ffd2e13908fd959b7079218d14f2b38ce9e3561466cabbdefd88746ac113",
+   "2008248ecafc5352fb7f2f188a294516c2ace459488e27cf564b13bfe3c4dee3",
+   "fe6e2d25d09b3cce3c44471f54bc32c61868f08a466ffe30e2aac7993d2061a6",
+   "95d217240cc6043dca59fd5250a8d769e35fc19742f3112eb8e1d1b3da8012cc",
+   "0b88b4567833429449dd0fa9fabb38609f05c65d74f012d9be8442d979bfb72a",
+   "1e7ba229c61dfcbfa089a910513cc06a2c954a0d68592ed6e2b01f87939af856",
+   "7181f1b0250ba1028b57ffdb928d0302429ccbfcdf83a0d01450008e8d964a68"
+  ],
+  "net_worth": {
+   "2026-01-15": {
+    "accounts": [
+     {
+      "balance": "1000000",
+      "id": 1,
+      "kind": "bank",
+      "name": "국민 입출금"
+     },
+     {
+      "balance": "50000",
+      "id": 5,
+      "kind": "bank",
+      "name": "옛 통장"
+     },
+     {
+      "balance": "0",
+      "id": 3,
+      "kind": "brokerage",
+      "name": "토스증권"
+     },
+     {
+      "balance": "0",
+      "id": 2,
+      "kind": "card",
+      "name": "신한카드"
+     }
+    ],
+    "as_of": "2026-01-15",
+    "assets": "1050000",
+    "by_kind": {
+     "bank": "1050000",
+     "brokerage": "0",
+     "card": "0"
+    },
+    "liabilities": "0",
+    "net_worth": "1050000"
+   },
+   "2026-03-02": {
+    "accounts": [
+     {
+      "balance": "1000000",
+      "id": 1,
+      "kind": "bank",
+      "name": "국민 입출금"
+     },
+     {
+      "balance": "50000",
+      "id": 5,
+      "kind": "bank",
+      "name": "옛 통장"
+     },
+     {
+      "balance": "0",
+      "id": 3,
+      "kind": "brokerage",
+      "name": "토스증권"
+     },
+     {
+      "balance": "0",
+      "id": 2,
+      "kind": "card",
+      "name": "신한카드"
+     },
+     {
+      "balance": "-100000000",
+      "id": 4,
+      "kind": "loan",
+      "name": "주담대"
+     }
+    ],
+    "as_of": "2026-03-02",
+    "assets": "1050000",
+    "by_kind": {
+     "bank": "1050000",
+     "brokerage": "0",
+     "card": "0",
+     "loan": "-100000000"
+    },
+    "liabilities": "-100000000",
+    "net_worth": "-98950000"
+   },
+   "2026-10-31": {
+    "accounts": [
+     {
+      "balance": "2932500",
+      "id": 1,
+      "kind": "bank",
+      "name": "국민 입출금"
+     },
+     {
+      "balance": "50000",
+      "id": 5,
+      "kind": "bank",
+      "name": "옛 통장"
+     },
+     {
+      "balance": "0",
+      "id": 3,
+      "kind": "brokerage",
+      "name": "토스증권"
+     },
+     {
+      "balance": "-122000",
+      "id": 2,
+      "kind": "card",
+      "name": "신한카드"
+     },
+     {
+      "balance": "-100000000",
+      "id": 4,
+      "kind": "loan",
+      "name": "주담대"
+     }
+    ],
+    "as_of": "2026-10-31",
+    "assets": "2982500",
+    "by_kind": {
+     "bank": "2982500",
+     "brokerage": "0",
+     "card": "-122000",
+     "loan": "-100000000"
+    },
+    "liabilities": "-100122000",
+    "net_worth": "-97139500"
+   },
+   "2026-11-14": {
+    "accounts": [
+     {
+      "balance": "5831083.5",
+      "id": 1,
+      "kind": "bank",
+      "name": "국민 입출금"
+     },
+     {
+      "balance": "50000",
+      "id": 5,
+      "kind": "bank",
+      "name": "옛 통장"
+     },
+     {
+      "balance": "500000",
+      "id": 3,
+      "kind": "brokerage",
+      "name": "토스증권"
+     },
+     {
+      "balance": "-189900",
+      "id": 2,
+      "kind": "card",
+      "name": "신한카드"
+     },
+     {
+      "balance": "-100000000",
+      "id": 4,
+      "kind": "loan",
+      "name": "주담대"
+     }
+    ],
+    "as_of": "2026-11-14",
+    "assets": "6381083.5",
+    "by_kind": {
+     "bank": "5881083.5",
+     "brokerage": "500000",
+     "card": "-189900",
+     "loan": "-100000000"
+    },
+    "liabilities": "-100189900",
+    "net_worth": "-93808816.5"
+   },
+   "2026-11-16": {
+    "accounts": [
+     {
+      "balance": "5830584.40",
+      "id": 1,
+      "kind": "bank",
+      "name": "국민 입출금"
+     },
+     {
+      "balance": "500000",
+      "id": 3,
+      "kind": "brokerage",
+      "name": "토스증권"
+     },
+     {
+      "balance": "-189900",
+      "id": 2,
+      "kind": "card",
+      "name": "신한카드"
+     },
+     {
+      "balance": "-100000000",
+      "id": 4,
+      "kind": "loan",
+      "name": "주담대"
+     }
+    ],
+    "as_of": "2026-11-16",
+    "assets": "6330584.40",
+    "by_kind": {
+     "bank": "5830584.40",
+     "brokerage": "500000",
+     "card": "-189900",
+     "loan": "-100000000"
+    },
+    "liabilities": "-100189900",
+    "net_worth": "-93859315.60"
+   },
+   "2026-12-08": {
+    "accounts": [
+     {
+      "balance": "9030584.40",
+      "id": 1,
+      "kind": "bank",
+      "name": "국민 입출금"
+     },
+     {
+      "balance": "1300000",
+      "id": 3,
+      "kind": "brokerage",
+      "name": "토스증권"
+     },
+     {
+      "balance": "-439900",
+      "id": 2,
+      "kind": "card",
+      "name": "신한카드"
+     },
+     {
+      "balance": "-100000000",
+      "id": 4,
+      "kind": "loan",
+      "name": "주담대"
+     }
+    ],
+    "as_of": "2026-12-08",
+    "assets": "10330584.40",
+    "by_kind": {
+     "bank": "9030584.40",
+     "brokerage": "1300000",
+     "card": "-439900",
+     "loan": "-100000000"
+    },
+    "liabilities": "-100439900",
+    "net_worth": "-90109315.60"
+   },
+   "2027-02-01": {
+    "accounts": [
+     {
+      "balance": "9030584.40",
+      "id": 1,
+      "kind": "bank",
+      "name": "국민 입출금"
+     },
+     {
+      "balance": "1300000",
+      "id": 3,
+      "kind": "brokerage",
+      "name": "토스증권"
+     },
+     {
+      "balance": "-439900",
+      "id": 2,
+      "kind": "card",
+      "name": "신한카드"
+     },
+     {
+      "balance": "777",
+      "id": 6,
+      "kind": "cash",
+      "name": "미래 계좌"
+     },
+     {
+      "balance": "-100000000",
+      "id": 4,
+      "kind": "loan",
+      "name": "주담대"
+     }
+    ],
+    "as_of": "2027-02-01",
+    "assets": "10331361.40",
+    "by_kind": {
+     "bank": "9030584.40",
+     "brokerage": "1300000",
+     "card": "-439900",
+     "cash": "777",
+     "loan": "-100000000"
+    },
+    "liabilities": "-100439900",
+    "net_worth": "-90108538.60"
+   }
+  },
+  "rules": [
+   {
+    "category": "반려동물",
+    "id": 3,
+    "pattern": "동물병원",
+    "priority": 5
+   },
+   {
+    "category": "카페·간식",
+    "id": 1,
+    "pattern": "스타벅스",
+    "priority": 10
+   },
+   {
+    "category": "쇼핑",
+    "id": 2,
+    "pattern": "쿠팡",
+    "priority": 100
+   }
+  ],
+  "transactions": {
+   "all": [
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-250000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-12-03",
+     "id": 12,
+     "memo": "",
+     "payee": "애플 스토어",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "3500000",
+     "category": "급여",
+     "category_id": 17,
+     "category_kind": "income",
+     "date": "2026-12-01",
+     "id": 11,
+     "memo": "",
+     "payee": "(주)하늘 급여",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-300000",
+     "category": "주거·관리비",
+     "category_id": 5,
+     "category_kind": "expense",
+     "date": "2026-11-30",
+     "id": 10,
+     "memo": "",
+     "payee": "월세",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-0.10",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-16",
+     "id": 31,
+     "memo": "",
+     "payee": "굵게",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-2500",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 32,
+     "memo": "",
+     "payee": "형식지정",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "0.00",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 30,
+     "memo": "",
+     "payee": "영영",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1000.5",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 29,
+     "memo": "",
+     "payee": "소수",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1000.50",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 28,
+     "memo": "",
+     "payee": "소수",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-1000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-12",
+     "id": 27,
+     "memo": "",
+     "payee": "건너뛴 줄 뒤",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-4800",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-11",
+     "id": 26,
+     "memo": "",
+     "payee": "커피빈",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-7000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-10",
+     "id": 25,
+     "memo": "",
+     "payee": "한글 가게",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "토스증권",
+     "account_id": 3,
+     "amount": "500000",
+     "category": "투자 이체",
+     "category_id": 23,
+     "category_kind": "transfer",
+     "date": "2026-11-10",
+     "id": 14,
+     "memo": "투자금",
+     "payee": "이체",
+     "source": "golden",
+     "transfer_id": "T"
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-500000",
+     "category": "투자 이체",
+     "category_id": 23,
+     "category_kind": "transfer",
+     "date": "2026-11-10",
+     "id": 13,
+     "memo": "투자금",
+     "payee": "이체",
+     "source": "golden",
+     "transfer_id": "T"
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-18000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-09",
+     "id": 24,
+     "memo": "",
+     "payee": "배달의민족",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-18000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-09",
+     "id": 23,
+     "memo": "",
+     "payee": "배달의민족",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "15000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-09",
+     "id": 22,
+     "memo": "",
+     "payee": "(괄호,쉼표) 식당",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-29900",
+     "category": "쇼핑",
+     "category_id": 9,
+     "category_kind": "expense",
+     "date": "2026-11-08",
+     "id": 21,
+     "memo": "",
+     "payee": "쿠팡",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "0",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-07",
+     "id": 20,
+     "memo": "",
+     "payee": "금액없음",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-100",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-06",
+     "id": 19,
+     "memo": "",
+     "payee": "잘못된날짜행",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1234",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-05",
+     "id": 17,
+     "memo": "예금이자",
+     "payee": "이자",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-17000",
+     "category": "구독",
+     "category_id": 7,
+     "category_kind": "expense",
+     "date": "2026-11-05",
+     "id": 9,
+     "memo": "",
+     "payee": "NETFLIX.COM",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-4500",
+     "category": "카페·간식",
+     "category_id": 2,
+     "category_kind": "expense",
+     "date": "2026-11-04",
+     "id": 16,
+     "memo": "",
+     "payee": "스타벅스 강남점",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-03",
+     "id": 18,
+     "memo": "책",
+     "payee": "교보문고",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-03",
+     "id": 15,
+     "memo": "책",
+     "payee": "교보문고",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-61250.5",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-02",
+     "id": 8,
+     "memo": "소수 금액",
+     "payee": "마켓컬리",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "3500000",
+     "category": "급여",
+     "category_id": 17,
+     "category_kind": "income",
+     "date": "2026-11-01",
+     "id": 7,
+     "memo": "",
+     "payee": "(주)하늘 급여",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-1500000",
+     "category": "카드 대금",
+     "category_id": 22,
+     "category_kind": "transfer",
+     "date": "2026-10-09",
+     "id": 6,
+     "memo": "",
+     "payee": "신한카드 대금",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-33000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-10-07",
+     "id": 5,
+     "memo": "접종",
+     "payee": "동물병원 행복",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-89000",
+     "category": "쇼핑",
+     "category_id": 9,
+     "category_kind": "expense",
+     "date": "2026-10-06",
+     "id": 4,
+     "memo": "로켓배송",
+     "payee": "쿠팡(주)",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12500",
+     "category": "카페·간식",
+     "category_id": 2,
+     "category_kind": "expense",
+     "date": "2026-10-06",
+     "id": 3,
+     "memo": "",
+     "payee": "스타벅스 선릉점",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-55000",
+     "category": "식비",
+     "category_id": 1,
+     "category_kind": "expense",
+     "date": "2026-10-03",
+     "id": 2,
+     "memo": "수정",
+     "payee": "이마트 강남점",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "3500000",
+     "category": "급여",
+     "category_id": 17,
+     "category_kind": "income",
+     "date": "2026-10-01",
+     "id": 1,
+     "memo": "",
+     "payee": "(주)하늘 급여",
+     "source": "golden",
+     "transfer_id": null
+    }
+   ],
+   "bank": [
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "3500000",
+     "category": "급여",
+     "category_id": 17,
+     "category_kind": "income",
+     "date": "2026-12-01",
+     "id": 11,
+     "memo": "",
+     "payee": "(주)하늘 급여",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-300000",
+     "category": "주거·관리비",
+     "category_id": 5,
+     "category_kind": "expense",
+     "date": "2026-11-30",
+     "id": 10,
+     "memo": "",
+     "payee": "월세",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-0.10",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-16",
+     "id": 31,
+     "memo": "",
+     "payee": "굵게",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-2500",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 32,
+     "memo": "",
+     "payee": "형식지정",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "0.00",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 30,
+     "memo": "",
+     "payee": "영영",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1000.5",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 29,
+     "memo": "",
+     "payee": "소수",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1000.50",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 28,
+     "memo": "",
+     "payee": "소수",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-1000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-12",
+     "id": 27,
+     "memo": "",
+     "payee": "건너뛴 줄 뒤",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-4800",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-11",
+     "id": 26,
+     "memo": "",
+     "payee": "커피빈",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-7000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-10",
+     "id": 25,
+     "memo": "",
+     "payee": "한글 가게",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-500000",
+     "category": "투자 이체",
+     "category_id": 23,
+     "category_kind": "transfer",
+     "date": "2026-11-10",
+     "id": 13,
+     "memo": "투자금",
+     "payee": "이체",
+     "source": "golden",
+     "transfer_id": "T"
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "0",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-07",
+     "id": 20,
+     "memo": "",
+     "payee": "금액없음",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-100",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-06",
+     "id": 19,
+     "memo": "",
+     "payee": "잘못된날짜행",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1234",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-05",
+     "id": 17,
+     "memo": "예금이자",
+     "payee": "이자",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-4500",
+     "category": "카페·간식",
+     "category_id": 2,
+     "category_kind": "expense",
+     "date": "2026-11-04",
+     "id": 16,
+     "memo": "",
+     "payee": "스타벅스 강남점",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-03",
+     "id": 18,
+     "memo": "책",
+     "payee": "교보문고",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-03",
+     "id": 15,
+     "memo": "책",
+     "payee": "교보문고",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-61250.5",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-02",
+     "id": 8,
+     "memo": "소수 금액",
+     "payee": "마켓컬리",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "3500000",
+     "category": "급여",
+     "category_id": 17,
+     "category_kind": "income",
+     "date": "2026-11-01",
+     "id": 7,
+     "memo": "",
+     "payee": "(주)하늘 급여",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-1500000",
+     "category": "카드 대금",
+     "category_id": 22,
+     "category_kind": "transfer",
+     "date": "2026-10-09",
+     "id": 6,
+     "memo": "",
+     "payee": "신한카드 대금",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12500",
+     "category": "카페·간식",
+     "category_id": 2,
+     "category_kind": "expense",
+     "date": "2026-10-06",
+     "id": 3,
+     "memo": "",
+     "payee": "스타벅스 선릉점",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-55000",
+     "category": "식비",
+     "category_id": 1,
+     "category_kind": "expense",
+     "date": "2026-10-03",
+     "id": 2,
+     "memo": "수정",
+     "payee": "이마트 강남점",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "3500000",
+     "category": "급여",
+     "category_id": 17,
+     "category_kind": "income",
+     "date": "2026-10-01",
+     "id": 1,
+     "memo": "",
+     "payee": "(주)하늘 급여",
+     "source": "golden",
+     "transfer_id": null
+    }
+   ],
+   "cafe": [
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-4500",
+     "category": "카페·간식",
+     "category_id": 2,
+     "category_kind": "expense",
+     "date": "2026-11-04",
+     "id": 16,
+     "memo": "",
+     "payee": "스타벅스 강남점",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12500",
+     "category": "카페·간식",
+     "category_id": 2,
+     "category_kind": "expense",
+     "date": "2026-10-06",
+     "id": 3,
+     "memo": "",
+     "payee": "스타벅스 선릉점",
+     "source": "golden",
+     "transfer_id": null
+    }
+   ],
+   "card_oct": [
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-33000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-10-07",
+     "id": 5,
+     "memo": "접종",
+     "payee": "동물병원 행복",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-89000",
+     "category": "쇼핑",
+     "category_id": 9,
+     "category_kind": "expense",
+     "date": "2026-10-06",
+     "id": 4,
+     "memo": "로켓배송",
+     "payee": "쿠팡(주)",
+     "source": "golden",
+     "transfer_id": null
+    }
+   ],
+   "page": [
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-0.10",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-16",
+     "id": 31,
+     "memo": "",
+     "payee": "굵게",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-2500",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 32,
+     "memo": "",
+     "payee": "형식지정",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "0.00",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 30,
+     "memo": "",
+     "payee": "영영",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1000.5",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 29,
+     "memo": "",
+     "payee": "소수",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1000.50",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 28,
+     "memo": "",
+     "payee": "소수",
+     "source": "csv:golden",
+     "transfer_id": null
+    }
+   ],
+   "search": [
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-4500",
+     "category": "카페·간식",
+     "category_id": 2,
+     "category_kind": "expense",
+     "date": "2026-11-04",
+     "id": 16,
+     "memo": "",
+     "payee": "스타벅스 강남점",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12500",
+     "category": "카페·간식",
+     "category_id": 2,
+     "category_kind": "expense",
+     "date": "2026-10-06",
+     "id": 3,
+     "memo": "",
+     "payee": "스타벅스 선릉점",
+     "source": "golden",
+     "transfer_id": null
+    }
+   ],
+   "uncategorized": [
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-250000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-12-03",
+     "id": 12,
+     "memo": "",
+     "payee": "애플 스토어",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-0.10",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-16",
+     "id": 31,
+     "memo": "",
+     "payee": "굵게",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-2500",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 32,
+     "memo": "",
+     "payee": "형식지정",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "0.00",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 30,
+     "memo": "",
+     "payee": "영영",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1000.5",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 29,
+     "memo": "",
+     "payee": "소수",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1000.50",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-15",
+     "id": 28,
+     "memo": "",
+     "payee": "소수",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-1000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-12",
+     "id": 27,
+     "memo": "",
+     "payee": "건너뛴 줄 뒤",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-4800",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-11",
+     "id": 26,
+     "memo": "",
+     "payee": "커피빈",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-7000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-10",
+     "id": 25,
+     "memo": "",
+     "payee": "한글 가게",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-18000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-09",
+     "id": 24,
+     "memo": "",
+     "payee": "배달의민족",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-18000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-09",
+     "id": 23,
+     "memo": "",
+     "payee": "배달의민족",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "15000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-09",
+     "id": 22,
+     "memo": "",
+     "payee": "(괄호,쉼표) 식당",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "0",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-07",
+     "id": 20,
+     "memo": "",
+     "payee": "금액없음",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-100",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-06",
+     "id": 19,
+     "memo": "",
+     "payee": "잘못된날짜행",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "1234",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-05",
+     "id": 17,
+     "memo": "예금이자",
+     "payee": "이자",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-03",
+     "id": 18,
+     "memo": "책",
+     "payee": "교보문고",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-12000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-03",
+     "id": 15,
+     "memo": "책",
+     "payee": "교보문고",
+     "source": "csv:golden",
+     "transfer_id": null
+    },
+    {
+     "account": "국민 입출금",
+     "account_id": 1,
+     "amount": "-61250.5",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-11-02",
+     "id": 8,
+     "memo": "소수 금액",
+     "payee": "마켓컬리",
+     "source": "golden",
+     "transfer_id": null
+    },
+    {
+     "account": "신한카드",
+     "account_id": 2,
+     "amount": "-33000",
+     "category": null,
+     "category_id": null,
+     "category_kind": null,
+     "date": "2026-10-07",
+     "id": 5,
+     "memo": "접종",
+     "payee": "동물병원 행복",
+     "source": "golden",
+     "transfer_id": null
+    }
+   ]
+  }
+ },
+ "results": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  {
+   "error": "같은 이름의 계좌가 있습니다: 국민 입출금"
+  },
+  {
+   "error": "계좌 종류는 bank, cash, card, brokerage, crypto, pension, property, loan, other 중 하나입니다"
+  },
+  {
+   "error": "계좌 이름이 비어 있습니다"
+  },
+  null,
+  {
+   "error": "같은 이름의 계좌가 있습니다: 국민 입출금"
+  },
+  24,
+  {
+   "error": "같은 이름의 분류가 있습니다: 반려동물"
+  },
+  {
+   "error": "분류 종류는 expense, income, transfer 중 하나입니다"
+  },
+  1,
+  2,
+  {
+   "error": "규칙 패턴이 비어 있습니다"
+  },
+  3,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  {
+   "error": "<ValueError>"
+  },
+  {
+   "error": "금액을 읽을 수 없습니다: 'abc'"
+  },
+  {
+   "error": "계좌를 찾을 수 없습니다: 없는 계좌"
+  },
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  0,
+  null,
+  {
+   "error": "같은 계좌로는 이체할 수 없습니다"
+  },
+  {
+   "error": "이체 금액은 0보다 커야 합니다"
+  },
+  null,
+  null,
+  {
+   "error": "거래를 찾을 수 없습니다: 999"
+  },
+  null,
+  null,
+  {
+   "error": "거래를 찾을 수 없습니다: 999"
+  },
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  {
+   "categorized": 0,
+   "duplicates": 0,
+   "error_count": 1,
+   "errors": [
+    "7행: 날짜를 읽을 수 없습니다: '13월32일'"
+   ],
+   "new": 6,
+   "rows": 6
+  },
+  {
+   "categorized": 1,
+   "duplicates": 0,
+   "error_count": 1,
+   "errors": [
+    "7행: 날짜를 읽을 수 없습니다: '13월32일'"
+   ],
+   "new": 6,
+   "rows": 6
+  },
+  {
+   "categorized": 0,
+   "duplicates": 6,
+   "error_count": 1,
+   "errors": [
+    "7행: 날짜를 읽을 수 없습니다: '13월32일'"
+   ],
+   "new": 0,
+   "rows": 6
+  },
+  {
+   "error": "CSV에 '거래일자' 열이 없습니다. 있는 열: 일자, 내용"
+  },
+  {
+   "error": "금액 열(amount) 또는 출금/입금 열(outflow/inflow)을 지정해 주세요"
+  },
+  {
+   "categorized": 1,
+   "duplicates": 0,
+   "error_count": 0,
+   "errors": [],
+   "new": 4,
+   "rows": 4
+  },
+  {
+   "categorized": 0,
+   "duplicates": 0,
+   "error_count": 0,
+   "errors": [],
+   "new": 2,
+   "rows": 2
+  },
+  {
+   "categorized": 0,
+   "duplicates": 0,
+   "error_count": 0,
+   "errors": [],
+   "new": 1,
+   "rows": 1
+  },
+  {
+   "categorized": 0,
+   "duplicates": 0,
+   "error_count": 0,
+   "errors": [],
+   "new": 4,
+   "rows": 4
+  },
+  {
+   "categorized": 0,
+   "duplicates": 4,
+   "error_count": 0,
+   "errors": [],
+   "new": 0,
+   "rows": 4
+  },
+  {
+   "categorized": 0,
+   "duplicates": 0,
+   "error_count": 0,
+   "errors": [],
+   "new": 1,
+   "rows": 1
+  }
+ ]
+}

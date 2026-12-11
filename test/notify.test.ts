@@ -1,0 +1,318 @@
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { generateWebhookSecret, verifyGrokWebhook, verifyStandardWebhook } from 'hkaimcp';
+import { z } from 'zod';
+import { connectAgent, startApp } from './helpers.ts';
+
+// biome-ignore lint/suspicious/noExplicitAny: 응답 JSON을 느슨하게 읽는 테스트 도우미
+type J = any;
+const text = (result: unknown) => (result as { content: { text: string }[] }).content[0]?.text ?? '';
+const call = async (client: Awaited<ReturnType<typeof connectAgent>>['client'], name: string, args: Record<string, unknown> = {}) => {
+  const r = await client.callTool({ name, arguments: args });
+  return { error: r.isError === true, data: r.isError ? text(r) : (JSON.parse(text(r)) as J) };
+};
+
+interface Sent {
+  url: string;
+  body: string;
+  headers: Record<string, string>;
+}
+
+describe('알림: 웹훅과 MCP events', () => {
+  let app: Awaited<ReturnType<typeof startApp>>;
+  const sent: Sent[] = [];
+  let status = 200;
+  before(async () => {
+    app = await startApp({
+      post: {
+        // 실제 네트워크 대신 공개 주소로 풀리게 하고, 요청은 여기서 받는다.
+        lookup: async () => [{ address: '93.184.216.34', family: 4 }],
+        transport: async ({ url, body, headers }) => {
+          sent.push({ url: url.href, body, headers });
+          // MCP events 구독 확인(challenge)에는 받은 challenge를 그대로 돌려준다.
+          const parsed = JSON.parse(body) as { type?: string; challenge?: string };
+          if (parsed.type === 'verification') return { status: 200, body: JSON.stringify({ challenge: parsed.challenge }) };
+          return { status, body: '{}' };
+        },
+      },
+    });
+  });
+  after(() => app.close());
+
+  const notifier = () => app.registry.svc.notifier;
+  /** 쌓인 알림을 만들고 보낸 뒤 비운다(앞선 시험이 남긴 연결 알림 등). */
+  const flush = async () => {
+    notifier().scan();
+    await notifier().deliver();
+    sent.length = 0;
+  };
+  let grokSecret = '';
+
+  it('승인 화면의 「알림 받기」를 고르면 앱이 설정 안내를 받는다', async () => {
+    const { client } = await connectAgent(app, 'write', true);
+    assert.match(client.getInstructions() ?? '', /Your owner asked to be notified/);
+    assert.match(client.getInstructions() ?? '', /prepare_grok_webhook/);
+    const conns = (await (await fetch(`${app.web}/api/v1/connections`, { headers: app.owner })).json()) as J[];
+    assert.equal(conns[0].notify, 'webhook', 'Grok이 아닌 앱');
+    const cfg = (await call(client, 'get_notification_webhook')).data;
+    assert.equal(cfg.setup.notifications, 'pending');
+    assert.equal(cfg.payload.source, 'hkwallet');
+    // 설정이 끝날 때까지 다른 도구(예: 처음 봇 프로필 만들기)의 결과에도 할 일이 붙는다.
+    const made = await client.callTool({ name: 'list_categories', arguments: {} });
+    const texts = (made.content as { text: string }[]).map((x) => x.text);
+    assert.ok(
+      texts.some((x) => x.startsWith('Notification setup pending')),
+      '할 일 안내가 붙는다',
+    );
+    assert.equal((made.structuredContent as J).notification_setup.notifications, 'pending');
+    // 「알림 받기」를 고르지 않은 연결에는 붙지 않는다.
+    const { client: plain } = await connectAgent(app, 'read');
+    const r = await plain.callTool({ name: 'list_categories', arguments: {} });
+    assert.equal((r.content as unknown[]).length, 1);
+    await plain.close();
+    await client.close();
+  });
+
+  it('Grok 루틴: 키를 만들고, 서명된 테스트를 보내고, 확인되면 켠다', async () => {
+    const { client } = await connectAgent(app, 'write');
+    const prep = (await call(client, 'prepare_grok_webhook', { url: 'https://grok.example.com/routine/1' })).data;
+    assert.match(prep.senderSecret, /^[0-9a-f]{64}$/);
+    assert.equal(prep.verified, false);
+    grokSecret = prep.senderSecret;
+    assert.equal(
+      (await call(client, 'prepare_grok_webhook', { url: 'https://grok.example.com/routine/1' })).data.senderSecret,
+      grokSecret,
+      '같은 주소면 같은 키',
+    );
+    const bad = await call(client, 'prepare_grok_webhook', { url: 'http://grok.example.com/x' });
+    assert.ok(bad.error && /https/.test(String(bad.data)));
+    const tested = (await call(client, 'test_notification_webhook', { provider: 'grok' })).data;
+    assert.equal(tested.ok, true);
+    const req = sent.at(-1) as Sent;
+    assert.equal(req.url, 'https://grok.example.com/routine/1');
+    assert.ok(verifyGrokWebhook(req.headers['X-Grokbot-Signature'], req.body, grokSecret), '서명이 맞아야 한다');
+    const payload = JSON.parse(req.body);
+    assert.deepEqual(Object.keys(payload).sort(), ['id', 'occurred_at', 'source', 'type'], 'id와 종류만 싣는다');
+    assert.equal(payload.type, 'test');
+    assert.equal(req.headers['Idempotency-Key'], payload.id);
+    const cfg = (await call(client, 'get_notification_webhook')).data;
+    assert.ok(cfg.targets[0].testedAt && cfg.setup.notifications === 'ready');
+    assert.ok(!JSON.stringify(cfg).includes(grokSecret), '키는 다시 보여 주지 않는다');
+    await client.close();
+  });
+
+  it('큰 지출이 생기면 id와 종류만 보내고, 내용은 get_notification으로 읽는다', async () => {
+    const { client } = await connectAgent(app, 'write');
+    await call(client, 'add_account', { name: '카드', kind: 'card' });
+    await flush();
+    await call(client, 'add_transaction', { account: '카드', date: '2026-12-08', amount: -350000, payee: '가구점' });
+    notifier().scan();
+    assert.equal(await notifier().deliver(), 1);
+    const req = sent.at(-1) as Sent;
+    const payload = JSON.parse(req.body);
+    assert.equal(payload.type, 'large_expense');
+    assert.ok(!req.body.includes('가구점') && !req.body.includes('350000'), '웹훅 본문에 내용이 없다');
+    assert.ok(verifyGrokWebhook(req.headers['X-Grokbot-Signature'], req.body, grokSecret));
+    const ev = (await call(client, 'get_notification', { id: payload.id })).data;
+    assert.match(ev.title, /큰 지출 350,000원/);
+    assert.match(ev.text, /가구점/);
+    assert.equal(ev.kind_label, '큰 지출');
+    assert.equal((await call(client, 'get_notification', { id: 'nope' })).error, true);
+    const list = (await call(client, 'list_notifications')).data;
+    assert.equal(list[0].deliveries[0].state, 'delivered');
+    await client.close();
+  });
+
+  it('같은 거래는 두 번 알리지 않고, 끈 종류는 보내지 않는다', async () => {
+    const { client } = await connectAgent(app, 'write');
+    await flush();
+    assert.equal(notifier().scan(), 0);
+    assert.equal(sent.length, 0);
+    await call(client, 'set_notification_rules', { enabled: ['security'] });
+    await call(client, 'add_transaction', { account: '카드', date: '2026-12-08', amount: -400000, payee: '가전' });
+    assert.equal(notifier().scan(), 1, '알림은 만들어 두지만'); // 연결 알림은 이미 비웠다
+    assert.equal(await notifier().deliver(), 0, '끈 종류라 받는 곳에는 가지 않는다');
+    assert.equal(sent.length, 0);
+    assert.equal((await call(client, 'set_notification_rules', { large_expense_krw: 0 })).error, true);
+    await call(client, 'set_notification_rules', { enabled: Object.keys(notifier().rules().kinds) });
+    await client.close();
+  });
+
+  it('받는 곳을 멈추면 아무것도 가지 않고 테스트도 안 되며, 다시 켜면 보낸다. 이름도 바꾼다', async () => {
+    const { client } = await connectAgent(app, 'write');
+    await flush();
+    const grok = notifier().targetFor('grok');
+    let r = await call(client, 'configure_notification_webhook', { target_id: grok, paused: true, label: '  내 루틴  ' });
+    assert.equal(r.error, false, String(r.data));
+    assert.equal(r.data.paused, true);
+    assert.equal(r.data.label, '내 루틴');
+    await call(client, 'add_transaction', { account: '카드', date: '2026-12-09', amount: -500000, payee: '노트북' });
+    notifier().scan();
+    assert.equal(await notifier().deliver(), 0, '멈춘 곳에는 보내지 않는다');
+    r = await call(client, 'test_notification_webhook', { target_id: grok });
+    assert.equal(r.error, true);
+    assert.match(String(r.data), /멈춘 받는 곳/);
+    await call(client, 'configure_notification_webhook', { target_id: grok, paused: false });
+    r = await call(client, 'test_notification_webhook', { target_id: grok });
+    assert.equal(r.data.ok, true);
+    assert.equal((await call(client, 'configure_notification_webhook', { target_id: 'nope', paused: true })).error, true);
+    const cfg = (await call(client, 'get_notification_webhook')).data;
+    assert.ok(JSON.stringify(cfg).includes('내 루틴'));
+    await client.close();
+  });
+
+  it('실패하면 다시 시도하고, 영구 실패는 목록에 올라 다시 보낼 수 있다', async () => {
+    const { client } = await connectAgent(app, 'write');
+    await flush();
+    await call(client, 'add_transaction', { account: '카드', date: '2026-12-08', amount: -450000, payee: '냉장고' });
+    notifier().scan();
+    status = 500;
+    sent.length = 0;
+    assert.equal(await notifier().deliver(), 0);
+    let ev = (await call(client, 'list_notifications', { limit: 1 })).data[0];
+    assert.equal(ev.deliveries[0].state, 'queued', '서버 오류는 나중에 다시 보낸다');
+    assert.equal(ev.deliveries[0].attempts, 1);
+    status = 404;
+    notifier().db.prepare("UPDATE notify_deliveries SET due_at = 0 WHERE state = 'queued'").run();
+    await notifier().deliver();
+    ev = (await call(client, 'list_notifications', { limit: 1 })).data[0];
+    assert.equal(ev.deliveries[0].state, 'failed', '404는 바로 실패');
+    const failures = (await call(client, 'list_notification_webhook_failures')).data;
+    assert.equal(failures[0].status, '404');
+    status = 200;
+    const retried = await call(client, 'retry_notification_webhook_delivery', {
+      failureId: failures[0].failureId,
+      target_id: failures[0].target_id,
+    });
+    assert.deepEqual(retried.data, { queued: true });
+    assert.equal(await notifier().deliver(), 1);
+    await client.close();
+  });
+
+  it('Bearer와 디스코드 웹훅: 주소 검사', async () => {
+    const { client } = await connectAgent(app, 'write');
+    assert.equal(
+      (await call(client, 'set_notification_webhook', { provider: 'bearer', url: 'https://hooks.example.com/t', secret: 'short' })).error,
+      true,
+    );
+    const ok = await call(client, 'set_notification_webhook', {
+      provider: 'bearer',
+      url: 'https://hooks.example.com/t',
+      secret: 'bearer-key-0123456789',
+    });
+    assert.equal(ok.data.verified, false);
+    assert.equal(
+      (await call(client, 'set_notification_webhook', { provider: 'discord', url: 'https://evil.example.com/api/webhooks/1' })).error,
+      true,
+    );
+    assert.equal(
+      (await call(client, 'set_notification_webhook', { provider: 'bearer', url: 'https://127.0.0.1/x', secret: 'bearer-key-0123456789' }))
+        .error,
+      true,
+      '숫자 주소는 거절',
+    );
+    const disc = await call(client, 'set_notification_webhook', { provider: 'discord', url: 'https://discord.com/api/webhooks/1/abc' });
+    sent.length = 0;
+    await call(client, 'test_notification_webhook', { target_id: disc.data.target_id });
+    const d = JSON.parse((sent.at(-1) as Sent).body);
+    assert.ok(d.content.includes('hkwallet') && d.allowed_mentions.parse.length === 0);
+    await call(client, 'test_notification_webhook', { provider: 'bearer' });
+    assert.equal((sent.at(-1) as Sent).headers.Authorization, 'Bearer bearer-key-0123456789');
+    assert.equal((await call(client, 'remove_notification_webhook', { provider: 'bearer' })).data.removed, true);
+    await client.close();
+  });
+
+  it('MCP events: 구독하면 서명된 알림을 받고, 앱 연결을 끊으면 구독도 사라진다', async () => {
+    const { client } = await connectAgent(app, 'read');
+    const list = await client.request({ method: 'events/list' }, z.any());
+    assert.ok(list.events.some((e: J) => e.name === 'tools.list_changed') && list.events.length === 14);
+    const secret = generateWebhookSecret();
+    const params = { name: 'tools.list_changed', delivery: { mode: 'webhook', url: 'https://dots.example.com/hook', secret } };
+    const sub = await client.request({ method: 'events/subscribe', params }, z.any());
+    assert.match(sub.id, /^sub_/);
+    assert.ok(Date.parse(sub.refreshBefore) > Date.now());
+    await assert.rejects(client.request({ method: 'events/subscribe', params: { ...params, name: 'nope.event' } }, z.any()), /./);
+    notifier().toolsChanged(['x'], 'v1');
+    notifier().toolsChanged(['x', 'y'], 'v2');
+    sent.length = 0;
+    await notifier().deliver();
+    const got = sent.find((s) => s.url === 'https://dots.example.com/hook') as Sent;
+    assert.ok(got, '구독자에게 간다');
+    const body = JSON.parse(got.body);
+    assert.equal(body.name, 'tools.list_changed');
+    assert.equal(body.data.type, 'tools_changed');
+    assert.ok(verifyStandardWebhook({ headers: got.headers, body: got.body, secret }), 'Standard Webhooks 서명');
+    const conns = (await (await fetch(`${app.web}/api/v1/connections`, { headers: app.owner })).json()) as J[];
+    const mine = conns.find((c) => c.events.length);
+    assert.equal(mine.events[0].event_name, 'tools.list_changed');
+    const res = (await (
+      await fetch(`${app.web}/api/v1/connections/revoke`, {
+        method: 'POST',
+        headers: { ...app.owner, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: mine.id }),
+      })
+    ).json()) as J;
+    assert.equal(res.event_subscriptions_removed, 1);
+    assert.equal((notifier().targets() as unknown as { provider: string }[]).filter((t) => t.provider === 'mcp').length, 0);
+    await client.close().catch(() => undefined);
+  });
+
+  it('Grok 설정이 끝나면 도구 결과의 할 일 안내가 사라진다', async () => {
+    const { client } = await connectAgent(app, 'write', true);
+    const r = await client.callTool({ name: 'list_categories', arguments: {} });
+    assert.equal((r.content as unknown[]).length, 1, 'Grok 루틴을 앞에서 확인했으니 붙지 않는다');
+    await client.close();
+  });
+
+  it('Paseo Hub 웹훅과 웹훅 없는 앱의 안 읽은 알림', async () => {
+    const { client } = await connectAgent(app, 'write');
+    const paseo = await call(client, 'set_notification_webhook', {
+      provider: 'paseo',
+      url: 'https://hub.example.com/hook',
+      secret: 'paseo-key-0123456789',
+    });
+    assert.equal(paseo.error, false);
+    sent.length = 0;
+    assert.equal((await call(client, 'test_notification_webhook', { target_id: paseo.data.target_id })).data.ok, true);
+    assert.equal((sent.at(-1) as Sent).headers.Authorization, 'Bearer paseo-key-0123456789');
+    const first = (await call(client, 'list_unread_activity', { limit: 100 })).data;
+    assert.ok(first.events.length > 0 && first.events[0].kind_label);
+    assert.equal((await call(client, 'list_unread_activity', {})).data.events.length, 0, '읽은 알림은 다시 나오지 않는다');
+    notifier().emit('security', '시험', '본문');
+    const peek = (await call(client, 'list_unread_activity', { markRead: false })).data;
+    assert.equal(peek.events.length, 1);
+    assert.equal((await call(client, 'list_unread_activity', {})).data.events[0].title, '시험');
+    await client.close();
+  });
+
+  it('연결 키: 만들고, MCP에 쓰고, 끊는다', async () => {
+    const jsonH = { ...app.owner, 'Content-Type': 'application/json' };
+    const k = (await (
+      await fetch(`${app.web}/api/v1/keys`, { method: 'POST', headers: jsonH, body: JSON.stringify({ name: 'Claude Code' }) })
+    ).json()) as J;
+    assert.match(k.key, /^hkw_key_/);
+    const list = (await (await fetch(`${app.web}/api/v1/keys`, { headers: app.owner })).json()) as J[];
+    assert.equal(list[0].name, 'Claude Code');
+    assert.ok(!JSON.stringify(list).includes(k.key), '키 값은 다시 보여 주지 않는다');
+    const mcp = (auth: string) =>
+      fetch(`${app.mcp}/mcp`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${auth}`, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+      });
+    const ok = await mcp(k.key);
+    assert.equal(ok.status, 200, '공개 MCP 주소에서도 연결 키를 받는다');
+    assert.ok(((await ok.json()) as J).result.tools.length > 20);
+    assert.ok(app.ledger.activity({ limit: 50 }).items.some((x) => x.actor === 'mcp:key Claude Code'));
+    assert.equal((await mcp('hkw_key_wrong')).status, 401);
+    const del = (await (
+      await fetch(`${app.web}/api/v1/keys/delete`, { method: 'POST', headers: jsonH, body: JSON.stringify({ id: k.id }) })
+    ).json()) as J;
+    assert.equal(del.removed, true);
+    assert.equal((await mcp(k.key)).status, 401, '끊은 키는 쓸 수 없다');
+    assert.equal(
+      (await fetch(`${app.web}/api/v1/keys`, { method: 'POST', headers: { ...jsonH, Origin: 'https://evil.example' }, body: '{}' })).status,
+      403,
+    );
+  });
+});

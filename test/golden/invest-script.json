@@ -1,0 +1,1913 @@
+{
+ "credkey": "test-credentials-key",
+ "http": {
+  "GET https://query1.finance.yahoo.com/v8/finance/chart/005930.KS interval=1d&range=5d": {
+   "status": 200,
+   "json": {
+    "chart": {
+     "result": [
+      {
+       "meta": {
+        "regularMarketPrice": 70000,
+        "currency": "KRW",
+        "chartPreviousClose": 69000,
+        "longName": "Samsung Electronics Co., Ltd."
+       }
+      }
+     ]
+    }
+   }
+  },
+  "GET https://query1.finance.yahoo.com/v8/finance/chart/000660.KS interval=1d&range=5d": {
+   "status": 404,
+   "json": {}
+  },
+  "GET https://query1.finance.yahoo.com/v8/finance/chart/000660.KQ interval=1d&range=5d": {
+   "status": 200,
+   "json": {
+    "chart": {
+     "result": [
+      {
+       "meta": {
+        "regularMarketPrice": 181500,
+        "currency": "KRW",
+        "chartPreviousClose": 180000,
+        "shortName": "SK hynix"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "GET https://query1.finance.yahoo.com/v8/finance/chart/AAPL interval=1d&range=5d": {
+   "status": 200,
+   "json": {
+    "chart": {
+     "result": [
+      {
+       "meta": {
+        "regularMarketPrice": 200.5,
+        "currency": "USD",
+        "chartPreviousClose": 198.25,
+        "shortName": "Apple Inc."
+       }
+      }
+     ]
+    }
+   }
+  },
+  "GET https://query1.finance.yahoo.com/v8/finance/chart/KRW=X interval=1d&range=5d": {
+   "status": 200,
+   "json": {
+    "chart": {
+     "result": [
+      {
+       "meta": {
+        "regularMarketPrice": 1400.25,
+        "currency": "KRW"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "GET https://query1.finance.yahoo.com/v8/finance/chart/MUU interval=1d&range=5d": {
+   "status": 200,
+   "json": {
+    "chart": {
+     "result": [
+      {
+       "meta": {
+        "regularMarketPrice": 22.5,
+        "currency": "USD",
+        "chartPreviousClose": 21,
+        "shortName": "Direxion MU"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "GET https://query1.finance.yahoo.com/v8/finance/chart/ZZZZ interval=1d&range=5d": {
+   "status": 404,
+   "json": {}
+  },
+  "GET https://api.upbit.com/v1/ticker markets=KRW-BTC": {
+   "status": 200,
+   "json": [
+    {
+     "trade_price": 130000000.0,
+     "signed_change_rate": 0.0123
+    }
+   ]
+  },
+  "GET https://api.upbit.com/v1/ticker markets=KRW-ETH": {
+   "status": 200,
+   "json": [
+    {
+     "trade_price": 4500000,
+     "signed_change_rate": -0.02
+    }
+   ]
+  },
+  "GET https://api.upbit.com/v1/ticker markets=KRW-SOL": {
+   "status": 200,
+   "json": [
+    {
+     "trade_price": 250000,
+     "signed_change_rate": 0.05
+    }
+   ]
+  },
+  "GET https://api.upbit.com/v1/ticker markets=KRW-NOPE": {
+   "status": 404,
+   "json": {}
+  },
+  "GET https://api.upbit.com/v1/ticker markets=KRW-DOGE": {
+   "error": "connect"
+  }
+ },
+ "ops": [
+  {
+   "op": "add_account",
+   "args": {
+    "name": "토스증권",
+    "kind": "brokerage",
+    "institution": "토스증권"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "업비트",
+    "kind": "crypto",
+    "institution": "업비트"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "키움",
+    "kind": "brokerage",
+    "institution": "키움증권"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "국민 입출금",
+    "kind": "bank",
+    "institution": ""
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "빗썸",
+    "kind": "crypto",
+    "institution": "빗썸"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "코인원",
+    "kind": "crypto",
+    "institution": "코인원"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "디지털엑스",
+    "kind": "crypto",
+    "institution": "디지털엑스"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "한투",
+    "kind": "brokerage",
+    "institution": "한국투자증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 10,
+    "price": 68000,
+    "account": "토스증권",
+    "on": "2026-11-01"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 5,
+    "price": "71,000",
+    "account": "토스증권",
+    "on": "2026-11-10",
+    "fee": 120
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "sell",
+    "symbol": "005930",
+    "qty": 3,
+    "price": 72000,
+    "account": "토스증권",
+    "on": "2026-11-20"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "sell",
+    "symbol": "005930",
+    "qty": 3,
+    "price": 72000,
+    "account": "토스증권",
+    "on": "2026-11-21",
+    "fee": 50,
+    "tax": 300,
+    "memo": "수동 수수료"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "sell",
+    "symbol": "005930",
+    "qty": 100,
+    "price": 72000,
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "AAPL",
+    "qty": 2,
+    "price": 290000,
+    "account": "토스증권",
+    "on": "2026-11-22"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "dividend",
+    "symbol": "AAPL",
+    "qty": 0,
+    "price": 5300,
+    "account": "토스증권",
+    "on": "2026-11-30"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "KRW-BTC",
+    "qty": "0.0123",
+    "price": 125000000,
+    "account": "업비트",
+    "on": "2026-11-02"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "sell",
+    "symbol": "KRW-BTC",
+    "qty": "0.005",
+    "price": 129000000,
+    "account": "업비트",
+    "on": "2026-11-03"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 1.5,
+    "price": 70000,
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 1,
+    "price": 70000,
+    "account": "국민 입출금"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 1,
+    "price": 70000
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 1,
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 0,
+    "price": 1,
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 1,
+    "price": 0,
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "hold",
+    "symbol": "005930",
+    "qty": 1,
+    "price": 1,
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "??",
+    "qty": 1,
+    "price": 1,
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "dream",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 1,
+    "price": 1,
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": "abc",
+    "price": 1,
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "real",
+    "side": "buy",
+    "symbol": "000660",
+    "qty": 2,
+    "price": 180000,
+    "account": "토스증권",
+    "on": "2026-11-25"
+   }
+  },
+  {
+   "op": "delete_trade",
+   "args": {
+    "id": {
+     "$ref": 27
+    }
+   }
+  },
+  {
+   "op": "delete_trade",
+   "args": {
+    "id": "it_nope"
+   }
+  },
+  {
+   "op": "set_holding",
+   "args": {
+    "account": "키움",
+    "symbol": "005930",
+    "qty": 7,
+    "avg_cost": "69500.5"
+   }
+  },
+  {
+   "op": "set_holding",
+   "args": {
+    "account": "키움",
+    "symbol": "005930",
+    "qty": -1,
+    "avg_cost": 1
+   }
+  },
+  {
+   "op": "set_account_cash",
+   "args": {
+    "account": "키움",
+    "cash": "1234567.5"
+   }
+  },
+  {
+   "op": "set_account_cash",
+   "args": {
+    "account": "국민 입출금",
+    "cash": 1
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 10
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "000660",
+    "qty": 3
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "AAPL",
+    "qty": 5
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "KRW-BTC",
+    "qty": "0.01"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "sell",
+    "symbol": "005930",
+    "qty": 4
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "sell",
+    "symbol": "005930",
+    "qty": 40
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "KRW-ETH",
+    "qty": 100
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "dividend",
+    "symbol": "005930",
+    "qty": 1
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "ZZZZ",
+    "qty": 1
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "KRW-NOPE",
+    "qty": 1
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "KRW-DOGE",
+    "qty": 1
+   }
+  },
+  {
+   "op": "clock",
+   "args": {
+    "seconds": 700
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "AAPL",
+    "qty": 1
+   }
+  },
+  {
+   "op": "price_manual",
+   "args": {
+    "symbol": "005930",
+    "price": "75000"
+   }
+  },
+  {
+   "op": "fee_paper",
+   "args": {
+    "market": "kr",
+    "institution": "kiwoom"
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 1
+   }
+  },
+  {
+   "op": "delete_trade",
+   "args": {
+    "id": "none"
+   }
+  },
+  {
+   "op": "reset_paper",
+   "args": {
+    "cash": "5000000"
+   }
+  },
+  {
+   "op": "reset_paper",
+   "args": {
+    "cash": 0
+   }
+  },
+  {
+   "op": "trade",
+   "args": {
+    "mode": "paper",
+    "side": "buy",
+    "symbol": "005930",
+    "qty": 2
+   }
+  },
+  {
+   "op": "cred_save",
+   "args": {
+    "provider": "upbit",
+    "fields": {
+     "access_key": "uak",
+     "secret_key": "usk"
+    },
+    "account": "업비트",
+    "options": {}
+   }
+  },
+  {
+   "op": "cred_save",
+   "args": {
+    "provider": "bithumb",
+    "fields": {
+     "access_key": "bak",
+     "secret_key": "bsk"
+    },
+    "account": "빗썸",
+    "options": {}
+   }
+  },
+  {
+   "op": "cred_save",
+   "args": {
+    "provider": "coinone",
+    "fields": {
+     "access_key": "cak",
+     "secret_key": "csk"
+    },
+    "account": "코인원",
+    "options": {}
+   }
+  },
+  {
+   "op": "cred_save",
+   "args": {
+    "provider": "digitalx",
+    "fields": {
+     "api_key": "dak",
+     "secret_key": "dsk"
+    },
+    "account": "디지털엑스",
+    "options": {}
+   }
+  },
+  {
+   "op": "cred_save",
+   "args": {
+    "provider": "kiwoom",
+    "fields": {
+     "app_key": "kak",
+     "secret_key": "ksk"
+    },
+    "account": "키움",
+    "options": {
+     "demo": true
+    }
+   }
+  },
+  {
+   "op": "cred_save",
+   "args": {
+    "provider": "kis",
+    "fields": {
+     "app_key": "kisk",
+     "app_secret": "kiss",
+     "account": "12345678-01"
+    },
+    "account": "한투",
+    "options": {}
+   }
+  },
+  {
+   "op": "cred_save",
+   "args": {
+    "provider": "toss",
+    "fields": {
+     "client_id": "tid",
+     "client_secret": "tsec"
+    },
+    "account": "토스증권",
+    "options": {}
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.upbit.com/v1/accounts",
+    "resp": {
+     "status": 200,
+     "json": [
+      {
+       "currency": "KRW",
+       "balance": "123456.7",
+       "locked": "0",
+       "avg_buy_price": "0",
+       "unit_currency": "KRW"
+      },
+      {
+       "currency": "BTC",
+       "balance": "0.5",
+       "locked": "0.1",
+       "avg_buy_price": "90000000",
+       "unit_currency": "KRW"
+      },
+      {
+       "currency": "ETH",
+       "balance": "2",
+       "locked": "",
+       "avg_buy_price": "4000000.5",
+       "unit_currency": "KRW"
+      },
+      {
+       "currency": "XRP",
+       "balance": "0",
+       "locked": "0",
+       "avg_buy_price": "0",
+       "unit_currency": "KRW"
+      },
+      {
+       "currency": "USDT",
+       "balance": "5",
+       "locked": "0",
+       "avg_buy_price": "1400",
+       "unit_currency": "USD"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.upbit.com/v1/orders/chance",
+    "resp": {
+     "status": 200,
+     "json": {
+      "bid_fee": "0.0005"
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "upbit",
+    "account": null
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "upbit",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.upbit.com/v1/accounts",
+    "resp": {
+     "seq": [
+      {
+       "status": 200,
+       "json": [
+        {
+         "currency": "BTC",
+         "balance": "0.25",
+         "locked": "0",
+         "avg_buy_price": "95000000",
+         "unit_currency": "KRW"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "upbit",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.upbit.com/v1/accounts",
+    "resp": {
+     "status": 401,
+     "text": "{\"error\":{\"name\":\"no_authorization_ip\"}}"
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "upbit",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.upbit.com/v1/accounts",
+    "resp": {
+     "status": 401,
+     "text": "{\"error\":{\"name\":\"invalid_access_key\"}}"
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "upbit",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.upbit.com/v1/accounts",
+    "resp": {
+     "error": "connect"
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "upbit",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.bithumb.com/v1/accounts",
+    "resp": {
+     "status": 200,
+     "json": [
+      {
+       "currency": "KRW",
+       "balance": "5000",
+       "locked": "0",
+       "avg_buy_price": "0"
+      },
+      {
+       "currency": "BTC",
+       "balance": "0.01",
+       "locked": "0",
+       "avg_buy_price": "100000000",
+       "unit_currency": "KRW"
+      },
+      {
+       "currency": "P2P",
+       "balance": "3",
+       "locked": "0",
+       "avg_buy_price": "10",
+       "unit_currency": "BTC"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.bithumb.com/v1/orders/chance",
+    "resp": {
+     "status": 403,
+     "json": {}
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "bithumb",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.bithumb.com/v1/accounts",
+    "resp": {
+     "status": 403,
+     "text": "Not allowed IP"
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "bithumb",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://api.coinone.co.kr/v2.1/account/balance/all",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": "success",
+      "balances": [
+       {
+        "currency": "KRW",
+        "available": "777",
+        "limit": "0",
+        "average_price": "0"
+       },
+       {
+        "currency": "ETH",
+        "available": "1",
+        "limit": "0.5",
+        "average_price": "4100000"
+       },
+       {
+        "currency": "sol",
+        "available": "3",
+        "limit": "0",
+        "average_price": "200000"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://api.coinone.co.kr/v2.1/account/trade_fee",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": "success",
+      "fee_rates": [
+       {
+        "quote_currency": "KRW",
+        "taker": "0.002"
+       },
+       {
+        "quote_currency": "KRW",
+        "taker": "0.0025"
+       },
+       {
+        "quote_currency": "KRW",
+        "taker": "0.0025"
+       },
+       {
+        "quote_currency": "BTC",
+        "taker": "0.1"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "coinone",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://api.coinone.co.kr/v2.1/account/balance/all",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": "error",
+      "error_code": "107"
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "coinone",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.digitalx.miraeasset.com/v2/balance",
+    "resp": {
+     "status": 200,
+     "json": {
+      "success": true,
+      "data": [
+       {
+        "currency": "krw",
+        "balance": "1000",
+        "avgPrice": "0"
+       },
+       {
+        "currency": "btc",
+        "balance": "0.02",
+        "avgPrice": "99000000"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.digitalx.miraeasset.com/v2/tradingFeePolicy",
+    "resp": {
+     "status": 200,
+     "json": {
+      "success": true,
+      "data": [
+       {
+        "symbol": "btc_krw",
+        "takerFeeRate": "0"
+       },
+       {
+        "symbol": "eth_krw",
+        "takerFeeRate": "0"
+       },
+       {
+        "symbol": "eth_btc",
+        "takerFeeRate": "0.002"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "digitalx",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://api.digitalx.miraeasset.com/v2/balance",
+    "resp": {
+     "status": 403,
+     "json": {
+      "success": false,
+      "error": {
+       "code": "IP_NOT_ALLOWED"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "digitalx",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://mockapi.kiwoom.com/oauth2/token",
+    "resp": {
+     "status": 200,
+     "json": {
+      "token": "kwt",
+      "return_code": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://mockapi.kiwoom.com/api/dostk/acnt",
+    "resp": {
+     "seq": [
+      {
+       "status": 200,
+       "json": {
+        "return_code": 0,
+        "acnt_evlt_remn_indv_tot": [
+         {
+          "stk_cd": "A005930",
+          "rmnd_qty": "12",
+          "pur_pric": "69000",
+          "stk_nm": " 삼성전자 "
+         },
+         {
+          "stk_cd": "000660",
+          "rmnd_qty": "2",
+          "pur_pric": "180000",
+          "stk_nm": "SK하이닉스"
+         }
+        ]
+       }
+      },
+      {
+       "status": 200,
+       "json": {
+        "return_code": 0,
+        "entr": "2500000"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "kiwoom",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://mockapi.kiwoom.com/oauth2/token",
+    "resp": {
+     "status": 400,
+     "json": {
+      "return_msg": "앱키 오류"
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "kiwoom",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://openapi.koreainvestment.com:9443/oauth2/tokenP",
+    "resp": {
+     "status": 200,
+     "json": {
+      "access_token": "kit"
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.koreainvestment.com:9443/uapi/domestic-stock/v1/trading/inquire-balance",
+    "resp": {
+     "status": 200,
+     "json": {
+      "rt_cd": "0",
+      "output1": [
+       {
+        "pdno": "005930",
+        "hldg_qty": "4",
+        "pchs_avg_pric": "70100.50",
+        "prdt_name": "삼성전자"
+       }
+      ],
+      "output2": [
+       {
+        "dnca_tot_amt": "88000"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "kis",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.koreainvestment.com:9443/uapi/domestic-stock/v1/trading/inquire-balance",
+    "resp": {
+     "status": 200,
+     "json": {
+      "rt_cd": "1",
+      "msg1": "조회 실패"
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "kis",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://openapi.tossinvest.com/oauth2/token",
+    "resp": {
+     "status": 200,
+     "json": {
+      "access_token": "tt"
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.tossinvest.com/api/v1/accounts",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": [
+       {
+        "accountType": "SAVINGS",
+        "accountSeq": "9"
+       },
+       {
+        "accountType": "BROKERAGE",
+        "accountSeq": "1"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.tossinvest.com/api/v1/holdings",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": {
+       "items": [
+        {
+         "symbol": "005930",
+         "name": "삼성전자",
+         "quantity": "10",
+         "averagePurchasePrice": "68000",
+         "currency": "KRW"
+        },
+        {
+         "symbol": "aapl",
+         "name": "Apple",
+         "quantity": "2",
+         "averagePurchasePrice": "150.5",
+         "currency": "USD"
+        },
+        {
+         "symbol": "MUU",
+         "name": "Direxion MU",
+         "quantity": "7",
+         "averagePurchasePrice": "20",
+         "currency": "USD"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.tossinvest.com/api/v1/buying-power currency=KRW",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": {
+       "cashBuyingPower": "19990"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.tossinvest.com/api/v1/buying-power currency=USD",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": {
+       "cashBuyingPower": "10.5"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.tossinvest.com/api/v1/commissions",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": [
+       {
+        "marketCountry": "KR",
+        "commissionRate": "0.00015",
+        "endDate": "9999-12-31"
+       },
+       {
+        "marketCountry": "US",
+        "commissionRate": "0.001",
+        "endDate": "2026-12-08"
+       },
+       {
+        "marketCountry": "JP",
+        "commissionRate": "0.5"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.tossinvest.com/api/v1/transactions limit=100&transactionTypes=BUY,SELL,DIVIDEND",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": {
+       "transactions": [
+        {
+         "transactionType": "BUY",
+         "symbol": "005930",
+         "settled": true,
+         "currency": "KRW",
+         "transactionTime": "2026-10-01T09:10:00+09:00",
+         "settlementDate": "2026-10-05",
+         "quantity": "6",
+         "amount": "408000",
+         "commission": "61",
+         "tax": "0",
+         "netAmount": "408061",
+         "filledPrice": "68000",
+         "exchangeRate": null
+        },
+        {
+         "transactionType": "BUY",
+         "symbol": "AAPL",
+         "settled": true,
+         "currency": "USD",
+         "transactionTime": "2026-10-02T22:40:00+09:00",
+         "settlementDate": "2026-10-06",
+         "quantity": "3",
+         "amount": "451.5",
+         "commission": "0.45",
+         "tax": "0",
+         "netAmount": "451.95",
+         "filledPrice": "150.5",
+         "exchangeRate": "1380.5"
+        },
+        {
+         "transactionType": "SELL",
+         "symbol": "AAPL",
+         "settled": true,
+         "currency": "USD",
+         "transactionTime": "2026-10-20T22:40:00+09:00",
+         "settlementDate": "2026-10-22",
+         "quantity": "1",
+         "amount": "160",
+         "commission": "0.16",
+         "tax": "0.0033",
+         "netAmount": "159.84",
+         "filledPrice": "160",
+         "exchangeRate": "1390"
+        },
+        {
+         "transactionType": "BUY",
+         "symbol": "MUU",
+         "settled": true,
+         "currency": "USD",
+         "transactionTime": "2026-10-03T22:40:00+09:00",
+         "settlementDate": "2026-10-07",
+         "quantity": "2",
+         "amount": "40",
+         "commission": "0.04",
+         "tax": "0",
+         "netAmount": "40.04",
+         "filledPrice": "20",
+         "exchangeRate": "1380"
+        }
+       ],
+       "hasNext": true,
+       "nextCursor": "c2"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.tossinvest.com/api/v1/transactions cursor=c2&limit=100&transactionTypes=BUY,SELL,DIVIDEND",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": {
+       "transactions": [
+        {
+         "transactionType": "DIVIDEND",
+         "symbol": "AAPL",
+         "settled": true,
+         "currency": "USD",
+         "transactionTime": null,
+         "settlementDate": "2026-11-14",
+         "quantity": null,
+         "amount": "1.2",
+         "commission": "0",
+         "tax": "0.18",
+         "netAmount": "1.02",
+         "filledPrice": null,
+         "exchangeRate": null
+        },
+        {
+         "transactionType": "SELL",
+         "symbol": "005930",
+         "settled": true,
+         "currency": "KRW",
+         "transactionTime": "2026-11-20T10:00:00+09:00",
+         "settlementDate": "2026-11-24",
+         "quantity": "2",
+         "amount": "144000",
+         "commission": "21",
+         "tax": "288",
+         "netAmount": "143691",
+         "filledPrice": "72000",
+         "exchangeRate": null
+        },
+        {
+         "transactionType": "BUY",
+         "symbol": "005930",
+         "settled": false,
+         "currency": "KRW",
+         "transactionTime": "2026-12-07T10:00:00+09:00",
+         "settlementDate": "2026-12-09",
+         "quantity": "1",
+         "amount": "70000",
+         "commission": "10",
+         "tax": "0",
+         "netAmount": "70010",
+         "filledPrice": "70000"
+        },
+        {
+         "transactionType": "BUY",
+         "symbol": "TSLA",
+         "settled": true,
+         "isCancellation": true,
+         "currency": "USD",
+         "transactionTime": "2026-11-02T22:40:00+09:00",
+         "settlementDate": "2026-11-04",
+         "quantity": "1",
+         "amount": "400",
+         "commission": "0.4",
+         "tax": "0",
+         "netAmount": "400.4",
+         "filledPrice": "400",
+         "exchangeRate": "1390"
+        },
+        {
+         "transactionType": "SELL",
+         "symbol": "NVDA",
+         "settled": true,
+         "currency": "USD",
+         "transactionTime": "2026-11-05T22:40:00+09:00",
+         "settlementDate": "2026-11-07",
+         "quantity": "1",
+         "amount": "200",
+         "commission": "0.2",
+         "tax": "0.004",
+         "netAmount": "199.8",
+         "filledPrice": "200",
+         "exchangeRate": "1390"
+        },
+        {
+         "transactionType": "DEPOSIT",
+         "symbol": "X",
+         "settled": true,
+         "amount": "1"
+        }
+       ],
+       "hasNext": false,
+       "nextCursor": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.tossinvest.com/api/v1/transactions from=2026-11-29&limit=100&transactionTypes=BUY,SELL,DIVIDEND",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": {
+       "transactions": [
+        {
+         "transactionType": "DIVIDEND",
+         "symbol": "AAPL",
+         "settled": true,
+         "currency": "USD",
+         "transactionTime": null,
+         "settlementDate": "2026-11-14",
+         "quantity": null,
+         "amount": "1.2",
+         "commission": "0",
+         "tax": "0.18",
+         "netAmount": "1.02",
+         "filledPrice": null,
+         "exchangeRate": null
+        },
+        {
+         "transactionType": "SELL",
+         "symbol": "005930",
+         "settled": true,
+         "currency": "KRW",
+         "transactionTime": "2026-11-20T10:00:00+09:00",
+         "settlementDate": "2026-11-24",
+         "quantity": "2",
+         "amount": "144000",
+         "commission": "21",
+         "tax": "288",
+         "netAmount": "143691",
+         "filledPrice": "72000",
+         "exchangeRate": null
+        }
+       ],
+       "hasNext": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "GET https://openapi.tossinvest.com/api/v1/transactions from=2026-11-14&limit=100&transactionTypes=BUY,SELL,DIVIDEND",
+    "resp": {
+     "status": 200,
+     "json": {
+      "result": {
+       "transactions": [
+        {
+         "transactionType": "DIVIDEND",
+         "symbol": "AAPL",
+         "settled": true,
+         "currency": "USD",
+         "transactionTime": null,
+         "settlementDate": "2026-11-14",
+         "quantity": null,
+         "amount": "1.2",
+         "commission": "0",
+         "tax": "0.18",
+         "netAmount": "1.02",
+         "filledPrice": null,
+         "exchangeRate": null
+        },
+        {
+         "transactionType": "SELL",
+         "symbol": "005930",
+         "settled": true,
+         "currency": "KRW",
+         "transactionTime": "2026-11-20T10:00:00+09:00",
+         "settlementDate": "2026-11-24",
+         "quantity": "2",
+         "amount": "144000",
+         "commission": "21",
+         "tax": "288",
+         "netAmount": "143691",
+         "filledPrice": "72000",
+         "exchangeRate": null
+        }
+       ],
+       "hasNext": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "toss",
+    "account": null
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "toss",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://openapi.tossinvest.com/oauth2/token",
+    "resp": {
+     "status": 403,
+     "text": "IP address not allowed"
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "toss",
+    "account": null
+   }
+  },
+  {
+   "op": "http",
+   "args": {
+    "key": "POST https://openapi.tossinvest.com/oauth2/token",
+    "resp": {
+     "status": 200,
+     "json": {
+      "access_token": "tt"
+     }
+    }
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "toss",
+    "account": "국민 입출금"
+   }
+  },
+  {
+   "op": "sync",
+   "args": {
+    "provider": "nope",
+    "account": "토스증권"
+   }
+  },
+  {
+   "op": "auto_sync",
+   "args": {}
+  },
+  {
+   "op": "snapshot",
+   "args": {}
+  },
+  {
+   "op": "clock",
+   "args": {
+    "seconds": 86400
+   }
+  },
+  {
+   "op": "snapshot",
+   "args": {}
+  },
+  {
+   "op": "delete_trade",
+   "args": {
+    "id": "none"
+   }
+  }
+ ],
+ "queries": [
+  {
+   "name": "pf_real",
+   "fn": "portfolio",
+   "args": {
+    "mode": "real"
+   }
+  },
+  {
+   "name": "pf_real_norefresh",
+   "fn": "portfolio",
+   "args": {
+    "mode": "real",
+    "refresh": false
+   }
+  },
+  {
+   "name": "pf_토스증권",
+   "fn": "portfolio",
+   "args": {
+    "mode": "real",
+    "account": "토스증권"
+   }
+  },
+  {
+   "name": "pf_업비트",
+   "fn": "portfolio",
+   "args": {
+    "mode": "real",
+    "account": "업비트"
+   }
+  },
+  {
+   "name": "pf_키움",
+   "fn": "portfolio",
+   "args": {
+    "mode": "real",
+    "account": "키움"
+   }
+  },
+  {
+   "name": "pf_빗썸",
+   "fn": "portfolio",
+   "args": {
+    "mode": "real",
+    "account": "빗썸"
+   }
+  },
+  {
+   "name": "pf_코인원",
+   "fn": "portfolio",
+   "args": {
+    "mode": "real",
+    "account": "코인원"
+   }
+  },
+  {
+   "name": "pf_bad_account",
+   "fn": "portfolio",
+   "args": {
+    "mode": "real",
+    "account": "국민 입출금"
+   }
+  },
+  {
+   "name": "pf_paper",
+   "fn": "portfolio",
+   "args": {
+    "mode": "paper"
+   }
+  },
+  {
+   "name": "pf_bad_mode",
+   "fn": "portfolio",
+   "args": {
+    "mode": "x"
+   }
+  },
+  {
+   "name": "trades_real",
+   "fn": "trades",
+   "args": {
+    "mode": "real",
+    "limit": 1000
+   }
+  },
+  {
+   "name": "trades_paper",
+   "fn": "trades",
+   "args": {
+    "mode": "paper"
+   }
+  },
+  {
+   "name": "trades_sym",
+   "fn": "trades",
+   "args": {
+    "mode": "real",
+    "symbol": "aapl"
+   }
+  },
+  {
+   "name": "trades_acc",
+   "fn": "trades",
+   "args": {
+    "mode": "real",
+    "account": "토스증권",
+    "limit": 7
+   }
+  },
+  {
+   "name": "history_real",
+   "fn": "history",
+   "args": {
+    "mode": "real"
+   }
+  },
+  {
+   "name": "history_paper",
+   "fn": "history",
+   "args": {
+    "mode": "paper",
+    "days": 1
+   }
+  },
+  {
+   "name": "risk",
+   "fn": "risk",
+   "args": {}
+  },
+  {
+   "name": "cash",
+   "fn": "settings",
+   "args": {}
+  },
+  {
+   "name": "raw_invest_holdings",
+   "fn": "raw",
+   "args": {
+    "table": "invest_holdings"
+   }
+  },
+  {
+   "name": "raw_invest_trades",
+   "fn": "raw",
+   "args": {
+    "table": "invest_trades"
+   }
+  },
+  {
+   "name": "raw_invest_prices",
+   "fn": "raw",
+   "args": {
+    "table": "invest_prices"
+   }
+  },
+  {
+   "name": "raw_invest_snapshots",
+   "fn": "raw",
+   "args": {
+    "table": "invest_snapshots"
+   }
+  },
+  {
+   "name": "raw_settings",
+   "fn": "raw",
+   "args": {
+    "table": "settings"
+   }
+  },
+  {
+   "name": "raw_account_fees",
+   "fn": "raw",
+   "args": {
+    "table": "account_fees"
+   }
+  },
+  {
+   "name": "accounts",
+   "fn": "accounts",
+   "args": {}
+  },
+  {
+   "name": "net_worth",
+   "fn": "net_worth",
+   "args": {}
+  },
+  {
+   "name": "creds",
+   "fn": "creds",
+   "args": {}
+  }
+ ]
+}

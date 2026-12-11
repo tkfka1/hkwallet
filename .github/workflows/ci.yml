@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Start with demo data
+        run: |
+          export HKWALLET_DATA_DIR=$RUNNER_TEMP/data HKWALLET_WEB_ORIGIN=http://127.0.0.1:8787
+          node src/cli.ts demo
+          node src/main.ts & 
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8787/healthz && break; sleep 1; done
+          B=http://127.0.0.1:8787
+          curl -fs -c /tmp/jar -o /dev/null -H "Origin: $B" -d 'password=ci-test-password&confirm=ci-test-password&next=/' $B/setup
+          curl -fs -b /tmp/jar $B/api/v1/summary | grep -q net_worth
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t hkwallet .
+      - name: Smoke test the image
+        run: |
+          mkdir -p /tmp/hkd && chmod 777 /tmp/hkd
+          docker run -d --name hkw --read-only --tmpfs /tmp -v /tmp/hkd:/data -e HKWALLET_WEB_ORIGIN=http://127.0.0.1:8787 -p 8787:8787 hkwallet
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8787/healthz && break; sleep 1; done
+          B=http://127.0.0.1:8787
+          curl -fs -c /tmp/jar -o /dev/null -H "Origin: $B" -d 'password=ci-test-password&confirm=ci-test-password&next=/' $B/setup
+          curl -fs -b /tmp/jar $B/api/v1/summary | grep -q net_worth

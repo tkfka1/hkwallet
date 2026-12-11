@@ -1,0 +1,4133 @@
+{
+ "queries": {
+  "accounts": [
+   {
+    "balance": "0",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 4,
+    "institution": "",
+    "kind": "bank",
+    "kind_label": "은행",
+    "last_activity": null,
+    "name": "국민 입출금",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "3703000",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 3,
+    "institution": "키움증권",
+    "kind": "brokerage",
+    "kind_label": "증권",
+    "last_activity": null,
+    "name": "키움",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "1516735",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 1,
+    "institution": "토스증권",
+    "kind": "brokerage",
+    "kind_label": "증권",
+    "last_activity": null,
+    "name": "토스증권",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "368000",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 8,
+    "institution": "한국투자증권",
+    "kind": "brokerage",
+    "kind_label": "증권",
+    "last_activity": null,
+    "name": "한투",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "2601000",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 7,
+    "institution": "디지털엑스",
+    "kind": "crypto",
+    "kind_label": "코인",
+    "last_activity": null,
+    "name": "디지털엑스",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "1305000",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 5,
+    "institution": "빗썸",
+    "kind": "crypto",
+    "kind_label": "코인",
+    "last_activity": null,
+    "name": "빗썸",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "32500000",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 2,
+    "institution": "업비트",
+    "kind": "crypto",
+    "kind_label": "코인",
+    "last_activity": null,
+    "name": "업비트",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   },
+   {
+    "balance": "7500777",
+    "closed_on": null,
+    "currency": "KRW",
+    "id": 6,
+    "institution": "코인원",
+    "kind": "crypto",
+    "kind_label": "코인",
+    "last_activity": null,
+    "name": "코인원",
+    "note": "",
+    "opened_on": null,
+    "opening_balance": "0"
+   }
+  ],
+  "cash": {
+   "account_cash": {
+    "1": "34693",
+    "2": "0",
+    "3": "2500000",
+    "5": "5000",
+    "6": "777",
+    "7": "1000",
+    "8": "88000"
+   },
+   "paper_cash": "4849977"
+  },
+  "creds": [
+   {
+    "account_id": 1,
+    "account_kind": "brokerage",
+    "configured": true,
+    "error": null,
+    "fields": [
+     {
+      "hint": "tid",
+      "label": "Client ID",
+      "name": "client_id",
+      "secret": false
+     },
+     {
+      "hint": "••••",
+      "label": "Client Secret",
+      "name": "client_secret",
+      "secret": true
+     }
+    ],
+    "help": "토스증권 Open API 키. 보유 종목과 평균 단가를 읽습니다. 허용 IP에 이 서버의 공인 IP를 넣어 주세요.",
+    "label": "토스증권",
+    "last_status": "성공: 종목 3개",
+    "options": [],
+    "provider": "toss",
+    "source": "settings"
+   },
+   {
+    "account_id": 2,
+    "account_kind": "crypto",
+    "configured": true,
+    "error": null,
+    "fields": [
+     {
+      "hint": "uak",
+      "label": "Access Key",
+      "name": "access_key",
+      "secret": false
+     },
+     {
+      "hint": "••••",
+      "label": "Secret Key",
+      "name": "secret_key",
+      "secret": true
+     }
+    ],
+    "help": "업비트 Open API에서 '자산조회'만 켜고 허용 IP에 이 서버의 공인 IP를 넣어 주세요.",
+    "label": "업비트",
+    "last_status": "실패: 연결 오류 ConnectError",
+    "options": [],
+    "provider": "upbit",
+    "source": "settings"
+   },
+   {
+    "account_id": 8,
+    "account_kind": "brokerage",
+    "configured": true,
+    "error": null,
+    "fields": [
+     {
+      "hint": "kisk",
+      "label": "App Key",
+      "name": "app_key",
+      "secret": false
+     },
+     {
+      "hint": "••••",
+      "label": "App Secret",
+      "name": "app_secret",
+      "secret": true
+     },
+     {
+      "hint": "12345678-01",
+      "label": "계좌번호 (12345678-01)",
+      "name": "account",
+      "secret": false
+     }
+    ],
+    "help": "KIS Developers 앱 키. 잔고만 읽습니다. IP 제한을 켰다면 이 서버의 공인 IP를 넣어 주세요.",
+    "label": "한국투자증권",
+    "last_status": "실패: 한국투자증권 잔고 조회 실패: 조회 실패",
+    "options": [
+     {
+      "label": "모의투자 서버",
+      "name": "demo",
+      "value": false
+     }
+    ],
+    "provider": "kis",
+    "source": "settings"
+   },
+   {
+    "account_id": 5,
+    "account_kind": "crypto",
+    "configured": true,
+    "error": null,
+    "fields": [
+     {
+      "hint": "bak",
+      "label": "Access Key",
+      "name": "access_key",
+      "secret": false
+     },
+     {
+      "hint": "••••",
+      "label": "Secret Key",
+      "name": "secret_key",
+      "secret": true
+     }
+    ],
+    "help": "빗썸 API 2.0 키. '자산조회'(수수료까지 맞추려면 '주문조회'도)만 켜고 허용 IP에 이 서버의 공인 IP를 넣어 주세요.",
+    "label": "빗썸",
+    "last_status": "실패: 빗썸이 이 서버 IP를 막았습니다. 빗썸 API 키의 허용 IP에 이 서버의 공인 IP를 넣어 주세요",
+    "options": [],
+    "provider": "bithumb",
+    "source": "settings"
+   },
+   {
+    "account_id": 6,
+    "account_kind": "crypto",
+    "configured": true,
+    "error": null,
+    "fields": [
+     {
+      "hint": "cak",
+      "label": "Access Token",
+      "name": "access_key",
+      "secret": false
+     },
+     {
+      "hint": "••••",
+      "label": "Secret Key",
+      "name": "secret_key",
+      "secret": true
+     }
+    ],
+    "help": "코인원 Open API 2.1 키. '잔고 조회'와 '고객 정보'만 켜 주세요.",
+    "label": "코인원",
+    "last_status": "실패: 코인원이 107로 답했습니다. 키 권한을 확인해 주세요",
+    "options": [],
+    "provider": "coinone",
+    "source": "settings"
+   },
+   {
+    "account_id": 7,
+    "account_kind": "crypto",
+    "configured": true,
+    "error": null,
+    "fields": [
+     {
+      "hint": "dak",
+      "label": "API Key",
+      "name": "api_key",
+      "secret": false
+     },
+     {
+      "hint": "••••",
+      "label": "Secret Key",
+      "name": "secret_key",
+      "secret": true
+     }
+    ],
+    "help": "디지털엑스 개발자센터에서 HMAC-SHA256 방식으로 만든 키. 'readBalances'(수수료까지 맞추려면 'readOrders'도)만 켜 주세요.",
+    "label": "디지털엑스(옛 코빗)",
+    "last_status": "실패: 디지털엑스가 IP_NOT_ALLOWED로 답했습니다. 키 권한과 허용 IP를 확인해 주세요",
+    "options": [],
+    "provider": "digitalx",
+    "source": "settings"
+   },
+   {
+    "account_id": 3,
+    "account_kind": "brokerage",
+    "configured": true,
+    "error": null,
+    "fields": [
+     {
+      "hint": "kak",
+      "label": "App Key",
+      "name": "app_key",
+      "secret": false
+     },
+     {
+      "hint": "••••",
+      "label": "Secret Key",
+      "name": "secret_key",
+      "secret": true
+     }
+    ],
+    "help": "키움 REST API(openapi.kiwoom.com) 앱 키. 국내 주식 잔고와 예수금만 읽습니다. 허용 IP에 이 서버의 공인 IP를 넣어 주세요.",
+    "label": "키움증권",
+    "last_status": "실패: 키움증권 로그인 실패: 앱키 오류",
+    "options": [
+     {
+      "label": "모의투자 서버",
+      "name": "demo",
+      "value": true
+     }
+    ],
+    "provider": "kiwoom",
+    "source": "settings"
+   },
+   {
+    "account_id": null,
+    "account_kind": null,
+    "configured": false,
+    "error": null,
+    "fields": [
+     {
+      "hint": null,
+      "label": "API 주소",
+      "name": "base_url",
+      "secret": false
+     },
+     {
+      "hint": null,
+      "label": "API 키",
+      "name": "api_key",
+      "secret": true
+     },
+     {
+      "hint": null,
+      "label": "모델",
+      "name": "model",
+      "secret": false
+     }
+    ],
+    "help": "OpenAI 호환 API. 예: xAI https://api.x.ai/v1, OpenAI https://api.openai.com/v1, OpenRouter https://openrouter.ai/api/v1",
+    "label": "자산 도우미 AI",
+    "last_status": null,
+    "options": [],
+    "provider": "llm",
+    "source": null
+   }
+  ],
+  "history_paper": [
+   {
+    "cash": "4849977",
+    "cost": "150023",
+    "date": "2026-12-09",
+    "mode": "paper",
+    "value": "4989977"
+   }
+  ],
+  "history_real": [
+   {
+    "cash": "0",
+    "cost": "36240382",
+    "date": "2026-12-08",
+    "mode": "real",
+    "value": "46995042"
+   },
+   {
+    "cash": "0",
+    "cost": "36240382",
+    "date": "2026-12-09",
+    "mode": "real",
+    "value": "46865042"
+   }
+  ],
+  "net_worth": {
+   "accounts": [
+    {
+     "balance": "0",
+     "id": 4,
+     "kind": "bank",
+     "name": "국민 입출금"
+    },
+    {
+     "balance": "3703000",
+     "id": 3,
+     "kind": "brokerage",
+     "name": "키움"
+    },
+    {
+     "balance": "1516735",
+     "id": 1,
+     "kind": "brokerage",
+     "name": "토스증권"
+    },
+    {
+     "balance": "368000",
+     "id": 8,
+     "kind": "brokerage",
+     "name": "한투"
+    },
+    {
+     "balance": "2601000",
+     "id": 7,
+     "kind": "crypto",
+     "name": "디지털엑스"
+    },
+    {
+     "balance": "1305000",
+     "id": 5,
+     "kind": "crypto",
+     "name": "빗썸"
+    },
+    {
+     "balance": "32500000",
+     "id": 2,
+     "kind": "crypto",
+     "name": "업비트"
+    },
+    {
+     "balance": "7500777",
+     "id": 6,
+     "kind": "crypto",
+     "name": "코인원"
+    }
+   ],
+   "as_of": "2026-12-08",
+   "assets": "49494512",
+   "by_kind": {
+    "bank": "0",
+    "brokerage": "5587735",
+    "crypto": "43906777"
+   },
+   "liabilities": "0",
+   "net_worth": "49494512"
+  },
+  "pf_bad_account": {
+   "error": "투자 종목은 증권·코인·연금 계좌에만 넣을 수 있습니다"
+  },
+  "pf_bad_mode": {
+   "error": "mode는 real 또는 paper입니다"
+  },
+  "pf_paper": {
+   "by_market": {
+    "kr": "140000"
+   },
+   "cash": "4849977",
+   "cost": "150023",
+   "day_change": "2000",
+   "errors": [],
+   "items": [
+    {
+     "account": "모의투자",
+     "account_id": 0,
+     "avg_cost": "75011.50",
+     "change_pct": "1.45",
+     "cost": "150023",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "Samsung Electronics Co., Ltd.",
+     "native": "70000",
+     "pnl": "-10023",
+     "pnl_pct": "-6.68",
+     "price": "70000",
+     "qty": "2",
+     "stale": false,
+     "symbol": "005930",
+     "value": "140000",
+     "weight": "100.0"
+    }
+   ],
+   "mode": "paper",
+   "mode_label": "모의투자",
+   "pnl": "-10023",
+   "pnl_pct": "-6.68",
+   "profile": 0,
+   "realized": "-644",
+   "start": "5000000",
+   "total": "4989977",
+   "total_return_pct": "-0.20",
+   "value": "140000"
+  },
+  "pf_real": {
+   "account_id": null,
+   "by_account": [
+    {
+     "account": "업비트",
+     "account_id": 2,
+     "cash": "0",
+     "cost": "23750000",
+     "count": 1,
+     "pnl": "8750000",
+     "pnl_pct": "36.84",
+     "total": "32500000",
+     "value": "32500000"
+    },
+    {
+     "account": "코인원",
+     "account_id": 6,
+     "cash": "777",
+     "cost": "6750000",
+     "count": 2,
+     "pnl": "750000",
+     "pnl_pct": "11.11",
+     "total": "7500777",
+     "value": "7500000"
+    },
+    {
+     "account": "키움",
+     "account_id": 3,
+     "cash": "2500000",
+     "cost": "1188000",
+     "count": 2,
+     "pnl": "15000",
+     "pnl_pct": "1.26",
+     "total": "3703000",
+     "value": "1203000"
+    },
+    {
+     "account": "디지털엑스",
+     "account_id": 7,
+     "cash": "1000",
+     "cost": "1980000",
+     "count": 1,
+     "pnl": "620000",
+     "pnl_pct": "31.31",
+     "total": "2601000",
+     "value": "2600000"
+    },
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "cash": "34693",
+     "cost": "1291980",
+     "count": 3,
+     "pnl": "190062",
+     "pnl_pct": "14.71",
+     "total": "1516735",
+     "value": "1482042"
+    },
+    {
+     "account": "빗썸",
+     "account_id": 5,
+     "cash": "5000",
+     "cost": "1000000",
+     "count": 1,
+     "pnl": "300000",
+     "pnl_pct": "30.00",
+     "total": "1305000",
+     "value": "1300000"
+    },
+    {
+     "account": "한투",
+     "account_id": 8,
+     "cash": "88000",
+     "cost": "280402",
+     "count": 1,
+     "pnl": "-402",
+     "pnl_pct": "-0.14",
+     "total": "368000",
+     "value": "280000"
+    }
+   ],
+   "by_market": {
+    "crypto": "43900000",
+    "kr": "2183000",
+    "us": "782042"
+   },
+   "cash_total": "2629470",
+   "cost": "36240382",
+   "day_change": "390243",
+   "errors": [],
+   "items": [
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "avg_cost": "68000.00",
+     "change_pct": "1.45",
+     "cost": "680000",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "삼성전자",
+     "native": "70000",
+     "pnl": "20000",
+     "pnl_pct": "2.94",
+     "price": "70000",
+     "qty": "10",
+     "stale": false,
+     "symbol": "005930",
+     "value": "700000",
+     "weight": "1.5"
+    },
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "avg_cost": "207972.33",
+     "change_pct": "1.13",
+     "cost": "415945",
+     "currency": "USD",
+     "market": "us",
+     "name": "Apple",
+     "native": "200.5",
+     "pnl": "145555",
+     "pnl_pct": "34.99",
+     "price": "280750",
+     "qty": "2",
+     "stale": false,
+     "symbol": "AAPL",
+     "value": "561500",
+     "weight": "1.2"
+    },
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "avg_cost": "28005.00",
+     "change_pct": "7.14",
+     "cost": "196035",
+     "currency": "USD",
+     "market": "us",
+     "name": "Direxion MU",
+     "native": "22.5",
+     "pnl": "24507",
+     "pnl_pct": "12.50",
+     "price": "31506",
+     "qty": "7",
+     "stale": false,
+     "symbol": "MUU",
+     "value": "220542",
+     "weight": "0.5"
+    },
+    {
+     "account": "업비트",
+     "account_id": 2,
+     "avg_cost": "95000000.00",
+     "change_pct": "1.23",
+     "cost": "23750000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "BTC",
+     "native": "130000000",
+     "pnl": "8750000",
+     "pnl_pct": "36.84",
+     "price": "130000000",
+     "qty": "0.25",
+     "stale": false,
+     "symbol": "KRW-BTC",
+     "value": "32500000",
+     "weight": "69.3"
+    },
+    {
+     "account": "키움",
+     "account_id": 3,
+     "avg_cost": "180000.00",
+     "change_pct": "0.83",
+     "cost": "360000",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "SK하이닉스",
+     "native": "181500",
+     "pnl": "3000",
+     "pnl_pct": "0.83",
+     "price": "181500",
+     "qty": "2",
+     "stale": false,
+     "symbol": "000660",
+     "value": "363000",
+     "weight": "0.8"
+    },
+    {
+     "account": "키움",
+     "account_id": 3,
+     "avg_cost": "69000.00",
+     "change_pct": "1.45",
+     "cost": "828000",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "삼성전자",
+     "native": "70000",
+     "pnl": "12000",
+     "pnl_pct": "1.45",
+     "price": "70000",
+     "qty": "12",
+     "stale": false,
+     "symbol": "005930",
+     "value": "840000",
+     "weight": "1.8"
+    },
+    {
+     "account": "빗썸",
+     "account_id": 5,
+     "avg_cost": "100000000.00",
+     "change_pct": "1.23",
+     "cost": "1000000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "BTC",
+     "native": "130000000",
+     "pnl": "300000",
+     "pnl_pct": "30.00",
+     "price": "130000000",
+     "qty": "0.01",
+     "stale": false,
+     "symbol": "KRW-BTC",
+     "value": "1300000",
+     "weight": "2.8"
+    },
+    {
+     "account": "코인원",
+     "account_id": 6,
+     "avg_cost": "4100000.00",
+     "change_pct": "-2.00",
+     "cost": "6150000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "ETH",
+     "native": "4500000",
+     "pnl": "600000",
+     "pnl_pct": "9.76",
+     "price": "4500000",
+     "qty": "1.5",
+     "stale": false,
+     "symbol": "KRW-ETH",
+     "value": "6750000",
+     "weight": "14.4"
+    },
+    {
+     "account": "코인원",
+     "account_id": 6,
+     "avg_cost": "200000.00",
+     "change_pct": "5.00",
+     "cost": "600000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "SOL",
+     "native": "250000",
+     "pnl": "150000",
+     "pnl_pct": "25.00",
+     "price": "250000",
+     "qty": "3",
+     "stale": false,
+     "symbol": "KRW-SOL",
+     "value": "750000",
+     "weight": "1.6"
+    },
+    {
+     "account": "디지털엑스",
+     "account_id": 7,
+     "avg_cost": "99000000.00",
+     "change_pct": "1.23",
+     "cost": "1980000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "BTC",
+     "native": "130000000",
+     "pnl": "620000",
+     "pnl_pct": "31.31",
+     "price": "130000000",
+     "qty": "0.02",
+     "stale": false,
+     "symbol": "KRW-BTC",
+     "value": "2600000",
+     "weight": "5.5"
+    },
+    {
+     "account": "한투",
+     "account_id": 8,
+     "avg_cost": "70100.50",
+     "change_pct": "1.45",
+     "cost": "280402",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "삼성전자",
+     "native": "70000",
+     "pnl": "-402",
+     "pnl_pct": "-0.14",
+     "price": "70000",
+     "qty": "4",
+     "stale": false,
+     "symbol": "005930",
+     "value": "280000",
+     "weight": "0.6"
+    }
+   ],
+   "mode": "real",
+   "mode_label": "내 투자",
+   "pnl": "10624660",
+   "pnl_pct": "29.32",
+   "realized": "65067",
+   "value": "46865042"
+  },
+  "pf_real_norefresh": {
+   "account_id": null,
+   "by_account": [
+    {
+     "account": "업비트",
+     "account_id": 2,
+     "cash": "0",
+     "cost": "23750000",
+     "count": 1,
+     "pnl": "8750000",
+     "pnl_pct": "36.84",
+     "total": "32500000",
+     "value": "32500000"
+    },
+    {
+     "account": "코인원",
+     "account_id": 6,
+     "cash": "777",
+     "cost": "6750000",
+     "count": 2,
+     "pnl": "750000",
+     "pnl_pct": "11.11",
+     "total": "7500777",
+     "value": "7500000"
+    },
+    {
+     "account": "키움",
+     "account_id": 3,
+     "cash": "2500000",
+     "cost": "1188000",
+     "count": 2,
+     "pnl": "15000",
+     "pnl_pct": "1.26",
+     "total": "3703000",
+     "value": "1203000"
+    },
+    {
+     "account": "디지털엑스",
+     "account_id": 7,
+     "cash": "1000",
+     "cost": "1980000",
+     "count": 1,
+     "pnl": "620000",
+     "pnl_pct": "31.31",
+     "total": "2601000",
+     "value": "2600000"
+    },
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "cash": "34693",
+     "cost": "1291980",
+     "count": 3,
+     "pnl": "190062",
+     "pnl_pct": "14.71",
+     "total": "1516735",
+     "value": "1482042"
+    },
+    {
+     "account": "빗썸",
+     "account_id": 5,
+     "cash": "5000",
+     "cost": "1000000",
+     "count": 1,
+     "pnl": "300000",
+     "pnl_pct": "30.00",
+     "total": "1305000",
+     "value": "1300000"
+    },
+    {
+     "account": "한투",
+     "account_id": 8,
+     "cash": "88000",
+     "cost": "280402",
+     "count": 1,
+     "pnl": "-402",
+     "pnl_pct": "-0.14",
+     "total": "368000",
+     "value": "280000"
+    }
+   ],
+   "by_market": {
+    "crypto": "43900000",
+    "kr": "2183000",
+    "us": "782042"
+   },
+   "cash_total": "2629470",
+   "cost": "36240382",
+   "day_change": "390243",
+   "errors": [],
+   "items": [
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "avg_cost": "68000.00",
+     "change_pct": "1.45",
+     "cost": "680000",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "삼성전자",
+     "native": "70000",
+     "pnl": "20000",
+     "pnl_pct": "2.94",
+     "price": "70000",
+     "qty": "10",
+     "stale": false,
+     "symbol": "005930",
+     "value": "700000",
+     "weight": "1.5"
+    },
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "avg_cost": "207972.33",
+     "change_pct": "1.13",
+     "cost": "415945",
+     "currency": "USD",
+     "market": "us",
+     "name": "Apple",
+     "native": "200.5",
+     "pnl": "145555",
+     "pnl_pct": "34.99",
+     "price": "280750",
+     "qty": "2",
+     "stale": false,
+     "symbol": "AAPL",
+     "value": "561500",
+     "weight": "1.2"
+    },
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "avg_cost": "28005.00",
+     "change_pct": "7.14",
+     "cost": "196035",
+     "currency": "USD",
+     "market": "us",
+     "name": "Direxion MU",
+     "native": "22.5",
+     "pnl": "24507",
+     "pnl_pct": "12.50",
+     "price": "31506",
+     "qty": "7",
+     "stale": false,
+     "symbol": "MUU",
+     "value": "220542",
+     "weight": "0.5"
+    },
+    {
+     "account": "업비트",
+     "account_id": 2,
+     "avg_cost": "95000000.00",
+     "change_pct": "1.23",
+     "cost": "23750000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "BTC",
+     "native": "130000000",
+     "pnl": "8750000",
+     "pnl_pct": "36.84",
+     "price": "130000000",
+     "qty": "0.25",
+     "stale": false,
+     "symbol": "KRW-BTC",
+     "value": "32500000",
+     "weight": "69.3"
+    },
+    {
+     "account": "키움",
+     "account_id": 3,
+     "avg_cost": "180000.00",
+     "change_pct": "0.83",
+     "cost": "360000",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "SK하이닉스",
+     "native": "181500",
+     "pnl": "3000",
+     "pnl_pct": "0.83",
+     "price": "181500",
+     "qty": "2",
+     "stale": false,
+     "symbol": "000660",
+     "value": "363000",
+     "weight": "0.8"
+    },
+    {
+     "account": "키움",
+     "account_id": 3,
+     "avg_cost": "69000.00",
+     "change_pct": "1.45",
+     "cost": "828000",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "삼성전자",
+     "native": "70000",
+     "pnl": "12000",
+     "pnl_pct": "1.45",
+     "price": "70000",
+     "qty": "12",
+     "stale": false,
+     "symbol": "005930",
+     "value": "840000",
+     "weight": "1.8"
+    },
+    {
+     "account": "빗썸",
+     "account_id": 5,
+     "avg_cost": "100000000.00",
+     "change_pct": "1.23",
+     "cost": "1000000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "BTC",
+     "native": "130000000",
+     "pnl": "300000",
+     "pnl_pct": "30.00",
+     "price": "130000000",
+     "qty": "0.01",
+     "stale": false,
+     "symbol": "KRW-BTC",
+     "value": "1300000",
+     "weight": "2.8"
+    },
+    {
+     "account": "코인원",
+     "account_id": 6,
+     "avg_cost": "4100000.00",
+     "change_pct": "-2.00",
+     "cost": "6150000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "ETH",
+     "native": "4500000",
+     "pnl": "600000",
+     "pnl_pct": "9.76",
+     "price": "4500000",
+     "qty": "1.5",
+     "stale": false,
+     "symbol": "KRW-ETH",
+     "value": "6750000",
+     "weight": "14.4"
+    },
+    {
+     "account": "코인원",
+     "account_id": 6,
+     "avg_cost": "200000.00",
+     "change_pct": "5.00",
+     "cost": "600000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "SOL",
+     "native": "250000",
+     "pnl": "150000",
+     "pnl_pct": "25.00",
+     "price": "250000",
+     "qty": "3",
+     "stale": false,
+     "symbol": "KRW-SOL",
+     "value": "750000",
+     "weight": "1.6"
+    },
+    {
+     "account": "디지털엑스",
+     "account_id": 7,
+     "avg_cost": "99000000.00",
+     "change_pct": "1.23",
+     "cost": "1980000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "BTC",
+     "native": "130000000",
+     "pnl": "620000",
+     "pnl_pct": "31.31",
+     "price": "130000000",
+     "qty": "0.02",
+     "stale": false,
+     "symbol": "KRW-BTC",
+     "value": "2600000",
+     "weight": "5.5"
+    },
+    {
+     "account": "한투",
+     "account_id": 8,
+     "avg_cost": "70100.50",
+     "change_pct": "1.45",
+     "cost": "280402",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "삼성전자",
+     "native": "70000",
+     "pnl": "-402",
+     "pnl_pct": "-0.14",
+     "price": "70000",
+     "qty": "4",
+     "stale": false,
+     "symbol": "005930",
+     "value": "280000",
+     "weight": "0.6"
+    }
+   ],
+   "mode": "real",
+   "mode_label": "내 투자",
+   "pnl": "10624660",
+   "pnl_pct": "29.32",
+   "realized": "65067",
+   "value": "46865042"
+  },
+  "pf_빗썸": {
+   "account_id": 5,
+   "by_account": [
+    {
+     "account": "빗썸",
+     "account_id": 5,
+     "cash": "5000",
+     "cost": "1000000",
+     "count": 1,
+     "pnl": "300000",
+     "pnl_pct": "30.00",
+     "total": "1305000",
+     "value": "1300000"
+    }
+   ],
+   "by_market": {
+    "crypto": "1300000"
+   },
+   "cash_total": "5000",
+   "cost": "1000000",
+   "day_change": "15796",
+   "errors": [],
+   "items": [
+    {
+     "account": "빗썸",
+     "account_id": 5,
+     "avg_cost": "100000000.00",
+     "change_pct": "1.23",
+     "cost": "1000000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "BTC",
+     "native": "130000000",
+     "pnl": "300000",
+     "pnl_pct": "30.00",
+     "price": "130000000",
+     "qty": "0.01",
+     "stale": false,
+     "symbol": "KRW-BTC",
+     "value": "1300000",
+     "weight": "100.0"
+    }
+   ],
+   "mode": "real",
+   "mode_label": "내 투자",
+   "pnl": "300000",
+   "pnl_pct": "30.00",
+   "realized": "0",
+   "value": "1300000"
+  },
+  "pf_업비트": {
+   "account_id": 2,
+   "by_account": [
+    {
+     "account": "업비트",
+     "account_id": 2,
+     "cash": "0",
+     "cost": "23750000",
+     "count": 1,
+     "pnl": "8750000",
+     "pnl_pct": "36.84",
+     "total": "32500000",
+     "value": "32500000"
+    }
+   ],
+   "by_market": {
+    "crypto": "32500000"
+   },
+   "cash_total": "0",
+   "cost": "23750000",
+   "day_change": "394893",
+   "errors": [],
+   "items": [
+    {
+     "account": "업비트",
+     "account_id": 2,
+     "avg_cost": "95000000.00",
+     "change_pct": "1.23",
+     "cost": "23750000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "BTC",
+     "native": "130000000",
+     "pnl": "8750000",
+     "pnl_pct": "36.84",
+     "price": "130000000",
+     "qty": "0.25",
+     "stale": false,
+     "symbol": "KRW-BTC",
+     "value": "32500000",
+     "weight": "100.0"
+    }
+   ],
+   "mode": "real",
+   "mode_label": "내 투자",
+   "pnl": "8750000",
+   "pnl_pct": "36.84",
+   "realized": "19364",
+   "value": "32500000"
+  },
+  "pf_코인원": {
+   "account_id": 6,
+   "by_account": [
+    {
+     "account": "코인원",
+     "account_id": 6,
+     "cash": "777",
+     "cost": "6750000",
+     "count": 2,
+     "pnl": "750000",
+     "pnl_pct": "11.11",
+     "total": "7500777",
+     "value": "7500000"
+    }
+   ],
+   "by_market": {
+    "crypto": "7500000"
+   },
+   "cash_total": "777",
+   "cost": "6750000",
+   "day_change": "-102041",
+   "errors": [],
+   "items": [
+    {
+     "account": "코인원",
+     "account_id": 6,
+     "avg_cost": "4100000.00",
+     "change_pct": "-2.00",
+     "cost": "6150000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "ETH",
+     "native": "4500000",
+     "pnl": "600000",
+     "pnl_pct": "9.76",
+     "price": "4500000",
+     "qty": "1.5",
+     "stale": false,
+     "symbol": "KRW-ETH",
+     "value": "6750000",
+     "weight": "90.0"
+    },
+    {
+     "account": "코인원",
+     "account_id": 6,
+     "avg_cost": "200000.00",
+     "change_pct": "5.00",
+     "cost": "600000",
+     "currency": "KRW",
+     "market": "crypto",
+     "name": "SOL",
+     "native": "250000",
+     "pnl": "150000",
+     "pnl_pct": "25.00",
+     "price": "250000",
+     "qty": "3",
+     "stale": false,
+     "symbol": "KRW-SOL",
+     "value": "750000",
+     "weight": "10.0"
+    }
+   ],
+   "mode": "real",
+   "mode_label": "내 투자",
+   "pnl": "750000",
+   "pnl_pct": "11.11",
+   "realized": "0",
+   "value": "7500000"
+  },
+  "pf_키움": {
+   "account_id": 3,
+   "by_account": [
+    {
+     "account": "키움",
+     "account_id": 3,
+     "cash": "2500000",
+     "cost": "1188000",
+     "count": 2,
+     "pnl": "15000",
+     "pnl_pct": "1.26",
+     "total": "3703000",
+     "value": "1203000"
+    }
+   ],
+   "by_market": {
+    "kr": "1203000"
+   },
+   "cash_total": "2500000",
+   "cost": "1188000",
+   "day_change": "15000",
+   "errors": [],
+   "items": [
+    {
+     "account": "키움",
+     "account_id": 3,
+     "avg_cost": "180000.00",
+     "change_pct": "0.83",
+     "cost": "360000",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "SK하이닉스",
+     "native": "181500",
+     "pnl": "3000",
+     "pnl_pct": "0.83",
+     "price": "181500",
+     "qty": "2",
+     "stale": false,
+     "symbol": "000660",
+     "value": "363000",
+     "weight": "30.2"
+    },
+    {
+     "account": "키움",
+     "account_id": 3,
+     "avg_cost": "69000.00",
+     "change_pct": "1.45",
+     "cost": "828000",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "삼성전자",
+     "native": "70000",
+     "pnl": "12000",
+     "pnl_pct": "1.45",
+     "price": "70000",
+     "qty": "12",
+     "stale": false,
+     "symbol": "005930",
+     "value": "840000",
+     "weight": "69.8"
+    }
+   ],
+   "mode": "real",
+   "mode_label": "내 투자",
+   "pnl": "15000",
+   "pnl_pct": "1.26",
+   "realized": "0",
+   "value": "1203000"
+  },
+  "pf_토스증권": {
+   "account_id": 1,
+   "by_account": [
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "cash": "34693",
+     "cost": "1291980",
+     "count": 3,
+     "pnl": "190062",
+     "pnl_pct": "14.71",
+     "total": "1516735",
+     "value": "1482042"
+    }
+   ],
+   "by_market": {
+    "kr": "700000",
+    "us": "782042"
+   },
+   "cash_total": "34693",
+   "cost": "1291980",
+   "day_change": "31004",
+   "errors": [],
+   "items": [
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "avg_cost": "68000.00",
+     "change_pct": "1.45",
+     "cost": "680000",
+     "currency": "KRW",
+     "market": "kr",
+     "name": "삼성전자",
+     "native": "70000",
+     "pnl": "20000",
+     "pnl_pct": "2.94",
+     "price": "70000",
+     "qty": "10",
+     "stale": false,
+     "symbol": "005930",
+     "value": "700000",
+     "weight": "47.2"
+    },
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "avg_cost": "207972.33",
+     "change_pct": "1.13",
+     "cost": "415945",
+     "currency": "USD",
+     "market": "us",
+     "name": "Apple",
+     "native": "200.5",
+     "pnl": "145555",
+     "pnl_pct": "34.99",
+     "price": "280750",
+     "qty": "2",
+     "stale": false,
+     "symbol": "AAPL",
+     "value": "561500",
+     "weight": "37.9"
+    },
+    {
+     "account": "토스증권",
+     "account_id": 1,
+     "avg_cost": "28005.00",
+     "change_pct": "7.14",
+     "cost": "196035",
+     "currency": "USD",
+     "market": "us",
+     "name": "Direxion MU",
+     "native": "22.5",
+     "pnl": "24507",
+     "pnl_pct": "12.50",
+     "price": "31506",
+     "qty": "7",
+     "stale": false,
+     "symbol": "MUU",
+     "value": "220542",
+     "weight": "14.9"
+    }
+   ],
+   "mode": "real",
+   "mode_label": "내 투자",
+   "pnl": "190062",
+   "pnl_pct": "14.71",
+   "realized": "45703",
+   "value": "1482042"
+  },
+  "raw_account_fees": [
+   {
+    "account_id": 1,
+    "market": "kr",
+    "note": "토스증권 API",
+    "rate": "0.00015",
+    "source": "api"
+   },
+   {
+    "account_id": 1,
+    "market": "us",
+    "note": "토스증권 API, 2026-12-08까지",
+    "rate": "0.001",
+    "source": "api"
+   },
+   {
+    "account_id": 2,
+    "market": "crypto",
+    "note": "업비트 API 원화 마켓",
+    "rate": "0.0005",
+    "source": "api"
+   },
+   {
+    "account_id": 6,
+    "market": "crypto",
+    "note": "코인원 API 원화 마켓(가장 흔한 요율)",
+    "rate": "0.0025",
+    "source": "api"
+   },
+   {
+    "account_id": 7,
+    "market": "crypto",
+    "note": "디지털엑스 API 원화 마켓 테이커(가장 흔한 요율)",
+    "rate": "0",
+    "source": "api"
+   }
+  ],
+  "raw_invest_holdings": [
+   {
+    "account_id": 0,
+    "avg_cost": "75011.5",
+    "market": "kr",
+    "mode": "paper",
+    "name": "Samsung Electronics Co., Ltd.",
+    "qty": "2",
+    "symbol": "005930"
+   },
+   {
+    "account_id": 1,
+    "avg_cost": "68000",
+    "market": "kr",
+    "mode": "real",
+    "name": "삼성전자",
+    "qty": "10",
+    "symbol": "005930"
+   },
+   {
+    "account_id": 1,
+    "avg_cost": "207972.3333333333333333333334",
+    "market": "us",
+    "mode": "real",
+    "name": "Apple",
+    "qty": "2",
+    "symbol": "AAPL"
+   },
+   {
+    "account_id": 1,
+    "avg_cost": "28005",
+    "market": "us",
+    "mode": "real",
+    "name": "Direxion MU",
+    "qty": "7",
+    "symbol": "MUU"
+   },
+   {
+    "account_id": 2,
+    "avg_cost": "95000000",
+    "market": "crypto",
+    "mode": "real",
+    "name": "BTC",
+    "qty": "0.25",
+    "symbol": "KRW-BTC"
+   },
+   {
+    "account_id": 3,
+    "avg_cost": "180000",
+    "market": "kr",
+    "mode": "real",
+    "name": "SK하이닉스",
+    "qty": "2",
+    "symbol": "000660"
+   },
+   {
+    "account_id": 3,
+    "avg_cost": "69000",
+    "market": "kr",
+    "mode": "real",
+    "name": "삼성전자",
+    "qty": "12",
+    "symbol": "005930"
+   },
+   {
+    "account_id": 5,
+    "avg_cost": "100000000",
+    "market": "crypto",
+    "mode": "real",
+    "name": "BTC",
+    "qty": "0.01",
+    "symbol": "KRW-BTC"
+   },
+   {
+    "account_id": 6,
+    "avg_cost": "4100000",
+    "market": "crypto",
+    "mode": "real",
+    "name": "ETH",
+    "qty": "1.5",
+    "symbol": "KRW-ETH"
+   },
+   {
+    "account_id": 6,
+    "avg_cost": "200000",
+    "market": "crypto",
+    "mode": "real",
+    "name": "SOL",
+    "qty": "3",
+    "symbol": "KRW-SOL"
+   },
+   {
+    "account_id": 7,
+    "avg_cost": "99000000",
+    "market": "crypto",
+    "mode": "real",
+    "name": "BTC",
+    "qty": "0.02",
+    "symbol": "KRW-BTC"
+   },
+   {
+    "account_id": 8,
+    "avg_cost": "70100.5",
+    "market": "kr",
+    "mode": "real",
+    "name": "삼성전자",
+    "qty": "4",
+    "symbol": "005930"
+   }
+  ],
+  "raw_invest_prices": [
+   {
+    "change_pct": "0.8333333333333333333333333",
+    "currency": "KRW",
+    "name": "SK hynix",
+    "native": "181500",
+    "price": "181500",
+    "source": "yahoo",
+    "symbol": "000660",
+    "ts": 1796785900.0
+   },
+   {
+    "change_pct": "1.4492753623188405797101449",
+    "currency": "KRW",
+    "name": "Samsung Electronics Co., Ltd.",
+    "native": "70000",
+    "price": "70000",
+    "source": "yahoo",
+    "symbol": "005930",
+    "ts": 1796785900.0
+   },
+   {
+    "change_pct": "1.1349306431273644388398487",
+    "currency": "USD",
+    "name": "Apple Inc.",
+    "native": "200.5",
+    "price": "280750",
+    "source": "yahoo",
+    "symbol": "AAPL",
+    "ts": 1796785900.0
+   },
+   {
+    "change_pct": "1.23",
+    "currency": "KRW",
+    "name": "BTC",
+    "native": "130000000",
+    "price": "130000000",
+    "source": "upbit",
+    "symbol": "KRW-BTC",
+    "ts": 1796785900.0
+   },
+   {
+    "change_pct": "-2",
+    "currency": "KRW",
+    "name": "ETH",
+    "native": "4500000",
+    "price": "4500000",
+    "source": "upbit",
+    "symbol": "KRW-ETH",
+    "ts": 1796785900.0
+   },
+   {
+    "change_pct": "5",
+    "currency": "KRW",
+    "name": "SOL",
+    "native": "250000",
+    "price": "250000",
+    "source": "upbit",
+    "symbol": "KRW-SOL",
+    "ts": 1796785900.0
+   },
+   {
+    "change_pct": "7.1428571428571428571428571",
+    "currency": "USD",
+    "name": "Direxion MU",
+    "native": "22.5",
+    "price": "31506",
+    "source": "yahoo",
+    "symbol": "MUU",
+    "ts": 1796785900.0
+   },
+   {
+    "change_pct": null,
+    "currency": "KRW",
+    "name": "원/달러",
+    "native": "1400.25",
+    "price": "1400.25",
+    "source": "yahoo",
+    "symbol": "USDKRW",
+    "ts": 1796785900.0
+   }
+  ],
+  "raw_invest_snapshots": [
+   {
+    "cash": "4849977",
+    "cost": "150023",
+    "date": "2026-12-08",
+    "mode": "paper",
+    "value": "4999977"
+   },
+   {
+    "cash": "0",
+    "cost": "36240382",
+    "date": "2026-12-08",
+    "mode": "real",
+    "value": "46995042"
+   },
+   {
+    "cash": "4849977",
+    "cost": "150023",
+    "date": "2026-12-09",
+    "mode": "paper",
+    "value": "4989977"
+   },
+   {
+    "cash": "0",
+    "cost": "36240382",
+    "date": "2026-12-09",
+    "mode": "real",
+    "value": "46865042"
+   }
+  ],
+  "raw_invest_trades": [
+   {
+    "account_id": 1,
+    "amount": "-680102",
+    "date": "2026-11-01",
+    "fee": "102",
+    "id": "it_0000000000000001",
+    "memo": "",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "-355120",
+    "date": "2026-11-10",
+    "fee": "120",
+    "id": "it_0000000000000002",
+    "memo": "",
+    "mode": "real",
+    "price": "71000",
+    "qty": "5",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "215536",
+    "date": "2026-11-20",
+    "fee": "32",
+    "id": "it_0000000000000003",
+    "memo": "",
+    "mode": "real",
+    "price": "72000",
+    "qty": "3",
+    "realized": "8492",
+    "side": "sell",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "432"
+   },
+   {
+    "account_id": 1,
+    "amount": "215650",
+    "date": "2026-11-21",
+    "fee": "50",
+    "id": "it_0000000000000004",
+    "memo": "수동 수수료",
+    "mode": "real",
+    "price": "72000",
+    "qty": "3",
+    "realized": "8606",
+    "side": "sell",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "300"
+   },
+   {
+    "account_id": 1,
+    "amount": "-580580",
+    "date": "2026-11-22",
+    "fee": "580",
+    "id": "it_0000000000000005",
+    "memo": "",
+    "mode": "real",
+    "price": "290000",
+    "qty": "2",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "5300",
+    "date": "2026-11-30",
+    "fee": "0",
+    "id": "it_0000000000000006",
+    "memo": "",
+    "mode": "real",
+    "price": "5300",
+    "qty": "0",
+    "realized": "5300",
+    "side": "dividend",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account_id": 2,
+    "amount": "-1538269",
+    "date": "2026-11-02",
+    "fee": "769",
+    "id": "it_0000000000000007",
+    "memo": "",
+    "mode": "real",
+    "price": "125000000",
+    "qty": "0.0123",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account_id": 2,
+    "amount": "644677",
+    "date": "2026-11-03",
+    "fee": "323",
+    "id": "it_0000000000000008",
+    "memo": "",
+    "mode": "real",
+    "price": "129000000",
+    "qty": "0.005",
+    "realized": "19364",
+    "side": "sell",
+    "source": "manual",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account_id": 3,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000000a",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "69500.5",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 0,
+    "amount": "-700105",
+    "date": "2026-12-08",
+    "fee": "105",
+    "id": "it_000000000000000b",
+    "memo": "",
+    "mode": "paper",
+    "price": "70000",
+    "qty": "10",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 0,
+    "amount": "-544582",
+    "date": "2026-12-08",
+    "fee": "82",
+    "id": "it_000000000000000c",
+    "memo": "",
+    "mode": "paper",
+    "price": "181500",
+    "qty": "3",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "000660",
+    "tax": "0"
+   },
+   {
+    "account_id": 0,
+    "amount": "-1405154",
+    "date": "2026-12-08",
+    "fee": "1404",
+    "id": "it_000000000000000d",
+    "memo": "",
+    "mode": "paper",
+    "price": "280750",
+    "qty": "5",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account_id": 0,
+    "amount": "-1300650",
+    "date": "2026-12-08",
+    "fee": "650",
+    "id": "it_000000000000000e",
+    "memo": "",
+    "mode": "paper",
+    "price": "130000000",
+    "qty": "0.01",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account_id": 0,
+    "amount": "279398",
+    "date": "2026-12-08",
+    "fee": "42",
+    "id": "it_000000000000000f",
+    "memo": "",
+    "mode": "paper",
+    "price": "70000",
+    "qty": "4",
+    "realized": "-644",
+    "side": "sell",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "560"
+   },
+   {
+    "account_id": 0,
+    "amount": "-281031",
+    "date": "2026-12-08",
+    "fee": "281",
+    "id": "it_0000000000000010",
+    "memo": "",
+    "mode": "paper",
+    "price": "280750",
+    "qty": "1",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account_id": 0,
+    "amount": "-75011",
+    "date": "2026-12-08",
+    "fee": "11",
+    "id": "it_0000000000000011",
+    "memo": "",
+    "mode": "paper",
+    "price": "75000",
+    "qty": "1",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 0,
+    "amount": "-150023",
+    "date": "2026-12-08",
+    "fee": "23",
+    "id": "it_0000000000000012",
+    "memo": "",
+    "mode": "paper",
+    "price": "75000",
+    "qty": "2",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000014",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "90000000",
+    "qty": "0.6",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000015",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "4000000.5",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-ETH",
+    "tax": "0"
+   },
+   {
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000018",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "90000000",
+    "qty": "0.6",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000019",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "4000000.5",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-ETH",
+    "tax": "0"
+   },
+   {
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000001c",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "95000000",
+    "qty": "0.25",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000001d",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "0",
+    "qty": "0",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-ETH",
+    "tax": "0"
+   },
+   {
+    "account_id": 5,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000023",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "100000000",
+    "qty": "0.01",
+    "realized": null,
+    "side": "snapshot",
+    "source": "bithumb-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account_id": 6,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000027",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "4100000",
+    "qty": "1.5",
+    "realized": null,
+    "side": "snapshot",
+    "source": "coinone-sync",
+    "symbol": "KRW-ETH",
+    "tax": "0"
+   },
+   {
+    "account_id": 6,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000028",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "200000",
+    "qty": "3",
+    "realized": null,
+    "side": "snapshot",
+    "source": "coinone-sync",
+    "symbol": "KRW-SOL",
+    "tax": "0"
+   },
+   {
+    "account_id": 7,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002b",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "99000000",
+    "qty": "0.02",
+    "realized": null,
+    "side": "snapshot",
+    "source": "digitalx-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account_id": 3,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002c",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "69000",
+    "qty": "12",
+    "realized": null,
+    "side": "snapshot",
+    "source": "kiwoom-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 3,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002d",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "180000",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "kiwoom-sync",
+    "symbol": "000660",
+    "tax": "0"
+   },
+   {
+    "account_id": 8,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002e",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "70100.5",
+    "qty": "4",
+    "realized": null,
+    "side": "snapshot",
+    "source": "kis-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "-408061",
+    "date": "2026-10-01",
+    "fee": "61",
+    "id": "tt_ec68aa8c51c8ae98b35d",
+    "memo": "",
+    "mode": "real",
+    "price": "68000",
+    "qty": "6",
+    "realized": null,
+    "side": "buy",
+    "source": "toss-import",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "-623917",
+    "date": "2026-10-02",
+    "fee": "621",
+    "id": "tt_96d014d0ecf98a911390",
+    "memo": "",
+    "mode": "real",
+    "price": "207765.25",
+    "qty": "3",
+    "realized": null,
+    "side": "buy",
+    "source": "toss-import",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "222178",
+    "date": "2026-10-20",
+    "fee": "222",
+    "id": "tt_f112299f6e9c92aeb250",
+    "memo": "",
+    "mode": "real",
+    "price": "222400",
+    "qty": "1",
+    "realized": "14206",
+    "side": "sell",
+    "source": "toss-import",
+    "symbol": "AAPL",
+    "tax": "5"
+   },
+   {
+    "account_id": 1,
+    "amount": "-55255",
+    "date": "2026-10-03",
+    "fee": "55",
+    "id": "tt_293834061b35e5697541",
+    "memo": "",
+    "mode": "real",
+    "price": "27600",
+    "qty": "2",
+    "realized": null,
+    "side": "buy",
+    "source": "toss-import",
+    "symbol": "MUU",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "1428",
+    "date": "2026-11-14",
+    "fee": "0",
+    "id": "tt_4181c4ddfb818890992e",
+    "memo": "",
+    "mode": "real",
+    "price": "1680.3",
+    "qty": "0",
+    "realized": "1428",
+    "side": "dividend",
+    "source": "toss-import",
+    "symbol": "AAPL",
+    "tax": "252"
+   },
+   {
+    "account_id": 1,
+    "amount": "143691",
+    "date": "2026-11-20",
+    "fee": "21",
+    "id": "tt_cb599079fbcb055def13",
+    "memo": "",
+    "mode": "real",
+    "price": "72000",
+    "qty": "2",
+    "realized": "7671",
+    "side": "sell",
+    "source": "toss-import",
+    "symbol": "005930",
+    "tax": "288"
+   },
+   {
+    "account_id": 1,
+    "amount": "277722",
+    "date": "2026-11-05",
+    "fee": "278",
+    "id": "tt_10048f43a763becc94c4",
+    "memo": "",
+    "mode": "real",
+    "price": "278000",
+    "qty": "1",
+    "realized": null,
+    "side": "sell",
+    "source": "toss-import",
+    "symbol": "NVDA",
+    "tax": "6"
+   },
+   {
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002f",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000030",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000031",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "28005",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "MUU",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000032",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000033",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000034",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "28005",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "MUU",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000035",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000036",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000037",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "28005",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "MUU",
+    "tax": "0"
+   }
+  ],
+  "raw_settings": [
+   {
+    "key": "account_cash",
+    "value": {
+     "1": "34693",
+     "2": "0",
+     "3": "2500000",
+     "5": "5000",
+     "6": "777",
+     "7": "1000",
+     "8": "88000"
+    }
+   },
+   {
+    "key": "paper_cash",
+    "value": "4849977"
+   },
+   {
+    "key": "paper_fee:kr",
+    "value": "kiwoom"
+   },
+   {
+    "key": "paper_start",
+    "value": "5000000"
+   },
+   {
+    "key": "synced:bithumb",
+    "value": "<time>"
+   },
+   {
+    "key": "synced:coinone",
+    "value": "<time>"
+   },
+   {
+    "key": "synced:digitalx",
+    "value": "<time>"
+   },
+   {
+    "key": "synced:kis",
+    "value": "<time>"
+   },
+   {
+    "key": "synced:kiwoom",
+    "value": "<time>"
+   },
+   {
+    "key": "synced:toss",
+    "value": "<time>"
+   },
+   {
+    "key": "synced:upbit",
+    "value": "<time>"
+   },
+   {
+    "key": "toss_tx_from:1",
+    "value": "2026-11-14"
+   }
+  ],
+  "risk": {
+   "findings": [
+    {
+     "code": "leveraged",
+     "level": "info",
+     "symbols": [
+      "MUU"
+     ],
+     "text": "MUU",
+     "title": "레버리지·인버스 ETF 1종목 (0.5%)",
+     "value": "0.5"
+    }
+   ],
+   "ok": true,
+   "summary": {
+    "count": 11,
+    "leveraged_weight": "0.5",
+    "top_symbol": "KRW-BTC",
+    "top_weight": "5.5",
+    "total": "46865042",
+    "usd_weight": "1.7"
+   }
+  },
+  "trades_acc": [
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000037",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "28005",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "MUU",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000036",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000035",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000034",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "28005",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "MUU",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000033",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000032",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000031",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "28005",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "MUU",
+    "tax": "0"
+   }
+  ],
+  "trades_paper": [
+   {
+    "account": null,
+    "account_id": 0,
+    "amount": "-150023",
+    "date": "2026-12-08",
+    "fee": "23",
+    "id": "it_0000000000000012",
+    "memo": "",
+    "mode": "paper",
+    "price": "75000",
+    "qty": "2",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": null,
+    "account_id": 0,
+    "amount": "-75011",
+    "date": "2026-12-08",
+    "fee": "11",
+    "id": "it_0000000000000011",
+    "memo": "",
+    "mode": "paper",
+    "price": "75000",
+    "qty": "1",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": null,
+    "account_id": 0,
+    "amount": "-281031",
+    "date": "2026-12-08",
+    "fee": "281",
+    "id": "it_0000000000000010",
+    "memo": "",
+    "mode": "paper",
+    "price": "280750",
+    "qty": "1",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": null,
+    "account_id": 0,
+    "amount": "279398",
+    "date": "2026-12-08",
+    "fee": "42",
+    "id": "it_000000000000000f",
+    "memo": "",
+    "mode": "paper",
+    "price": "70000",
+    "qty": "4",
+    "realized": "-644",
+    "side": "sell",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "560"
+   },
+   {
+    "account": null,
+    "account_id": 0,
+    "amount": "-1300650",
+    "date": "2026-12-08",
+    "fee": "650",
+    "id": "it_000000000000000e",
+    "memo": "",
+    "mode": "paper",
+    "price": "130000000",
+    "qty": "0.01",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account": null,
+    "account_id": 0,
+    "amount": "-1405154",
+    "date": "2026-12-08",
+    "fee": "1404",
+    "id": "it_000000000000000d",
+    "memo": "",
+    "mode": "paper",
+    "price": "280750",
+    "qty": "5",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": null,
+    "account_id": 0,
+    "amount": "-544582",
+    "date": "2026-12-08",
+    "fee": "82",
+    "id": "it_000000000000000c",
+    "memo": "",
+    "mode": "paper",
+    "price": "181500",
+    "qty": "3",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "000660",
+    "tax": "0"
+   },
+   {
+    "account": null,
+    "account_id": 0,
+    "amount": "-700105",
+    "date": "2026-12-08",
+    "fee": "105",
+    "id": "it_000000000000000b",
+    "memo": "",
+    "mode": "paper",
+    "price": "70000",
+    "qty": "10",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   }
+  ],
+  "trades_real": [
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000037",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "28005",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "MUU",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000036",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000035",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000034",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "28005",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "MUU",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000033",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000032",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000031",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "28005",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "MUU",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000030",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002f",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "한투",
+    "account_id": 8,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002e",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "70100.5",
+    "qty": "4",
+    "realized": null,
+    "side": "snapshot",
+    "source": "kis-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "키움",
+    "account_id": 3,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002d",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "180000",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "kiwoom-sync",
+    "symbol": "000660",
+    "tax": "0"
+   },
+   {
+    "account": "키움",
+    "account_id": 3,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002c",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "69000",
+    "qty": "12",
+    "realized": null,
+    "side": "snapshot",
+    "source": "kiwoom-sync",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "디지털엑스",
+    "account_id": 7,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000002b",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "99000000",
+    "qty": "0.02",
+    "realized": null,
+    "side": "snapshot",
+    "source": "digitalx-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account": "코인원",
+    "account_id": 6,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000028",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "200000",
+    "qty": "3",
+    "realized": null,
+    "side": "snapshot",
+    "source": "coinone-sync",
+    "symbol": "KRW-SOL",
+    "tax": "0"
+   },
+   {
+    "account": "코인원",
+    "account_id": 6,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000027",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "4100000",
+    "qty": "1.5",
+    "realized": null,
+    "side": "snapshot",
+    "source": "coinone-sync",
+    "symbol": "KRW-ETH",
+    "tax": "0"
+   },
+   {
+    "account": "빗썸",
+    "account_id": 5,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000023",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "100000000",
+    "qty": "0.01",
+    "realized": null,
+    "side": "snapshot",
+    "source": "bithumb-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account": "업비트",
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000001d",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "0",
+    "qty": "0",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-ETH",
+    "tax": "0"
+   },
+   {
+    "account": "업비트",
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000001c",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "95000000",
+    "qty": "0.25",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account": "업비트",
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000019",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "4000000.5",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-ETH",
+    "tax": "0"
+   },
+   {
+    "account": "업비트",
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000018",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "90000000",
+    "qty": "0.6",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account": "업비트",
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000015",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "4000000.5",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-ETH",
+    "tax": "0"
+   },
+   {
+    "account": "업비트",
+    "account_id": 2,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000014",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "90000000",
+    "qty": "0.6",
+    "realized": null,
+    "side": "snapshot",
+    "source": "upbit-sync",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account": "키움",
+    "account_id": 3,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_000000000000000a",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "69500.5",
+    "qty": "7",
+    "realized": null,
+    "side": "snapshot",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "5300",
+    "date": "2026-11-30",
+    "fee": "0",
+    "id": "it_0000000000000006",
+    "memo": "",
+    "mode": "real",
+    "price": "5300",
+    "qty": "0",
+    "realized": "5300",
+    "side": "dividend",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "-580580",
+    "date": "2026-11-22",
+    "fee": "580",
+    "id": "it_0000000000000005",
+    "memo": "",
+    "mode": "real",
+    "price": "290000",
+    "qty": "2",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "215650",
+    "date": "2026-11-21",
+    "fee": "50",
+    "id": "it_0000000000000004",
+    "memo": "수동 수수료",
+    "mode": "real",
+    "price": "72000",
+    "qty": "3",
+    "realized": "8606",
+    "side": "sell",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "300"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "215536",
+    "date": "2026-11-20",
+    "fee": "32",
+    "id": "it_0000000000000003",
+    "memo": "",
+    "mode": "real",
+    "price": "72000",
+    "qty": "3",
+    "realized": "8492",
+    "side": "sell",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "432"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "143691",
+    "date": "2026-11-20",
+    "fee": "21",
+    "id": "tt_cb599079fbcb055def13",
+    "memo": "",
+    "mode": "real",
+    "price": "72000",
+    "qty": "2",
+    "realized": "7671",
+    "side": "sell",
+    "source": "toss-import",
+    "symbol": "005930",
+    "tax": "288"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "1428",
+    "date": "2026-11-14",
+    "fee": "0",
+    "id": "tt_4181c4ddfb818890992e",
+    "memo": "",
+    "mode": "real",
+    "price": "1680.3",
+    "qty": "0",
+    "realized": "1428",
+    "side": "dividend",
+    "source": "toss-import",
+    "symbol": "AAPL",
+    "tax": "252"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "-355120",
+    "date": "2026-11-10",
+    "fee": "120",
+    "id": "it_0000000000000002",
+    "memo": "",
+    "mode": "real",
+    "price": "71000",
+    "qty": "5",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "277722",
+    "date": "2026-11-05",
+    "fee": "278",
+    "id": "tt_10048f43a763becc94c4",
+    "memo": "",
+    "mode": "real",
+    "price": "278000",
+    "qty": "1",
+    "realized": null,
+    "side": "sell",
+    "source": "toss-import",
+    "symbol": "NVDA",
+    "tax": "6"
+   },
+   {
+    "account": "업비트",
+    "account_id": 2,
+    "amount": "644677",
+    "date": "2026-11-03",
+    "fee": "323",
+    "id": "it_0000000000000008",
+    "memo": "",
+    "mode": "real",
+    "price": "129000000",
+    "qty": "0.005",
+    "realized": "19364",
+    "side": "sell",
+    "source": "manual",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account": "업비트",
+    "account_id": 2,
+    "amount": "-1538269",
+    "date": "2026-11-02",
+    "fee": "769",
+    "id": "it_0000000000000007",
+    "memo": "",
+    "mode": "real",
+    "price": "125000000",
+    "qty": "0.0123",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "KRW-BTC",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "-680102",
+    "date": "2026-11-01",
+    "fee": "102",
+    "id": "it_0000000000000001",
+    "memo": "",
+    "mode": "real",
+    "price": "68000",
+    "qty": "10",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "005930",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "222178",
+    "date": "2026-10-20",
+    "fee": "222",
+    "id": "tt_f112299f6e9c92aeb250",
+    "memo": "",
+    "mode": "real",
+    "price": "222400",
+    "qty": "1",
+    "realized": "14206",
+    "side": "sell",
+    "source": "toss-import",
+    "symbol": "AAPL",
+    "tax": "5"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "-55255",
+    "date": "2026-10-03",
+    "fee": "55",
+    "id": "tt_293834061b35e5697541",
+    "memo": "",
+    "mode": "real",
+    "price": "27600",
+    "qty": "2",
+    "realized": null,
+    "side": "buy",
+    "source": "toss-import",
+    "symbol": "MUU",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "-623917",
+    "date": "2026-10-02",
+    "fee": "621",
+    "id": "tt_96d014d0ecf98a911390",
+    "memo": "",
+    "mode": "real",
+    "price": "207765.25",
+    "qty": "3",
+    "realized": null,
+    "side": "buy",
+    "source": "toss-import",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "-408061",
+    "date": "2026-10-01",
+    "fee": "61",
+    "id": "tt_ec68aa8c51c8ae98b35d",
+    "memo": "",
+    "mode": "real",
+    "price": "68000",
+    "qty": "6",
+    "realized": null,
+    "side": "buy",
+    "source": "toss-import",
+    "symbol": "005930",
+    "tax": "0"
+   }
+  ],
+  "trades_sym": [
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000036",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000033",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "0",
+    "date": "2026-12-08",
+    "fee": "0",
+    "id": "it_0000000000000030",
+    "memo": "보유 맞춤",
+    "mode": "real",
+    "price": "207972.3333333333333333333334",
+    "qty": "2",
+    "realized": null,
+    "side": "snapshot",
+    "source": "toss-sync",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "5300",
+    "date": "2026-11-30",
+    "fee": "0",
+    "id": "it_0000000000000006",
+    "memo": "",
+    "mode": "real",
+    "price": "5300",
+    "qty": "0",
+    "realized": "5300",
+    "side": "dividend",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "-580580",
+    "date": "2026-11-22",
+    "fee": "580",
+    "id": "it_0000000000000005",
+    "memo": "",
+    "mode": "real",
+    "price": "290000",
+    "qty": "2",
+    "realized": null,
+    "side": "buy",
+    "source": "manual",
+    "symbol": "AAPL",
+    "tax": "0"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "1428",
+    "date": "2026-11-14",
+    "fee": "0",
+    "id": "tt_4181c4ddfb818890992e",
+    "memo": "",
+    "mode": "real",
+    "price": "1680.3",
+    "qty": "0",
+    "realized": "1428",
+    "side": "dividend",
+    "source": "toss-import",
+    "symbol": "AAPL",
+    "tax": "252"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "222178",
+    "date": "2026-10-20",
+    "fee": "222",
+    "id": "tt_f112299f6e9c92aeb250",
+    "memo": "",
+    "mode": "real",
+    "price": "222400",
+    "qty": "1",
+    "realized": "14206",
+    "side": "sell",
+    "source": "toss-import",
+    "symbol": "AAPL",
+    "tax": "5"
+   },
+   {
+    "account": "토스증권",
+    "account_id": 1,
+    "amount": "-623917",
+    "date": "2026-10-02",
+    "fee": "621",
+    "id": "tt_96d014d0ecf98a911390",
+    "memo": "",
+    "mode": "real",
+    "price": "207765.25",
+    "qty": "3",
+    "realized": null,
+    "side": "buy",
+    "source": "toss-import",
+    "symbol": "AAPL",
+    "tax": "0"
+   }
+  ]
+ },
+ "results": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  {
+   "amount": "-680102",
+   "fee": "102",
+   "fx_cost": "0",
+   "id": "it_0000000000000001",
+   "mode": "real",
+   "price": "68000",
+   "qty": "10",
+   "realized": null,
+   "side": "buy",
+   "symbol": "005930",
+   "tax": "0"
+  },
+  {
+   "amount": "-355120",
+   "fee": "120",
+   "fx_cost": "0",
+   "id": "it_0000000000000002",
+   "mode": "real",
+   "price": "71000",
+   "qty": "5",
+   "realized": null,
+   "side": "buy",
+   "symbol": "005930",
+   "tax": "0"
+  },
+  {
+   "amount": "215536",
+   "fee": "32",
+   "fx_cost": "0",
+   "id": "it_0000000000000003",
+   "mode": "real",
+   "price": "72000",
+   "qty": "3",
+   "realized": "8492",
+   "side": "sell",
+   "symbol": "005930",
+   "tax": "432"
+  },
+  {
+   "amount": "215650",
+   "fee": "50",
+   "fx_cost": "0",
+   "id": "it_0000000000000004",
+   "mode": "real",
+   "price": "72000",
+   "qty": "3",
+   "realized": "8606",
+   "side": "sell",
+   "symbol": "005930",
+   "tax": "300"
+  },
+  {
+   "error": "가진 수량(9)보다 많이 팔 수 없습니다"
+  },
+  {
+   "amount": "-580580",
+   "fee": "580",
+   "fx_cost": "0",
+   "id": "it_0000000000000005",
+   "mode": "real",
+   "price": "290000",
+   "qty": "2",
+   "realized": null,
+   "side": "buy",
+   "symbol": "AAPL",
+   "tax": "0"
+  },
+  {
+   "amount": "5300",
+   "fee": "0",
+   "fx_cost": "0",
+   "id": "it_0000000000000006",
+   "mode": "real",
+   "price": "5300",
+   "qty": "0",
+   "realized": "5300",
+   "side": "dividend",
+   "symbol": "AAPL",
+   "tax": "0"
+  },
+  {
+   "amount": "-1538269",
+   "fee": "769",
+   "fx_cost": "0",
+   "id": "it_0000000000000007",
+   "mode": "real",
+   "price": "125000000",
+   "qty": "0.0123",
+   "realized": null,
+   "side": "buy",
+   "symbol": "KRW-BTC",
+   "tax": "0"
+  },
+  {
+   "amount": "644677",
+   "fee": "323",
+   "fx_cost": "0",
+   "id": "it_0000000000000008",
+   "mode": "real",
+   "price": "129000000",
+   "qty": "0.005",
+   "realized": "19364",
+   "side": "sell",
+   "symbol": "KRW-BTC",
+   "tax": "0"
+  },
+  {
+   "error": "주식은 1주 단위로 거래합니다"
+  },
+  {
+   "error": "투자 종목은 증권·코인·연금 계좌에만 넣을 수 있습니다"
+  },
+  {
+   "error": "어느 계좌의 거래인지 골라 주세요"
+  },
+  {
+   "error": "체결 가격(배당이면 받은 금액)을 넣어 주세요"
+  },
+  {
+   "error": "수량은 0보다 커야 합니다"
+  },
+  {
+   "error": "가격은 0보다 커야 합니다"
+  },
+  {
+   "error": "side는 buy, sell, dividend 중 하나입니다"
+  },
+  {
+   "error": "종목 표기를 알 수 없습니다: ??. 코인은 KRW-BTC, 국내 주식은 005930, 해외 주식은 AAPL처럼 써 주세요"
+  },
+  {
+   "error": "mode는 real(내 투자) 또는 paper(모의투자)입니다"
+  },
+  {
+   "error": "숫자를 읽을 수 없습니다: 'abc'"
+  },
+  {
+   "amount": "-360054",
+   "fee": "54",
+   "fx_cost": "0",
+   "id": "it_0000000000000009",
+   "mode": "real",
+   "price": "180000",
+   "qty": "2",
+   "realized": null,
+   "side": "buy",
+   "symbol": "000660",
+   "tax": "0"
+  },
+  {
+   "deleted": "it_0000000000000009"
+  },
+  {
+   "error": "거래를 찾을 수 없습니다"
+  },
+  {
+   "account_id": 3,
+   "avg_cost": "69500.5",
+   "qty": "7",
+   "symbol": "005930"
+  },
+  {
+   "error": "수량과 평균 단가는 0 이상이어야 합니다"
+  },
+  {
+   "account_id": 3,
+   "cash": "1234568"
+  },
+  {
+   "error": "투자 종목은 증권·코인·연금 계좌에만 넣을 수 있습니다"
+  },
+  {
+   "amount": "-700105",
+   "fee": "105",
+   "fx_cost": "0",
+   "id": "it_000000000000000b",
+   "mode": "paper",
+   "price": "70000",
+   "qty": "10",
+   "realized": null,
+   "side": "buy",
+   "symbol": "005930",
+   "tax": "0"
+  },
+  {
+   "amount": "-544582",
+   "fee": "82",
+   "fx_cost": "0",
+   "id": "it_000000000000000c",
+   "mode": "paper",
+   "price": "181500",
+   "qty": "3",
+   "realized": null,
+   "side": "buy",
+   "symbol": "000660",
+   "tax": "0"
+  },
+  {
+   "amount": "-1405154",
+   "fee": "1404",
+   "fx_cost": "0",
+   "id": "it_000000000000000d",
+   "mode": "paper",
+   "price": "280750",
+   "qty": "5",
+   "realized": null,
+   "side": "buy",
+   "symbol": "AAPL",
+   "tax": "0"
+  },
+  {
+   "amount": "-1300650",
+   "fee": "650",
+   "fx_cost": "0",
+   "id": "it_000000000000000e",
+   "mode": "paper",
+   "price": "130000000",
+   "qty": "0.01",
+   "realized": null,
+   "side": "buy",
+   "symbol": "KRW-BTC",
+   "tax": "0"
+  },
+  {
+   "amount": "279398",
+   "fee": "42",
+   "fx_cost": "0",
+   "id": "it_000000000000000f",
+   "mode": "paper",
+   "price": "70000",
+   "qty": "4",
+   "realized": "-644",
+   "side": "sell",
+   "symbol": "005930",
+   "tax": "560"
+  },
+  {
+   "error": "가진 수량(6)보다 많이 팔 수 없습니다"
+  },
+  {
+   "error": "모의 현금이 부족합니다. 필요한 금액 450,225,000원, 남은 현금 6,328,907원"
+  },
+  {
+   "error": "모의투자에는 배당 기록이 없습니다"
+  },
+  {
+   "error": "시세를 찾을 수 없습니다: ZZZZ"
+  },
+  {
+   "error": "업비트에 없는 종목입니다: KRW-NOPE"
+  },
+  {
+   "error": "시세를 받지 못했습니다(ConnectError). 잠시 뒤 다시 시도해 주세요"
+  },
+  null,
+  {
+   "amount": "-281031",
+   "fee": "281",
+   "fx_cost": "0",
+   "id": "it_0000000000000010",
+   "mode": "paper",
+   "price": "280750",
+   "qty": "1",
+   "realized": null,
+   "side": "buy",
+   "symbol": "AAPL",
+   "tax": "0"
+  },
+  {
+   "change_pct": null,
+   "currency": "KRW",
+   "name": "",
+   "native": "75000",
+   "price": "75000",
+   "source": "manual",
+   "symbol": "005930",
+   "ts": 1796699500.0
+  },
+  {
+   "institution": "kiwoom",
+   "market": "kr"
+  },
+  {
+   "amount": "-75011",
+   "fee": "11",
+   "fx_cost": "0",
+   "id": "it_0000000000000011",
+   "mode": "paper",
+   "price": "75000",
+   "qty": "1",
+   "realized": null,
+   "side": "buy",
+   "symbol": "005930",
+   "tax": "0"
+  },
+  {
+   "error": "거래를 찾을 수 없습니다"
+  },
+  {
+   "cash": "5000000"
+  },
+  {
+   "error": "시작 금액은 1원 이상 1조 원 이하로 넣어 주세요"
+  },
+  {
+   "amount": "-150023",
+   "fee": "23",
+   "fx_cost": "0",
+   "id": "it_0000000000000012",
+   "mode": "paper",
+   "price": "75000",
+   "qty": "2",
+   "realized": null,
+   "side": "buy",
+   "symbol": "005930",
+   "tax": "0"
+  },
+  {
+   "configured": true,
+   "provider": "upbit"
+  },
+  {
+   "configured": true,
+   "provider": "bithumb"
+  },
+  {
+   "configured": true,
+   "provider": "coinone"
+  },
+  {
+   "configured": true,
+   "provider": "digitalx"
+  },
+  {
+   "configured": true,
+   "provider": "kiwoom"
+  },
+  {
+   "configured": true,
+   "provider": "kis"
+  },
+  {
+   "configured": true,
+   "provider": "toss"
+  },
+  null,
+  null,
+  {
+   "account_id": 2,
+   "cash": "123457",
+   "fee": "0.0005",
+   "symbols": [
+    "KRW-BTC",
+    "KRW-ETH"
+   ]
+  },
+  {
+   "account_id": 2,
+   "cash": "123457",
+   "fee": "0.0005",
+   "symbols": [
+    "KRW-BTC",
+    "KRW-ETH"
+   ]
+  },
+  null,
+  {
+   "account_id": 2,
+   "cash": "0",
+   "fee": "0.0005",
+   "symbols": [
+    "KRW-BTC"
+   ]
+  },
+  null,
+  {
+   "error": "업비트가 이 서버 IP를 막았습니다. 업비트 Open API 키의 허용 IP에 이 서버의 공인 IP를 넣어 주세요"
+  },
+  null,
+  {
+   "error": "업비트가 401로 답했습니다. 키 권한('자산조회')과 허용 IP를 확인해 주세요"
+  },
+  null,
+  {
+   "error": "upbit 서버에 연결하지 못했습니다"
+  },
+  null,
+  null,
+  {
+   "account_id": 5,
+   "cash": "5000",
+   "fee": null,
+   "symbols": [
+    "KRW-BTC"
+   ]
+  },
+  null,
+  {
+   "error": "빗썸이 이 서버 IP를 막았습니다. 빗썸 API 키의 허용 IP에 이 서버의 공인 IP를 넣어 주세요"
+  },
+  null,
+  null,
+  {
+   "account_id": 6,
+   "cash": "777",
+   "fee": "0.0025",
+   "symbols": [
+    "KRW-ETH",
+    "KRW-SOL"
+   ]
+  },
+  null,
+  {
+   "error": "코인원이 107로 답했습니다. 키 권한을 확인해 주세요"
+  },
+  null,
+  null,
+  {
+   "account_id": 7,
+   "cash": "1000",
+   "fee": "0",
+   "symbols": [
+    "KRW-BTC"
+   ]
+  },
+  null,
+  {
+   "error": "디지털엑스가 IP_NOT_ALLOWED로 답했습니다. 키 권한과 허용 IP를 확인해 주세요"
+  },
+  null,
+  null,
+  {
+   "account_id": 3,
+   "cash": "2500000",
+   "symbols": [
+    "000660",
+    "005930"
+   ]
+  },
+  null,
+  {
+   "error": "키움증권 로그인 실패: 앱키 오류"
+  },
+  null,
+  null,
+  {
+   "account_id": 8,
+   "cash": "88000",
+   "symbols": [
+    "005930"
+   ]
+  },
+  null,
+  {
+   "error": "한국투자증권 잔고 조회 실패: 조회 실패"
+  },
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  {
+   "account_id": 1,
+   "avg_from_history": [
+    "AAPL"
+   ],
+   "cash": "34693",
+   "fee": {
+    "kr": "0.00015",
+    "us": "0.001"
+   },
+   "symbols": [
+    "005930",
+    "AAPL",
+    "MUU"
+   ],
+   "trades_imported": 7
+  },
+  {
+   "account_id": 1,
+   "avg_from_history": [
+    "AAPL"
+   ],
+   "cash": "34693",
+   "fee": {
+    "kr": "0.00015",
+    "us": "0.001"
+   },
+   "symbols": [
+    "005930",
+    "AAPL",
+    "MUU"
+   ],
+   "trades_imported": 0
+  },
+  null,
+  {
+   "error": "토스증권이 이 서버 IP를 막았습니다. 토스증권 Open API 설정의 허용 IP에 이 서버의 공인 IP를 추가해 주세요"
+  },
+  null,
+  {
+   "error": "투자 종목은 증권·코인·연금 계좌에만 넣을 수 있습니다"
+  },
+  {
+   "error": "모르는 연결입니다"
+  },
+  {
+   "bithumb": {
+    "error": "빗썸이 이 서버 IP를 막았습니다. 빗썸 API 키의 허용 IP에 이 서버의 공인 IP를 넣어 주세요"
+   },
+   "coinone": {
+    "error": "코인원이 107로 답했습니다. 키 권한을 확인해 주세요"
+   },
+   "digitalx": {
+    "error": "디지털엑스가 IP_NOT_ALLOWED로 답했습니다. 키 권한과 허용 IP를 확인해 주세요"
+   },
+   "kis": {
+    "error": "한국투자증권 잔고 조회 실패: 조회 실패"
+   },
+   "kiwoom": {
+    "error": "키움증권 로그인 실패: 앱키 오류"
+   },
+   "toss": {
+    "account_id": 1,
+    "avg_from_history": [
+     "AAPL"
+    ],
+    "cash": "34693",
+    "fee": {
+     "kr": "0.00015",
+     "us": "0.001"
+    },
+    "symbols": [
+     "005930",
+     "AAPL",
+     "MUU"
+    ],
+    "trades_imported": 0
+   },
+   "upbit": {
+    "error": "upbit 서버에 연결하지 못했습니다"
+   }
+  },
+  {
+   "paper": "4999977",
+   "real": "46995042"
+  },
+  null,
+  {
+   "paper": "4989977",
+   "real": "46865042"
+  },
+  {
+   "error": "거래를 찾을 수 없습니다"
+  }
+ ]
+}

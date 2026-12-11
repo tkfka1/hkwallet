@@ -1,0 +1,2211 @@
+{
+ "ops": [
+  {
+   "op": "add_account",
+   "args": {
+    "name": "국민 입출금",
+    "kind": "bank",
+    "openingBalance": "1000000",
+    "openedOn": "2026-01-01"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "신한카드",
+    "kind": "card",
+    "openingBalance": "0",
+    "openedOn": "2026-01-01"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "토스증권",
+    "kind": "brokerage",
+    "institution": "토스증권",
+    "openingBalance": "0",
+    "openedOn": "2026-01-01"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "저축",
+    "kind": "bank",
+    "openingBalance": "5000000",
+    "openedOn": "2026-01-01"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "주택담보",
+    "kind": "loan",
+    "openingBalance": "-50000000",
+    "openedOn": "2026-01-01"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "업비트",
+    "kind": "crypto",
+    "institution": "Upbit",
+    "openedOn": "2026-01-01"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "연금저축",
+    "kind": "pension",
+    "institution": "한투",
+    "openedOn": "2026-01-01"
+   }
+  },
+  {
+   "op": "add_account",
+   "args": {
+    "name": "이름 모를 증권",
+    "kind": "brokerage",
+    "institution": "없는회사",
+    "openedOn": "2026-01-01"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-05-25",
+    "amount": "3100000",
+    "payee": "㈜회사 급여",
+    "category": "급여"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-05-25",
+    "amount": "-500000",
+    "payee": "월세 집주인",
+    "category": "주거·관리비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-05-05",
+    "amount": "-17000",
+    "payee": "넷플릭스 05/05",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-05-20",
+    "amount": "-56200",
+    "payee": "SKT 통신요금",
+    "category": "통신"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-05-02",
+    "amount": "-4800",
+    "payee": "스타벅스 2",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-05-09",
+    "amount": "-5200",
+    "payee": "스타벅스 9",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-05-16",
+    "amount": "-4800",
+    "payee": "스타벅스 16",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-05-12",
+    "amount": "-30000",
+    "payee": "동네식당",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-05-13",
+    "amount": "-9900",
+    "payee": "아이클라우드 (애플)",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-06-25",
+    "amount": "3100000",
+    "payee": "㈜회사 급여",
+    "category": "급여"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-06-25",
+    "amount": "-500000",
+    "payee": "월세 집주인",
+    "category": "주거·관리비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-06-05",
+    "amount": "-17000",
+    "payee": "넷플릭스 06/05",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-06-20",
+    "amount": "-55000",
+    "payee": "SKT 통신요금",
+    "category": "통신"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-06-02",
+    "amount": "-4800",
+    "payee": "스타벅스 2",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-06-09",
+    "amount": "-5200",
+    "payee": "스타벅스 9",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-06-16",
+    "amount": "-4800",
+    "payee": "스타벅스 16",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-06-12",
+    "amount": "-31000",
+    "payee": "동네식당",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-06-13",
+    "amount": "-9900",
+    "payee": "아이클라우드 (애플)",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-07-25",
+    "amount": "3100000",
+    "payee": "㈜회사 급여",
+    "category": "급여"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-07-25",
+    "amount": "-500000",
+    "payee": "월세 집주인",
+    "category": "주거·관리비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-07-05",
+    "amount": "-17000",
+    "payee": "넷플릭스 07/05",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-07-20",
+    "amount": "-55000",
+    "payee": "SKT 통신요금",
+    "category": "통신"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-07-02",
+    "amount": "-4800",
+    "payee": "스타벅스 2",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-07-09",
+    "amount": "-5200",
+    "payee": "스타벅스 9",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-07-16",
+    "amount": "-4800",
+    "payee": "스타벅스 16",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-07-12",
+    "amount": "-32000",
+    "payee": "동네식당",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-07-13",
+    "amount": "-9900",
+    "payee": "아이클라우드 (애플)",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-08-25",
+    "amount": "3100000",
+    "payee": "㈜회사 급여",
+    "category": "급여"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-08-25",
+    "amount": "-500000",
+    "payee": "월세 집주인",
+    "category": "주거·관리비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-08-05",
+    "amount": "-17000",
+    "payee": "넷플릭스 08/05",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-08-20",
+    "amount": "-56200",
+    "payee": "SKT 통신요금",
+    "category": "통신"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-08-02",
+    "amount": "-4800",
+    "payee": "스타벅스 2",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-08-09",
+    "amount": "-5200",
+    "payee": "스타벅스 9",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-08-16",
+    "amount": "-4800",
+    "payee": "스타벅스 16",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-08-12",
+    "amount": "-33000",
+    "payee": "동네식당",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-08-13",
+    "amount": "-9900",
+    "payee": "아이클라우드 (애플)",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-09-25",
+    "amount": "3100000",
+    "payee": "㈜회사 급여",
+    "category": "급여"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-09-25",
+    "amount": "-500000",
+    "payee": "월세 집주인",
+    "category": "주거·관리비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-09-05",
+    "amount": "-17000",
+    "payee": "넷플릭스 09/05",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-09-20",
+    "amount": "-55000",
+    "payee": "SKT 통신요금",
+    "category": "통신"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-09-02",
+    "amount": "-4800",
+    "payee": "스타벅스 2",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-09-09",
+    "amount": "-5200",
+    "payee": "스타벅스 9",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-09-16",
+    "amount": "-4800",
+    "payee": "스타벅스 16",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-09-12",
+    "amount": "-34000",
+    "payee": "동네식당",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-09-13",
+    "amount": "-9900",
+    "payee": "아이클라우드 (애플)",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-10-25",
+    "amount": "3100000",
+    "payee": "㈜회사 급여",
+    "category": "급여"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-10-25",
+    "amount": "-500000",
+    "payee": "월세 집주인",
+    "category": "주거·관리비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-10-05",
+    "amount": "-17000",
+    "payee": "넷플릭스 10/05",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-10-20",
+    "amount": "-55000",
+    "payee": "SKT 통신요금",
+    "category": "통신"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-10-02",
+    "amount": "-4800",
+    "payee": "스타벅스 2",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-10-09",
+    "amount": "-5200",
+    "payee": "스타벅스 9",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-10-16",
+    "amount": "-4800",
+    "payee": "스타벅스 16",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-10-12",
+    "amount": "-35000",
+    "payee": "동네식당",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-10-13",
+    "amount": "-9900",
+    "payee": "아이클라우드 (애플)",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-11-25",
+    "amount": "3100000",
+    "payee": "㈜회사 급여",
+    "category": "급여"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-11-25",
+    "amount": "-500000",
+    "payee": "월세 집주인",
+    "category": "주거·관리비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-05",
+    "amount": "-17000",
+    "payee": "넷플릭스 11/05",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-20",
+    "amount": "-56200",
+    "payee": "SKT 통신요금",
+    "category": "통신"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-02",
+    "amount": "-4800",
+    "payee": "스타벅스 2",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-09",
+    "amount": "-5200",
+    "payee": "스타벅스 9",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-16",
+    "amount": "-4800",
+    "payee": "스타벅스 16",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-12",
+    "amount": "-36000",
+    "payee": "동네식당",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-13",
+    "amount": "-9900",
+    "payee": "아이클라우드 (애플)",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-12-25",
+    "amount": "3100000",
+    "payee": "㈜회사 급여",
+    "category": "급여"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-12-25",
+    "amount": "-500000",
+    "payee": "월세 집주인",
+    "category": "주거·관리비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-05",
+    "amount": "-17000",
+    "payee": "넷플릭스 12/05",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-20",
+    "amount": "-55000",
+    "payee": "SKT 통신요금",
+    "category": "통신"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-02",
+    "amount": "-4800",
+    "payee": "스타벅스 2",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-09",
+    "amount": "-5200",
+    "payee": "스타벅스 9",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-16",
+    "amount": "-4800",
+    "payee": "스타벅스 16",
+    "category": "카페·간식"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-12",
+    "amount": "-37000",
+    "payee": "동네식당",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-13",
+    "amount": "-9900",
+    "payee": "아이클라우드 (애플)",
+    "category": "구독"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-01",
+    "amount": "-12300",
+    "payee": "쿠팡 로켓배송"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-02",
+    "amount": "-45000",
+    "payee": "이마트 강남점"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-20",
+    "amount": "-38000",
+    "payee": "이마트 역삼점"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-03",
+    "amount": "-7700",
+    "payee": "알수없는상점"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-04",
+    "amount": "-2500",
+    "payee": "지하철 2호선"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-05",
+    "amount": "1200000",
+    "payee": "프리랜서 입금"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-29",
+    "amount": "-18000",
+    "payee": "동네식당 본점"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-11-30",
+    "amount": "-6500",
+    "payee": "메가커피 역삼점"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-06",
+    "amount": "-6500",
+    "payee": "메가커피 강남점"
+   }
+  },
+  {
+   "op": "add_transfer",
+   "args": {
+    "from": "국민 입출금",
+    "to": "저축",
+    "on": "2026-12-02",
+    "amount": "300000"
+   }
+  },
+  {
+   "op": "set_valuation",
+   "args": {
+    "account": "토스증권",
+    "value": "12000000",
+    "on": "2026-11-30"
+   }
+  },
+  {
+   "op": "set_valuation",
+   "args": {
+    "account": "토스증권",
+    "value": "13500000",
+    "on": "2026-12-07"
+   }
+  },
+  {
+   "op": "set_budget",
+   "args": {
+    "month": "2026-12",
+    "category": "식비",
+    "amount": "400000"
+   }
+  },
+  {
+   "op": "set_budget",
+   "args": {
+    "month": "2026-11",
+    "category": "카페·간식",
+    "amount": "10000"
+   }
+  },
+  {
+   "op": "sql",
+   "args": {
+    "sql": "CREATE TABLE invest_trades (id INTEGER PRIMARY KEY, mode TEXT, date TEXT, side TEXT, amount TEXT, realized TEXT)"
+   }
+  },
+  {
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO invest_trades(mode,date,side,amount,realized) VALUES ('real','2026-11-10','sell','1000000','123456.5'),('real','2026-11-15','dividend','8000',NULL),('real','2026-12-01','sell','500000','-4000'),('paper','2026-11-11','sell','1','999')"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "유튜브 프리미엄",
+    "amount": "14900",
+    "cycle": "monthly",
+    "day": 31,
+    "account": "신한카드",
+    "category": "구독",
+    "start_on": "2026-09-01"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "헬스장",
+    "amount": "55000",
+    "cycle": "weekly",
+    "interval": 2,
+    "anchor": "2026-11-02",
+    "account": "국민 입출금",
+    "start_on": "2026-11-01"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "정수기",
+    "amount": "29900",
+    "cycle": "days",
+    "interval": 10,
+    "anchor": "2026-10-20",
+    "start_on": "2026-10-01"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "도메인",
+    "amount": "22000",
+    "cycle": "yearly",
+    "month": 12,
+    "day": 1,
+    "account": "신한카드",
+    "start_on": "2026-01-01"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "분기 보험",
+    "amount": "150000",
+    "cycle": "monthly",
+    "interval": 3,
+    "month": 11,
+    "day": 15,
+    "anchor": "2026-02-01",
+    "account": "국민 입출금",
+    "start_on": "2026-01-01"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "2년 갱신",
+    "amount": "99000",
+    "cycle": "yearly",
+    "interval": 2,
+    "month": 3,
+    "day": 10,
+    "anchor": "2025-01-01",
+    "start_on": "2026-01-01"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "넷플릭스",
+    "amount": "17000",
+    "cycle": "monthly",
+    "day": 5,
+    "account": "신한카드",
+    "category": "구독",
+    "start_on": "2026-11-01"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "나쁜 주기",
+    "amount": "1000",
+    "cycle": "hourly",
+    "day": 1
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "주간인데 앵커 없음",
+    "amount": "1000",
+    "cycle": "weekly"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "",
+    "amount": "1000",
+    "cycle": "monthly",
+    "day": 1
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "영원",
+    "amount": "0",
+    "cycle": "monthly",
+    "day": 1
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "간격 초과",
+    "amount": "1000",
+    "cycle": "weekly",
+    "interval": 60,
+    "anchor": "2026-01-01"
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "결제일 이상",
+    "amount": "1000",
+    "cycle": "monthly",
+    "day": 32
+   }
+  },
+  {
+   "op": "sub_add",
+   "args": {
+    "name": "연간 달 없음",
+    "amount": "1000",
+    "cycle": "yearly",
+    "day": 1
+   }
+  },
+  {
+   "op": "sub_post_due",
+   "args": {
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "op": "sub_post_due",
+   "args": {
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "op": "sub_update",
+   "args": {
+    "id": 7,
+    "amount": "19000",
+    "memo": "올림"
+   }
+  },
+  {
+   "op": "sub_update",
+   "args": {
+    "id": 3,
+    "active": false
+   }
+  },
+  {
+   "op": "sub_delete",
+   "args": {
+    "id": 6
+   }
+  },
+  {
+   "op": "sub_delete",
+   "args": {
+    "id": 99
+   }
+  },
+  {
+   "op": "sub_post_due",
+   "args": {
+    "today": "2026-12-31"
+   }
+  },
+  {
+   "op": "goal_add",
+   "args": {
+    "name": "비상금",
+    "target": "10000000",
+    "deadline": "2035-12-31",
+    "source": "account",
+    "account": "저축"
+   }
+  },
+  {
+   "op": "goal_add",
+   "args": {
+    "name": "여행",
+    "target": "3000000",
+    "deadline": "2035-06-01",
+    "saved": "500000"
+   }
+  },
+  {
+   "op": "goal_add",
+   "args": {
+    "name": "순자산 1억",
+    "target": "100000000",
+    "source": "networth"
+   }
+  },
+  {
+   "op": "goal_add",
+   "args": {
+    "name": "이름만",
+    "target": "0"
+   }
+  },
+  {
+   "op": "goal_add",
+   "args": {
+    "name": "과거 기한",
+    "target": "100",
+    "deadline": "2020-01-01"
+   }
+  },
+  {
+   "op": "goal_add",
+   "args": {
+    "name": "계좌 없음",
+    "target": "100",
+    "source": "account"
+   }
+  },
+  {
+   "op": "goal_add",
+   "args": {
+    "name": "모양 이상",
+    "target": "100",
+    "source": "foo"
+   }
+  },
+  {
+   "op": "sql",
+   "args": {
+    "sql": "UPDATE goals SET start_on = '2026-06-01'"
+   }
+  },
+  {
+   "op": "goal_contribute",
+   "args": {
+    "id": 2,
+    "amount": "800000"
+   }
+  },
+  {
+   "op": "goal_contribute",
+   "args": {
+    "id": 2,
+    "amount": "-9000000"
+   }
+  },
+  {
+   "op": "goal_contribute",
+   "args": {
+    "id": 1,
+    "amount": "1"
+   }
+  },
+  {
+   "op": "goal_update",
+   "args": {
+    "id": 2,
+    "name": "가족 여행",
+    "target": "4000000",
+    "deadline": "2035-07-01"
+   }
+  },
+  {
+   "op": "goal_delete",
+   "args": {
+    "id": 3
+   }
+  },
+  {
+   "op": "loan_add",
+   "args": {
+    "name": "주담대",
+    "principal": "50000000",
+    "rate": "4.5",
+    "months": 360,
+    "method": "annuity",
+    "start_on": "2026-01-31",
+    "account": "주택담보"
+   }
+  },
+  {
+   "op": "loan_add",
+   "args": {
+    "name": "신용",
+    "principal": "10000000",
+    "rate": "6.9%",
+    "months": 24,
+    "method": "equal",
+    "start_on": "2026-05-15"
+   }
+  },
+  {
+   "op": "loan_add",
+   "args": {
+    "name": "만기일시",
+    "principal": "3000000",
+    "rate": "3",
+    "months": 12,
+    "method": "bullet",
+    "start_on": "2026-03-01"
+   }
+  },
+  {
+   "op": "loan_add",
+   "args": {
+    "name": "무이자",
+    "principal": "1200000",
+    "rate": "0",
+    "months": 12,
+    "method": "annuity",
+    "start_on": "2026-06-10"
+   }
+  },
+  {
+   "op": "loan_add",
+   "args": {
+    "name": "이상",
+    "principal": "0",
+    "rate": "3",
+    "months": 12
+   }
+  },
+  {
+   "op": "loan_add",
+   "args": {
+    "name": "이율 이상",
+    "principal": "1000",
+    "rate": "101",
+    "months": 12
+   }
+  },
+  {
+   "op": "loan_add",
+   "args": {
+    "name": "방식 이상",
+    "principal": "1000",
+    "rate": "3",
+    "months": 12,
+    "method": "x"
+   }
+  },
+  {
+   "op": "loan_update",
+   "args": {
+    "id": 2,
+    "rate": "7.2",
+    "note": "변경"
+   }
+  },
+  {
+   "op": "loan_delete",
+   "args": {
+    "id": 4
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "토스증권",
+    "market": "kr",
+    "rate": "0.015%",
+    "source": "api",
+    "note": "API"
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "토스증권",
+    "market": "us",
+    "rate": "0.001",
+    "source": "api"
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "토스증권",
+    "market": "us",
+    "rate": "0.0008",
+    "source": "manual",
+    "note": "직접"
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "토스증권",
+    "market": "us",
+    "rate": "0.001",
+    "source": "api"
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "업비트",
+    "market": "crypto",
+    "rate": "0.05%"
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "업비트",
+    "market": "crypto",
+    "rate": "0.05%"
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "업비트",
+    "market": "coin",
+    "rate": "0.1"
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "업비트",
+    "market": "crypto",
+    "rate": "abc"
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "업비트",
+    "market": "crypto",
+    "rate": "2%"
+   }
+  },
+  {
+   "op": "fee_set",
+   "args": {
+    "account": "업비트",
+    "market": "crypto",
+    "rate": "-1"
+   }
+  },
+  {
+   "op": "fee_reset",
+   "args": {
+    "account": "업비트",
+    "market": "crypto"
+   }
+  },
+  {
+   "op": "fee_reset",
+   "args": {
+    "account": "업비트",
+    "market": "crypto"
+   }
+  },
+  {
+   "op": "fee_paper",
+   "args": {
+    "market": "kr",
+    "institution": "kiwoom"
+   }
+  },
+  {
+   "op": "fee_paper",
+   "args": {
+    "market": "us",
+    "institution": "upbit"
+   }
+  },
+  {
+   "op": "fee_paper",
+   "args": {
+    "market": "crypto",
+    "institution": "nope"
+   }
+  }
+ ],
+ "queries": [
+  {
+   "name": "fees_overview",
+   "fn": "fees_overview",
+   "args": {}
+  },
+  {
+   "name": "fee_토스증권_kr",
+   "fn": "fee_rate",
+   "args": {
+    "account": "토스증권",
+    "market": "kr"
+   }
+  },
+  {
+   "name": "fee_토스증권_us",
+   "fn": "fee_rate",
+   "args": {
+    "account": "토스증권",
+    "market": "us"
+   }
+  },
+  {
+   "name": "fee_토스증권_fx",
+   "fn": "fee_rate",
+   "args": {
+    "account": "토스증권",
+    "market": "fx"
+   }
+  },
+  {
+   "name": "fee_토스증권_crypto",
+   "fn": "fee_rate",
+   "args": {
+    "account": "토스증권",
+    "market": "crypto"
+   }
+  },
+  {
+   "name": "fee_업비트_kr",
+   "fn": "fee_rate",
+   "args": {
+    "account": "업비트",
+    "market": "kr"
+   }
+  },
+  {
+   "name": "fee_업비트_us",
+   "fn": "fee_rate",
+   "args": {
+    "account": "업비트",
+    "market": "us"
+   }
+  },
+  {
+   "name": "fee_업비트_fx",
+   "fn": "fee_rate",
+   "args": {
+    "account": "업비트",
+    "market": "fx"
+   }
+  },
+  {
+   "name": "fee_업비트_crypto",
+   "fn": "fee_rate",
+   "args": {
+    "account": "업비트",
+    "market": "crypto"
+   }
+  },
+  {
+   "name": "fee_연금저축_kr",
+   "fn": "fee_rate",
+   "args": {
+    "account": "연금저축",
+    "market": "kr"
+   }
+  },
+  {
+   "name": "fee_연금저축_us",
+   "fn": "fee_rate",
+   "args": {
+    "account": "연금저축",
+    "market": "us"
+   }
+  },
+  {
+   "name": "fee_연금저축_fx",
+   "fn": "fee_rate",
+   "args": {
+    "account": "연금저축",
+    "market": "fx"
+   }
+  },
+  {
+   "name": "fee_연금저축_crypto",
+   "fn": "fee_rate",
+   "args": {
+    "account": "연금저축",
+    "market": "crypto"
+   }
+  },
+  {
+   "name": "fee_이름 모를 증권_kr",
+   "fn": "fee_rate",
+   "args": {
+    "account": "이름 모를 증권",
+    "market": "kr"
+   }
+  },
+  {
+   "name": "fee_이름 모를 증권_us",
+   "fn": "fee_rate",
+   "args": {
+    "account": "이름 모를 증권",
+    "market": "us"
+   }
+  },
+  {
+   "name": "fee_이름 모를 증권_fx",
+   "fn": "fee_rate",
+   "args": {
+    "account": "이름 모를 증권",
+    "market": "fx"
+   }
+  },
+  {
+   "name": "fee_이름 모를 증권_crypto",
+   "fn": "fee_rate",
+   "args": {
+    "account": "이름 모를 증권",
+    "market": "crypto"
+   }
+  },
+  {
+   "name": "fee_신한카드_kr",
+   "fn": "fee_rate",
+   "args": {
+    "account": "신한카드",
+    "market": "kr"
+   }
+  },
+  {
+   "name": "fee_신한카드_us",
+   "fn": "fee_rate",
+   "args": {
+    "account": "신한카드",
+    "market": "us"
+   }
+  },
+  {
+   "name": "fee_신한카드_fx",
+   "fn": "fee_rate",
+   "args": {
+    "account": "신한카드",
+    "market": "fx"
+   }
+  },
+  {
+   "name": "fee_신한카드_crypto",
+   "fn": "fee_rate",
+   "args": {
+    "account": "신한카드",
+    "market": "crypto"
+   }
+  },
+  {
+   "name": "fee_paper_kr",
+   "fn": "fee_rate",
+   "args": {
+    "account": null,
+    "market": "kr",
+    "mode": "paper"
+   }
+  },
+  {
+   "name": "fee_paper_us",
+   "fn": "fee_rate",
+   "args": {
+    "account": null,
+    "market": "us",
+    "mode": "paper"
+   }
+  },
+  {
+   "name": "fee_paper_fx",
+   "fn": "fee_rate",
+   "args": {
+    "account": null,
+    "market": "fx",
+    "mode": "paper"
+   }
+  },
+  {
+   "name": "fee_paper_crypto",
+   "fn": "fee_rate",
+   "args": {
+    "account": null,
+    "market": "crypto",
+    "mode": "paper"
+   }
+  },
+  {
+   "name": "label_토스",
+   "fn": "by_label",
+   "args": {
+    "name": "토스"
+   }
+  },
+  {
+   "name": "label_TOSS",
+   "fn": "by_label",
+   "args": {
+    "name": "TOSS"
+   }
+  },
+  {
+   "name": "label_토스증권",
+   "fn": "by_label",
+   "args": {
+    "name": "토스증권"
+   }
+  },
+  {
+   "name": "label_한투",
+   "fn": "by_label",
+   "args": {
+    "name": "한투"
+   }
+  },
+  {
+   "name": "label_Korbit",
+   "fn": "by_label",
+   "args": {
+    "name": "Korbit"
+   }
+  },
+  {
+   "name": "label_코빗",
+   "fn": "by_label",
+   "args": {
+    "name": "코빗"
+   }
+  },
+  {
+   "name": "label_nh투자증권",
+   "fn": "by_label",
+   "args": {
+    "name": "nh투자증권"
+   }
+  },
+  {
+   "name": "label_없음",
+   "fn": "by_label",
+   "args": {
+    "name": "없음"
+   }
+  },
+  {
+   "name": "label_",
+   "fn": "by_label",
+   "args": {
+    "name": ""
+   }
+  },
+  {
+   "name": "label_삼성 증권",
+   "fn": "by_label",
+   "args": {
+    "name": "삼성 증권"
+   }
+  },
+  {
+   "name": "label_디지털엑스",
+   "fn": "by_label",
+   "args": {
+    "name": "디지털엑스"
+   }
+  },
+  {
+   "name": "subs",
+   "fn": "sub_list",
+   "args": {
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "subs_after",
+   "fn": "sub_list",
+   "args": {
+    "today": "2026-12-31"
+   }
+  },
+  {
+   "name": "loan1",
+   "fn": "loan",
+   "args": {
+    "id": 1,
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "loan2",
+   "fn": "loan",
+   "args": {
+    "id": 2,
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "loan3",
+   "fn": "loan",
+   "args": {
+    "id": 3,
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "loan1_prepay",
+   "fn": "loan",
+   "args": {
+    "id": 1,
+    "today": "2026-12-08",
+    "extra_monthly": "300000",
+    "lump": "5000000"
+   }
+  },
+  {
+   "name": "loan2_prepay",
+   "fn": "loan",
+   "args": {
+    "id": 2,
+    "today": "2027-01-01",
+    "extra_monthly": "500000"
+   }
+  },
+  {
+   "name": "loans",
+   "fn": "loans",
+   "args": {
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "goals",
+   "fn": "goals",
+   "args": {
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "goals_later",
+   "fn": "goals",
+   "args": {
+    "today": "2027-03-01"
+   }
+  },
+  {
+   "name": "recurring",
+   "fn": "recurring",
+   "args": {
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "recurring_3",
+   "fn": "recurring",
+   "args": {
+    "today": "2026-12-08",
+    "months": 3
+   }
+  },
+  {
+   "name": "trend",
+   "fn": "trend",
+   "args": {
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "allocation",
+   "fn": "allocation",
+   "args": {}
+  },
+  {
+   "name": "report_prev",
+   "fn": "report",
+   "args": {
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "report_nov",
+   "fn": "report",
+   "args": {
+    "month": "2026-11",
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "report_jan",
+   "fn": "report",
+   "args": {
+    "month": "2026-01",
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "report_bad",
+   "fn": "report",
+   "args": {
+    "month": "26-1",
+    "today": "2026-12-08"
+   }
+  },
+  {
+   "name": "suggest",
+   "fn": "suggest",
+   "args": {}
+  },
+  {
+   "name": "sched_annuity",
+   "fn": "schedule",
+   "args": {
+    "principal": "50000000",
+    "rate": "4.5",
+    "months": 360,
+    "method": "annuity",
+    "start": "2026-01-31"
+   }
+  },
+  {
+   "name": "sched_annuity_extra",
+   "fn": "schedule",
+   "args": {
+    "principal": "50000000",
+    "rate": "4.5",
+    "months": 360,
+    "method": "annuity",
+    "start": "2026-01-31",
+    "extra_monthly": "300000",
+    "lump": "5000000"
+   }
+  },
+  {
+   "name": "sched_equal",
+   "fn": "schedule",
+   "args": {
+    "principal": "10000000",
+    "rate": "6.9",
+    "months": 24,
+    "method": "equal",
+    "start": "2026-05-15"
+   }
+  },
+  {
+   "name": "sched_equal_lump",
+   "fn": "schedule",
+   "args": {
+    "principal": "10000000",
+    "rate": "6.9",
+    "months": 24,
+    "method": "equal",
+    "start": "2026-05-15",
+    "lump": "2000000"
+   }
+  },
+  {
+   "name": "sched_bullet",
+   "fn": "schedule",
+   "args": {
+    "principal": "3000000",
+    "rate": "3",
+    "months": 12,
+    "method": "bullet",
+    "start": "2026-03-01"
+   }
+  },
+  {
+   "name": "sched_zero",
+   "fn": "schedule",
+   "args": {
+    "principal": "1200000",
+    "rate": "0",
+    "months": 12,
+    "method": "annuity",
+    "start": "2026-06-10"
+   }
+  },
+  {
+   "name": "sched_tiny",
+   "fn": "schedule",
+   "args": {
+    "principal": "100",
+    "rate": "12.5",
+    "months": 7,
+    "method": "annuity",
+    "start": "2026-01-01"
+   }
+  },
+  {
+   "name": "sched_long",
+   "fn": "schedule",
+   "args": {
+    "principal": "123456789",
+    "rate": "3.35",
+    "months": 600,
+    "method": "annuity",
+    "start": "2026-02-28"
+   }
+  },
+  {
+   "name": "sched_bad",
+   "fn": "schedule",
+   "args": {
+    "principal": "100",
+    "rate": "1",
+    "months": 601,
+    "method": "annuity",
+    "start": "2026-01-01"
+   }
+  },
+  {
+   "name": "key0",
+   "fn": "payee_key",
+   "args": {
+    "payee": "넷플릭스 12/08"
+   }
+  },
+  {
+   "name": "key1",
+   "fn": "payee_key",
+   "args": {
+    "payee": "넷플릭스코리아(주)"
+   }
+  },
+  {
+   "name": "key2",
+   "fn": "payee_key",
+   "args": {
+    "payee": "㈜토스 페이먼츠 #1234"
+   }
+  },
+  {
+   "name": "key3",
+   "fn": "payee_key",
+   "args": {
+    "payee": "  STARBUCKS  Gangnam 3 "
+   }
+  },
+  {
+   "name": "key4",
+   "fn": "payee_key",
+   "args": {
+    "payee": "1234"
+   }
+  },
+  {
+   "name": "key5",
+   "fn": "payee_key",
+   "args": {
+    "payee": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+   }
+  },
+  {
+   "name": "key6",
+   "fn": "payee_key",
+   "args": {
+    "payee": "a-b_c/d(e)f*g#h:i"
+   }
+  },
+  {
+   "name": "risk1",
+   "fn": "risk",
+   "args": {
+    "p": {
+     "items": [
+      {
+       "symbol": "005930",
+       "name": "삼성전자",
+       "value": "50000000",
+       "cost": "40000000",
+       "market": "kr",
+       "pnl_pct": "25.0",
+       "stale": false
+      },
+      {
+       "symbol": "SOXL",
+       "name": "Direxion Daily Semiconductor Bull 3X",
+       "value": "12000000",
+       "cost": "20000000",
+       "market": "us",
+       "pnl_pct": "-40.0",
+       "stale": false
+      },
+      {
+       "symbol": "A",
+       "name": "에이",
+       "value": "3000000",
+       "cost": "9000000",
+       "market": "us",
+       "pnl_pct": "-66.7",
+       "stale": false
+      },
+      {
+       "symbol": "B",
+       "name": "비",
+       "value": "2000000",
+       "cost": "2500000",
+       "market": "kr",
+       "pnl_pct": "-20.0",
+       "stale": false
+      },
+      {
+       "symbol": "C",
+       "name": "씨",
+       "value": "40000",
+       "cost": "50000",
+       "market": "kr",
+       "pnl_pct": "-20.0",
+       "stale": true
+      },
+      {
+       "symbol": "D",
+       "name": "디",
+       "value": "30000",
+       "cost": "30000",
+       "market": "kr",
+       "pnl_pct": "0.0",
+       "stale": false
+      },
+      {
+       "symbol": "E",
+       "name": "이",
+       "value": "20000",
+       "cost": "40000",
+       "market": "kr",
+       "pnl_pct": "-50.0",
+       "stale": false
+      }
+     ],
+     "value": "67090000.0"
+    }
+   }
+  },
+  {
+   "name": "risk2",
+   "fn": "risk",
+   "args": {
+    "p": {
+     "items": [
+      {
+       "symbol": "A",
+       "name": "에이",
+       "value": "100",
+       "cost": "100",
+       "market": "kr",
+       "pnl_pct": "0.0",
+       "stale": false
+      },
+      {
+       "symbol": "B",
+       "name": "비",
+       "value": "100",
+       "cost": "120",
+       "market": "kr",
+       "pnl_pct": "-16.7",
+       "stale": false
+      }
+     ],
+     "value": "200.0"
+    }
+   }
+  },
+  {
+   "name": "risk3",
+   "fn": "risk",
+   "args": {
+    "p": {
+     "items": [],
+     "value": "0"
+    }
+   }
+  },
+  {
+   "name": "risk4",
+   "fn": "risk",
+   "args": {
+    "p": {
+     "items": [
+      {
+       "symbol": "TQQQ",
+       "name": "나스닥",
+       "value": "9000000",
+       "cost": "3000000",
+       "market": "us",
+       "pnl_pct": "200.0",
+       "stale": false
+      },
+      {
+       "symbol": "QQQ",
+       "name": "큐큐큐",
+       "value": "1000000",
+       "cost": "900000",
+       "market": "us",
+       "pnl_pct": "11.1",
+       "stale": false
+      }
+     ],
+     "value": "10000000.0"
+    }
+   }
+  },
+  {
+   "name": "lev_X_KODEX 레버리지",
+   "fn": "lev",
+   "args": {
+    "symbol": "X",
+    "name": "KODEX 레버리지"
+   }
+  },
+  {
+   "name": "lev_Y_KODEX 200선물인버스2X",
+   "fn": "lev",
+   "args": {
+    "symbol": "Y",
+    "name": "KODEX 200선물인버스2X"
+   }
+  },
+  {
+   "name": "lev_Z_미래2배",
+   "fn": "lev",
+   "args": {
+    "symbol": "Z",
+    "name": "미래2배"
+   }
+  },
+  {
+   "name": "lev_W_Ultra Pro QQQ",
+   "fn": "lev",
+   "args": {
+    "symbol": "W",
+    "name": "Ultra Pro QQQ"
+   }
+  },
+  {
+   "name": "lev_V_ABC-3X",
+   "fn": "lev",
+   "args": {
+    "symbol": "V",
+    "name": "ABC-3X"
+   }
+  },
+  {
+   "name": "lev_U_ABC-3X한글",
+   "fn": "lev",
+   "args": {
+    "symbol": "U",
+    "name": "ABC-3X한글"
+   }
+  },
+  {
+   "name": "lev_TQQQ_",
+   "fn": "lev",
+   "args": {
+    "symbol": "TQQQ",
+    "name": ""
+   }
+  },
+  {
+   "name": "lev_tqqq_",
+   "fn": "lev",
+   "args": {
+    "symbol": "tqqq",
+    "name": ""
+   }
+  }
+ ]
+}

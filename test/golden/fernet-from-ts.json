@@ -1,0 +1,5 @@
+{
+ "secret": "test-secret-값",
+ "plain": "{\"client_id\":\"abc\",\"client_secret\":\"한글-s3cret\"}",
+ "token": "gAAAAABrSdIAMDEyMzQ1Njc4OWFiY2RlZjTlHaznd1GxHBeZwBLrT2_ryEGvWCjRS-qt-YQkSN8tc_1YjdyLiPRNyLCNstUGGwAR7u_WQA5DgtFb9sfNYAltxhtHdgkABMFEVl3wb_pTQbCTZtY4EhIa9ihukoJJIg=="
+}

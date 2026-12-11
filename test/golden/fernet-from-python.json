@@ -1,0 +1,5 @@
+{
+ "secret": "test-secret-값",
+ "plain": "{\"client_id\": \"abc\", \"client_secret\": \"\\ud55c\\uae00-s3cret\"}",
+ "token": "gAAAAABrF9BbcIeyXTRcsZodBtVz6LAVDt2WdGd3MfZxL4D89ml8quPh9mmnbjV8lUZcH-E2V702zaH9UqTG_1Fcq4UeWjE6DCvF0neVx8U1ru2TuaxQHEaXbiOfm4BrG66UoFqf9d26whl-Rjdv1wOgradao9jD7A=="
+}

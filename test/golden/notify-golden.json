@@ -1,0 +1,316 @@
+{
+ "events": [
+  {
+   "data": {
+    "count": 12,
+    "ids": [
+     2,
+     11,
+     20,
+     29,
+     38,
+     47,
+     56,
+     65,
+     91,
+     92,
+     93,
+     94
+    ],
+    "total": "4600000"
+   },
+   "dedupe": null,
+   "kind": "large_expense",
+   "text": "100,000원 이상 지출이 12건, 합계 4,600,000원입니다.",
+   "title": "큰 지출 12건"
+  },
+  {
+   "data": {
+    "amount": "55000",
+    "date": "2026-12-14",
+    "subscription_id": 2
+   },
+   "dedupe": "subdue:2:2026-12-14",
+   "kind": "subscription_due",
+   "text": "2026-12-14 2주마다 월요일 · 국민 입출금",
+   "title": "내일 헬스장 55,000원 결제"
+  },
+  {
+   "data": {
+    "amount": "-250000",
+    "date": "2026-12-09",
+    "transaction_id": 100
+   },
+   "dedupe": "large:100",
+   "kind": "large_expense",
+   "text": "2026-12-09 신한카드 · 큰 가구점 · 쇼핑",
+   "title": "큰 지출 250,000원"
+  },
+  {
+   "data": {
+    "amount": "-5000000",
+    "date": "2026-12-09",
+    "transaction_id": 102
+   },
+   "dedupe": "large:102",
+   "kind": "large_expense",
+   "text": "2026-12-09 국민 입출금 · 보증금 · 기타 지출",
+   "title": "큰 지출 5,000,000원"
+  },
+  {
+   "data": {
+    "amount": "-3500000",
+    "date": "2026-12-10",
+    "transaction_id": 103
+   },
+   "dedupe": "large:103",
+   "kind": "large_expense",
+   "text": "2026-12-10 신한카드 · 노트북 · 쇼핑",
+   "title": "큰 지출 3,500,000원"
+  },
+  {
+   "data": {
+    "client": "Cursor",
+    "ip": "1.2.3.4",
+    "scope": [
+     "read",
+     "write"
+    ]
+   },
+   "dedupe": "consent:7",
+   "kind": "agent_connected",
+   "text": "web:owner@example.com가 「Cursor」에 read, write 권한을 허용했습니다. 모르는 연결이면 설정에서 바로 끊어 주세요.",
+   "title": "외부 에이전트 연결: Cursor"
+  },
+  {
+   "data": {
+    "count": 6,
+    "ips": [
+     "10.0.0.0",
+     "10.0.0.1",
+     "10.0.0.2",
+     "10.0.0.3",
+     "10.0.0.4",
+     "10.0.0.5"
+    ]
+   },
+   "dedupe": "security:<hour>",
+   "kind": "security",
+   "text": "짧은 시간에 토큰 없음이나 잘못된 로그인 시도가 6건 있었습니다. IP: 10.0.0.0, 10.0.0.1, 10.0.0.2, 10.0.0.3, 10.0.0.4, 10.0.0.5",
+   "title": "인증 실패 6건"
+  },
+  {
+   "data": {
+    "amount": "-3000",
+    "date": "2026-12-11",
+    "transaction_id": 104
+   },
+   "dedupe": "large:104",
+   "kind": "large_expense",
+   "text": "2026-12-11 국민 입출금 · 편의점 · 미분류",
+   "title": "큰 지출 3,000원"
+  },
+  {
+   "data": {
+    "amount": "-4500",
+    "date": "2026-12-12",
+    "transaction_id": 105
+   },
+   "dedupe": "large:105",
+   "kind": "large_expense",
+   "text": "2026-12-12 국민 입출금 · 카페 · 미분류",
+   "title": "큰 지출 4,500원"
+  },
+  {
+   "data": {
+    "account": "국민 입출금",
+    "count": 2,
+    "first_id": 104,
+    "last_id": 105
+   },
+   "dedupe": "import:104:105",
+   "kind": "import_done",
+   "text": "국민 입출금에 거래 2건이 들어왔습니다 (2026-12-11 ~ 2026-12-12). 미분류 2건.",
+   "title": "국민 입출금 CSV 가져오기"
+  },
+  {
+   "data": {
+    "expense": "9724100",
+    "income": "4300000",
+    "month": "2026-12",
+    "net_worth": "-19509900"
+   },
+   "dedupe": "monthly:2026-12",
+   "kind": "monthly_report",
+   "text": "2026-12 수입 4,300,000원, 지출 9,724,100원, 남은 돈 -5,424,100원 (저축률 -126.1%). 지출은 지난달보다 +8,680,800원 (832.1%). 순자산 -19,509,900원 (지난달 대비 -3,909,200원). 많이 쓴 분류: 기타 지출 5,000,000원, 쇼핑 3,845,000원, 주거·관리비 500,000원. 예산 초과: 쇼핑, 식비. 투자 실현 손익 -4,000원. 미분류 11건.",
+   "title": "2026-12 월간 요약"
+  },
+  {
+   "data": {
+    "count": 4,
+    "ids": [
+     106,
+     107,
+     108,
+     109
+    ],
+    "total": "800000"
+   },
+   "dedupe": null,
+   "kind": "large_expense",
+   "text": "1원 이상 지출이 4건, 합계 800,000원입니다.",
+   "title": "큰 지출 4건"
+  },
+  {
+   "data": {
+    "line": "[2026-12-08T00:00:00+00:00] KRW-BTC 체결 SELL 0.01 @ 119940 수수료 6.00 손익 +193",
+    "symbol": "KRW-BTC"
+   },
+   "dedupe": "trade:05bdf8735a64106d902a5042f9bd49081d8e20d0",
+   "kind": "trade",
+   "text": "[2026-12-08T00:00:00+00:00] KRW-BTC 체결 SELL 0.01 @ 119940 수수료 6.00 손익 +193",
+   "title": "KRW-BTC 체결"
+  },
+  {
+   "data": {
+    "line": "[2026-12-08T00:00:00+00:00] KRW-BTC 거래 상태 ACTIVE -> HALTED: 체결 아님",
+    "symbol": "KRW-BTC"
+   },
+   "dedupe": "trade:abbc9841961047a64e8a7335307c4b1606f71713",
+   "kind": "trade",
+   "text": "[2026-12-08T00:00:00+00:00] KRW-BTC 거래 상태 ACTIVE -> HALTED: 체결 아님",
+   "title": "KRW-BTC 체결"
+  },
+  {
+   "data": {
+    "line": "[2026-12-09T00:00:00+00:00] 005930 체결 SELL 10 @ 71000 수수료 106 세금 1420 손익 +9474",
+    "symbol": "005930"
+   },
+   "dedupe": "trade:7d34efef6c2e495ad3fcd6af8d020b415f029195",
+   "kind": "trade",
+   "text": "[2026-12-09T00:00:00+00:00] 005930 체결 SELL 10 @ 71000 수수료 106 세금 1420 손익 +9474",
+   "title": "005930 체결"
+  },
+  {
+   "data": {
+    "added": [
+     "d",
+     "e"
+    ],
+    "count": 4,
+    "digest": "d2",
+    "removed": [
+     "b"
+    ]
+   },
+   "dedupe": "tools:d2",
+   "kind": "tools_changed",
+   "text": "MCP 도구 목록이 바뀌었습니다. 연결된 앱은 tools/list를 다시 불러 주세요. 새 도구: d, e. 빠진 도구: b.",
+   "title": "hkwallet MCP 도구 변경"
+  }
+ ],
+ "results": [
+  false,
+  1,
+  0,
+  1,
+  0,
+  100,
+  101,
+  102,
+  null,
+  2,
+  {
+   "enabled": [
+    "budget_exceeded",
+    "large_expense"
+   ],
+   "kinds": {
+    "agent_connected": "외부 에이전트 연결",
+    "bot_report": "자동매매 주간 성적",
+    "budget_exceeded": "예산 초과",
+    "budget_warning": "예산 80% 사용",
+    "import_done": "CSV 가져오기",
+    "large_expense": "큰 지출",
+    "monthly_report": "월간 요약",
+    "rebalance": "리밸런싱 점검",
+    "security": "보안 경고",
+    "signal": "매매 신호(참고용)",
+    "subscription_due": "구독 결제 예정(하루 전)",
+    "subscription_posted": "구독 자동 기록",
+    "tools_changed": "MCP 도구 변경",
+    "trade": "자동매매 체결"
+   },
+   "large_expense_krw": 3000000
+  },
+  103,
+  1,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  2,
+  null,
+  {
+   "enabled": [
+    "agent_connected",
+    "budget_exceeded",
+    "budget_warning",
+    "import_done",
+    "large_expense",
+    "monthly_report",
+    "security",
+    "subscription_due",
+    "subscription_posted",
+    "tools_changed",
+    "trade"
+   ],
+   "kinds": {
+    "agent_connected": "외부 에이전트 연결",
+    "bot_report": "자동매매 주간 성적",
+    "budget_exceeded": "예산 초과",
+    "budget_warning": "예산 80% 사용",
+    "import_done": "CSV 가져오기",
+    "large_expense": "큰 지출",
+    "monthly_report": "월간 요약",
+    "rebalance": "리밸런싱 점검",
+    "security": "보안 경고",
+    "signal": "매매 신호(참고용)",
+    "subscription_due": "구독 결제 예정(하루 전)",
+    "subscription_posted": "구독 자동 기록",
+    "tools_changed": "MCP 도구 변경",
+    "trade": "자동매매 체결"
+   },
+   "large_expense_krw": 1
+  },
+  3,
+  1,
+  0,
+  0,
+  106,
+  107,
+  108,
+  109,
+  1,
+  null,
+  0,
+  null,
+  null,
+  2,
+  null,
+  null,
+  1,
+  0,
+  true,
+  false,
+  {
+   "error": "큰 지출 기준은 1원 이상이어야 합니다"
+  },
+  {
+   "error": "모르는 알림 종류: nope"
+  }
+ ]
+}

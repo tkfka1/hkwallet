@@ -1,0 +1,15 @@
+{
+  "name": "hkwallet",
+  "short_name": "hkwallet",
+  "description": "돈 전체를 관리하는 장부와 자산 도우미",
+  "lang": "ko",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2F4F6",
+  "theme_color": "#02853C",
+  "icons": [
+    { "src": "/static/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/static/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" },
+    { "src": "/static/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

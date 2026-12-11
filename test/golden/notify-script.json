@@ -1,0 +1,397 @@
+{
+ "ops": [
+  {
+   "op": "tools",
+   "args": {
+    "names": [
+     "a",
+     "b",
+     "c"
+    ],
+    "digest": "d1"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2026-12-08T03:00:00+00:00"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2026-12-08T03:00:00+00:00"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2026-12-13T01:00:00+00:00"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2026-12-13T00:00:00+00:00"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-09",
+    "amount": "-250000",
+    "payee": "큰 가구점",
+    "category": "쇼핑"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-09",
+    "amount": "-95000",
+    "payee": "작은 가구점",
+    "category": "쇼핑"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "국민 입출금",
+    "on": "2026-12-09",
+    "amount": "-5000000",
+    "payee": "보증금",
+    "category": "기타 지출"
+   }
+  },
+  {
+   "op": "set_budget",
+   "args": {
+    "month": "2026-12",
+    "category": "쇼핑",
+    "amount": "260000"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2026-12-13T02:00:00+00:00"
+   }
+  },
+  {
+   "op": "rules",
+   "args": {
+    "large_expense_krw": 3000000,
+    "enabled": [
+     "large_expense",
+     "budget_exceeded"
+    ]
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2026-12-10",
+    "amount": "-3500000",
+    "payee": "노트북",
+    "category": "쇼핑"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2026-12-13T03:00:00+00:00"
+   }
+  },
+  {
+   "op": "log",
+   "args": {
+    "channel": "mcp",
+    "actor": "mcp:?",
+    "action": "mcp:unauthorized",
+    "target": "x",
+    "status": "denied",
+    "detail": {},
+    "ip": "10.0.0.0"
+   }
+  },
+  {
+   "op": "log",
+   "args": {
+    "channel": "mcp",
+    "actor": "mcp:?",
+    "action": "mcp:unauthorized",
+    "target": "x",
+    "status": "denied",
+    "detail": {},
+    "ip": "10.0.0.1"
+   }
+  },
+  {
+   "op": "log",
+   "args": {
+    "channel": "mcp",
+    "actor": "mcp:?",
+    "action": "mcp:unauthorized",
+    "target": "x",
+    "status": "denied",
+    "detail": {},
+    "ip": "10.0.0.2"
+   }
+  },
+  {
+   "op": "log",
+   "args": {
+    "channel": "mcp",
+    "actor": "mcp:?",
+    "action": "mcp:unauthorized",
+    "target": "x",
+    "status": "denied",
+    "detail": {},
+    "ip": "10.0.0.3"
+   }
+  },
+  {
+   "op": "log",
+   "args": {
+    "channel": "mcp",
+    "actor": "mcp:?",
+    "action": "mcp:unauthorized",
+    "target": "x",
+    "status": "denied",
+    "detail": {},
+    "ip": "10.0.0.4"
+   }
+  },
+  {
+   "op": "log",
+   "args": {
+    "channel": "mcp",
+    "actor": "mcp:?",
+    "action": "mcp:unauthorized",
+    "target": "x",
+    "status": "denied",
+    "detail": {},
+    "ip": "10.0.0.5"
+   }
+  },
+  {
+   "op": "log",
+   "args": {
+    "channel": "oauth",
+    "actor": "web:owner@example.com",
+    "action": "oauth:consent",
+    "target": "Cursor",
+    "status": "ok",
+    "detail": {
+     "scope": [
+      "read",
+      "write"
+     ]
+    },
+    "ip": "1.2.3.4"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2026-12-13T04:00:00+00:00"
+   }
+  },
+  {
+   "op": "csv",
+   "args": {
+    "account": "국민 입출금",
+    "data": "date,payee,amount\n2026-12-11,편의점,-3000\n2026-12-12,카페,-4500\n"
+   }
+  },
+  {
+   "op": "rules",
+   "args": {
+    "large_expense_krw": 1,
+    "enabled": [
+     "large_expense",
+     "budget_exceeded",
+     "import_done",
+     "monthly_report",
+     "subscription_due",
+     "subscription_posted",
+     "tools_changed",
+     "security",
+     "agent_connected",
+     "budget_warning",
+     "trade"
+    ]
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2026-12-13T05:00:00+00:00"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2027-01-01T00:00:00+00:00"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2027-01-01T01:00:00+00:00"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2027-01-01T02:00:00+00:00"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2027-01-02",
+    "amount": "-200000",
+    "payee": "가전 0",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2027-01-02",
+    "amount": "-200000",
+    "payee": "가전 1",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2027-01-02",
+    "amount": "-200000",
+    "payee": "가전 2",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "add_transaction",
+   "args": {
+    "account": "신한카드",
+    "on": "2027-01-02",
+    "amount": "-200000",
+    "payee": "가전 3",
+    "category": "식비"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2027-01-02T03:00:00+00:00"
+   }
+  },
+  {
+   "op": "events_log",
+   "args": {
+    "symbol": "KRW-BTC",
+    "text": "[2026-12-01T00:00:00+00:00] KRW-BTC 체결 BUY 0.01 @ 100000 수수료 5.00\n"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2027-01-02T04:00:00+00:00"
+   }
+  },
+  {
+   "op": "events_log",
+   "args": {
+    "symbol": "KRW-BTC",
+    "text": "[2026-12-08T00:00:00+00:00] KRW-BTC 주문 SELL 0.01 @~120000 (종가 < SMA20) id=abc\n[2026-12-08T00:00:00+00:00] KRW-BTC 체결 SELL 0.01 @ 119940 수수료 6.00 손익 +193\n[2026-12-08T00:00:00+00:00] KRW-BTC 거래 상태 ACTIVE -> HALTED: 체결 아님\n"
+   }
+  },
+  {
+   "op": "events_log",
+   "args": {
+    "symbol": "005930",
+    "text": "[2026-12-08T00:00:00+00:00] 005930 체결 BUY 10 @ 70000 수수료 105\n"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2027-01-02T05:00:00+00:00"
+   }
+  },
+  {
+   "op": "events_log",
+   "args": {
+    "symbol": "005930",
+    "text": "[2026-12-09T00:00:00+00:00] 005930 체결 SELL 10 @ 71000 수수료 106 세금 1420 손익 +9474\n"
+   }
+  },
+  {
+   "op": "events_log",
+   "args": {
+    "symbol": "KRW-BTC",
+    "text": "[2026-12-08T00:00:00+00:00] KRW-BTC 체결 SELL 0.01 @ 119940 수수료 6.00 손익 +193\n"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2027-01-02T06:00:00+00:00"
+   }
+  },
+  {
+   "op": "scan",
+   "args": {
+    "now": "2027-01-02T07:00:00+00:00"
+   }
+  },
+  {
+   "op": "tools",
+   "args": {
+    "names": [
+     "a",
+     "c",
+     "d",
+     "e"
+    ],
+    "digest": "d2"
+   }
+  },
+  {
+   "op": "tools",
+   "args": {
+    "names": [
+     "a",
+     "c",
+     "d",
+     "e"
+    ],
+    "digest": "d2"
+   }
+  },
+  {
+   "op": "rules",
+   "args": {
+    "large_expense_krw": 0
+   }
+  },
+  {
+   "op": "rules",
+   "args": {
+    "enabled": [
+     "nope"
+    ]
+   }
+  }
+ ]
+}

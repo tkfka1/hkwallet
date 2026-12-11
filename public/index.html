@@ -1,0 +1,194 @@
+<!doctype html>
+<!-- hkwallet: hkaiservice v0.4.3 workbench 스타일(촘촘한 밀도) 셸. 왼쪽 메뉴 | 가운데 화면 | 오른쪽 자산 도우미. 화면은 app.js가 그린다. -->
+<html lang="ko" data-accent="green" data-density="compact">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="referrer" content="same-origin">
+  <title>hkwallet</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <meta name="theme-color" content="#02853C">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/tkfka1/hkaiservice@v0.4.3/dist/hkaiservice.css"
+        integrity="sha384-McsBaPAEdrZkG6AbvU+yp/HaKuTvPlfuBtt6xOnvay39DN9eH9ergw+vTxdo5dSs" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="https://cdn.jsdelivr.net/gh/tkfka1/hkaiservice@v0.4.3/dist/hk.js"
+          integrity="sha384-+4ImIVfkk5+ic20Y9R7+TgeYrlkRG7WSR3nvwMFsguksOm3oqP92mjfK7oODuAO4" crossorigin="anonymous" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<!-- hk:icons:start -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-panel-right" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M7 16v-5M12 16V7M17 16v-8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.5v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21 11.5-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 9h8M8 13h4"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1M15 13v1M9 17h6"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 14 4-4"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><path d="M16 14.5h.01"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+</svg>
+<!-- hk:icons:end -->
+
+
+<div class="hk-shell" data-hk-shell>
+  <a class="hk-skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <div class="hk-sidebar" id="hk-sidebar" data-hk-drawer-label="메뉴">
+    <div class="hk-sidebar__header">
+      <a class="hk-sidebar__brand" href="#/home"><span class="hk-sidebar__mark" aria-hidden="true">hk</span>hkwallet</a>
+      <button class="hk-btn hk-btn--icon" type="button" data-hk-action="nav-close" aria-label="메뉴 닫기">
+        <svg class="hk-icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <nav class="hk-sidebar__body" aria-label="주 메뉴">
+      <ul class="hk-nav">
+        <li><a class="hk-nav__item" href="#/home" data-route="home"><svg class="hk-icon" aria-hidden="true"><use href="#i-home"/></svg><span class="hk-nav__text">홈</span></a></li>
+      </ul>
+      <ul class="hk-nav" aria-labelledby="nav-g-asset">
+        <li class="hk-nav__label" id="nav-g-asset">재산</li>
+        <li><a class="hk-nav__item" href="#/accounts" data-route="accounts"><svg class="hk-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span class="hk-nav__text">계좌</span></a></li>
+        <li><a class="hk-nav__item" href="#/allocation" data-route="allocation"><svg class="hk-icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="hk-nav__text">자산 구성</span></a></li>
+        <li><a class="hk-nav__item" href="#/goals" data-route="goals"><svg class="hk-icon" aria-hidden="true"><use href="#i-target"/></svg><span class="hk-nav__text">목표</span></a></li>
+        <li><a class="hk-nav__item" href="#/loans" data-route="loans"><svg class="hk-icon" aria-hidden="true"><use href="#i-swap"/></svg><span class="hk-nav__text">대출</span></a></li>
+      </ul>
+      <ul class="hk-nav" aria-labelledby="nav-g-spend">
+        <li class="hk-nav__label" id="nav-g-spend">소비</li>
+        <li><a class="hk-nav__item" href="#/transactions" data-route="transactions"><svg class="hk-icon" aria-hidden="true"><use href="#i-list"/></svg><span class="hk-nav__text">거래</span></a></li>
+        <li><a class="hk-nav__item" href="#/budget" data-route="budget"><svg class="hk-icon" aria-hidden="true"><use href="#i-target"/></svg><span class="hk-nav__text">예산</span></a></li>
+        <li><a class="hk-nav__item" href="#/recurring" data-route="recurring"><svg class="hk-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span class="hk-nav__text">고정비·구독</span></a></li>
+        <li><a class="hk-nav__item" href="#/trend" data-route="trend"><svg class="hk-icon" aria-hidden="true"><use href="#i-gauge"/></svg><span class="hk-nav__text">소비 분석</span></a></li>
+        <li><a class="hk-nav__item" href="#/report" data-route="report"><svg class="hk-icon" aria-hidden="true"><use href="#i-note"/></svg><span class="hk-nav__text">월간 리포트</span></a></li>
+        <li><a class="hk-nav__item" href="#/import" data-route="import"><svg class="hk-icon" aria-hidden="true"><use href="#i-upload"/></svg><span class="hk-nav__text">가져오기</span></a></li>
+      </ul>
+      <ul class="hk-nav" aria-labelledby="nav-g-invest">
+        <li class="hk-nav__label" id="nav-g-invest">투자</li>
+        <li><a class="hk-nav__item" href="#/invest" data-route="invest"><svg class="hk-icon" aria-hidden="true"><use href="#i-trend"/></svg><span class="hk-nav__text">투자</span></a></li>
+        <li><a class="hk-nav__item" href="#/bots" data-route="bots"><svg class="hk-icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="hk-nav__text">자동매매</span></a></li>
+        <li><a class="hk-nav__item" href="#/backtest" data-route="backtest"><svg class="hk-icon" aria-hidden="true"><use href="#i-gauge"/></svg><span class="hk-nav__text">백테스트</span></a></li>
+      </ul>
+      <ul class="hk-nav" aria-labelledby="nav-g-etc">
+        <li class="hk-nav__label" id="nav-g-etc">관리</li>
+        <li><a class="hk-nav__item" href="#/activity" data-route="activity"><svg class="hk-icon" aria-hidden="true"><use href="#i-note"/></svg><span class="hk-nav__text">기록</span></a></li>
+        <li><a class="hk-nav__item" href="#/connections" data-route="connections"><svg class="hk-icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="hk-nav__text">연결</span></a></li>
+        <li><a class="hk-nav__item" href="#/settings" data-route="settings"><svg class="hk-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="hk-nav__text">설정</span></a></li>
+      </ul>
+      <ul class="hk-nav" aria-labelledby="nav-accounts" id="nav-accounts-list" hidden>
+        <li class="hk-nav__label" id="nav-accounts">내 계좌</li>
+      </ul>
+    </nav>
+    <div class="hk-sidebar__footer">
+      <button class="hk-nav__item" type="button" data-hk-action="theme-toggle" aria-pressed="false">
+        <svg class="hk-icon" aria-hidden="true"><use href="#i-moon"/></svg><span class="hk-nav__text">다크 모드</span>
+      </button>
+      <a class="hk-nav__item" href="#/settings"><span class="hk-avatar hk-avatar--sm" aria-hidden="true">나</span><span class="hk-nav__text">내 설정</span></a>
+    </div>
+  </div>
+  <div class="hk-scrim" aria-hidden="true"></div>
+
+  <main class="hk-main" id="main">
+    <header class="hk-main__header">
+      <button class="hk-btn hk-btn--icon" type="button" data-hk-action="nav-toggle" aria-controls="hk-sidebar" aria-expanded="true"
+              data-hk-label-open="메뉴 접기" data-hk-label-closed="메뉴 열기" aria-label="메뉴" data-hk-tooltip>
+        <svg class="hk-icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <span class="hk-main__title" id="main-title">홈</span>
+      <div class="hk-main__actions">
+        <button class="hk-btn hk-btn--ghost hk-btn--sm hk-kbd-hint" type="button" data-hk-action="palette-open" aria-label="찾기와 바로 가기"><kbd class="hk-kbd" data-hk-mod></kbd><kbd class="hk-kbd">K</kbd></button>
+        <button class="hk-btn hk-btn--icon" type="button" data-hk-action="palette-open" aria-label="찾기" data-hk-tooltip>
+          <svg class="hk-icon" aria-hidden="true"><use href="#i-search"/></svg>
+        </button>
+        <button class="hk-btn hk-btn--primary hk-btn--sm" type="button" data-action="add-tx">거래 추가</button>
+        <button class="hk-btn hk-btn--icon" type="button" data-action="refresh" aria-label="새로 고침" data-hk-tooltip>
+          <svg class="hk-icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+        </button>
+        <button class="hk-btn hk-btn--icon" type="button" data-hk-action="chat-toggle" aria-controls="hk-chat" aria-expanded="true"
+                data-hk-label-open="채팅 닫기" data-hk-label-closed="채팅 열기" aria-label="채팅" data-hk-tooltip>
+          <svg class="hk-icon" aria-hidden="true"><use href="#i-panel-right"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="hk-main__body">
+      <div class="hk-content hk-content--full" id="view" aria-live="polite" aria-busy="true">
+        <div class="hk-skeleton hkw-skeleton-block"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="hk-chat" id="hk-chat" aria-labelledby="chat-title">
+    <div class="hk-chat__header">
+      <h2 class="hk-chat__title" id="chat-title">자산 도우미</h2>
+      <button class="hk-btn hk-btn--icon" type="button" data-action="chat-reset" aria-label="새 대화" data-hk-tooltip>
+        <svg class="hk-icon" aria-hidden="true"><use href="#i-plus"/></svg>
+      </button>
+      <button class="hk-btn hk-btn--icon" type="button" data-hk-action="sheet-toggle" aria-controls="chat-log" aria-expanded="false"
+              data-hk-label-open="대화 접기" data-hk-label-closed="대화 펼치기" aria-label="대화 펼치기">
+        <svg class="hk-icon" aria-hidden="true"><use href="#i-chevron-up"/></svg>
+      </button>
+      <button class="hk-btn hk-btn--icon" type="button" data-hk-action="chat-toggle" aria-controls="hk-chat" aria-label="채팅 닫기" data-hk-tooltip>
+        <svg class="hk-icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="hk-chat__log" id="chat-log" role="log" aria-label="대화 내용" data-hk-chat-log tabindex="0"></div>
+    <button class="hk-btn hk-btn--sm hk-chat__jump" type="button" data-hk-action="chat-jump" hidden>최신 메시지로</button>
+    <div class="hk-chat__footer">
+      <form class="hk-composer" id="composer" aria-label="메시지 보내기">
+        <label class="hk-visually-hidden" for="composer-input">메시지</label>
+        <textarea class="hk-composer__input" id="composer-input" name="message" rows="1" placeholder="이번 달 지출, 순자산 등을 물어보세요" data-hk-composer-input></textarea>
+        <div class="hk-composer__actions">
+          <button class="hk-btn hk-btn--icon hk-btn--sm hk-btn--primary" type="submit" aria-label="보내기" id="composer-send">
+            <svg class="hk-icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<dialog class="hk-palette" data-hk-palette aria-label="찾기와 바로 가기">
+  <div class="hk-palette__search">
+    <svg class="hk-icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input class="hk-palette__input" type="text" placeholder="화면, 계좌, 작업 찾기" aria-label="화면, 계좌, 작업 찾기">
+  </div>
+  <ul class="hk-palette__list" role="listbox" aria-label="결과" data-hk-filter id="palette-list"></ul>
+  <p class="hk-palette__empty" hidden>찾는 항목이 없습니다</p>
+  <div class="hk-palette__foot"><span><kbd class="hk-kbd">↑</kbd> <kbd class="hk-kbd">↓</kbd> 이동</span><span><kbd class="hk-kbd">Enter</kbd> 열기</span><span><kbd class="hk-kbd">Esc</kbd> 닫기</span><span><kbd class="hk-kbd">?</kbd> 단축키</span></div>
+</dialog>
+</body>
+</html>

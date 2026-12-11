@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>hkwallet</title>
+  <rect width="64" height="64" rx="15" fill="#02853C"/>
+  <path d="M16 22.5A4.5 4.5 0 0 1 20.5 18H42v6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 22.5V43a5 5 0 0 0 5 5h27V27H20.5a4.5 4.5 0 0 1-4.5-4.5z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="40" cy="37.5" r="3.2" fill="#fff"/>
+</svg>

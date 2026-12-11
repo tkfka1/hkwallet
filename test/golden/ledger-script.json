@@ -1,0 +1,604 @@
+{
+  "ops": [
+    {
+      "op": "add_account",
+      "args": {
+        "name": "국민 입출금",
+        "kind": "bank",
+        "institution": "국민은행",
+        "openingBalance": "1,000,000",
+        "openedOn": "2026-01-01"
+      }
+    },
+    {
+      "op": "add_account",
+      "args": {
+        "name": "신한카드",
+        "kind": "card",
+        "institution": "신한카드"
+      }
+    },
+    {
+      "op": "add_account",
+      "args": {
+        "name": "토스증권",
+        "kind": "brokerage",
+        "institution": "토스증권",
+        "openingBalance": 0
+      }
+    },
+    {
+      "op": "add_account",
+      "args": {
+        "name": "주담대",
+        "kind": "loan",
+        "openingBalance": "(100,000,000)",
+        "openedOn": "2026-03-01"
+      }
+    },
+    {
+      "op": "add_account",
+      "args": {
+        "name": "옛 통장",
+        "kind": "bank",
+        "openingBalance": 50000,
+        "openedOn": "2025-01-01"
+      }
+    },
+    {
+      "op": "add_account",
+      "args": {
+        "name": "미래 계좌",
+        "kind": "cash",
+        "openingBalance": 777,
+        "openedOn": "2027-01-01"
+      }
+    },
+    {
+      "op": "add_account",
+      "args": {
+        "name": "국민 입출금",
+        "kind": "bank"
+      }
+    },
+    {
+      "op": "add_account",
+      "args": {
+        "name": "x",
+        "kind": "nope"
+      }
+    },
+    {
+      "op": "add_account",
+      "args": {
+        "name": "   ",
+        "kind": "bank"
+      }
+    },
+    {
+      "op": "update_account",
+      "args": {
+        "account": "옛 통장",
+        "institution": "우리은행",
+        "note": "정리 예정"
+      }
+    },
+    {
+      "op": "update_account",
+      "args": {
+        "account": "옛 통장",
+        "name": "국민 입출금"
+      }
+    },
+    {
+      "op": "add_category",
+      "args": {
+        "name": "반려동물",
+        "kind": "expense"
+      }
+    },
+    {
+      "op": "add_category",
+      "args": {
+        "name": "반려동물",
+        "kind": "expense"
+      }
+    },
+    {
+      "op": "add_category",
+      "args": {
+        "name": "x",
+        "kind": "bogus"
+      }
+    },
+    {
+      "op": "add_rule",
+      "args": {
+        "pattern": "스타벅스",
+        "category": "카페·간식",
+        "priority": 10
+      }
+    },
+    {
+      "op": "add_rule",
+      "args": {
+        "pattern": "쿠팡",
+        "category": "쇼핑"
+      }
+    },
+    {
+      "op": "add_rule",
+      "args": {
+        "pattern": "  ",
+        "category": "쇼핑"
+      }
+    },
+    {
+      "op": "add_rule",
+      "args": {
+        "pattern": "동물병원",
+        "category": "반려동물",
+        "priority": 5
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026-10-01",
+        "amount": "3,500,000",
+        "payee": "(주)하늘 급여",
+        "category": "급여"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026-10-03",
+        "amount": -54000,
+        "payee": "이마트 강남점"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026년 10월 5일",
+        "amount": "₩-12,500",
+        "payee": "스타벅스 역삼점"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "신한카드",
+        "on": "20261006",
+        "amount": -89000,
+        "payee": "쿠팡(주)",
+        "memo": "로켓배송"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "신한카드",
+        "on": "2026.10.07",
+        "amount": "(33,000)",
+        "payee": "동물병원 행복",
+        "memo": "접종"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026-10-09",
+        "amount": -1500000,
+        "payee": "신한카드 대금",
+        "category": "카드 대금"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026/13/40",
+        "amount": 1,
+        "payee": "나쁜 날짜"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026-10-10",
+        "amount": "abc",
+        "payee": "나쁜 금액"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "없는 계좌",
+        "on": "2026-10-10",
+        "amount": 1
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026-11-01",
+        "amount": 3500000,
+        "payee": "(주)하늘 급여",
+        "category": "급여"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026-11-02",
+        "amount": -61250.5,
+        "payee": "마켓컬리",
+        "memo": "소수 금액"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "신한카드",
+        "on": "2026-11-05",
+        "amount": -17000,
+        "payee": "NETFLIX.COM",
+        "category": "구독"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026-11-30",
+        "amount": -300000,
+        "payee": "월세",
+        "category": "주거·관리비"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "국민 입출금",
+        "on": "2026-12-01",
+        "amount": 3500000,
+        "payee": "(주)하늘 급여",
+        "category": "급여"
+      }
+    },
+    {
+      "op": "add_transaction",
+      "args": {
+        "account": "신한카드",
+        "on": "2026-12-03",
+        "amount": -250000,
+        "payee": "애플 스토어"
+      }
+    },
+    {
+      "op": "apply_rules",
+      "args": {}
+    },
+    {
+      "op": "add_transfer",
+      "args": {
+        "from": "국민 입출금",
+        "to": "토스증권",
+        "on": "2026-11-10",
+        "amount": 500000,
+        "memo": "투자금",
+        "category": "투자 이체"
+      }
+    },
+    {
+      "op": "add_transfer",
+      "args": {
+        "from": "국민 입출금",
+        "to": "국민 입출금",
+        "on": "2026-11-10",
+        "amount": 1
+      }
+    },
+    {
+      "op": "add_transfer",
+      "args": {
+        "from": "국민 입출금",
+        "to": "신한카드",
+        "on": "2026-11-12",
+        "amount": 0
+      }
+    },
+    {
+      "op": "update_transaction",
+      "args": {
+        "id": 2,
+        "amount": "-55,000",
+        "memo": "수정"
+      }
+    },
+    {
+      "op": "update_transaction",
+      "args": {
+        "id": 3,
+        "date": "2026-10-06",
+        "payee": "스타벅스 선릉점"
+      }
+    },
+    {
+      "op": "update_transaction",
+      "args": {
+        "id": 999,
+        "amount": 1
+      }
+    },
+    {
+      "op": "set_category",
+      "args": {
+        "id": 2,
+        "category": "식비"
+      }
+    },
+    {
+      "op": "set_category",
+      "args": {
+        "id": 5,
+        "category": null
+      }
+    },
+    {
+      "op": "delete_transaction",
+      "args": {
+        "id": 999
+      }
+    },
+    {
+      "op": "set_valuation",
+      "args": {
+        "account": "토스증권",
+        "value": "1,200,000",
+        "on": "2026-11-20"
+      }
+    },
+    {
+      "op": "set_valuation",
+      "args": {
+        "account": "토스증권",
+        "value": 1350000,
+        "on": "2026-12-05",
+        "note": "최근"
+      }
+    },
+    {
+      "op": "set_valuation",
+      "args": {
+        "account": "토스증권",
+        "value": 1300000,
+        "on": "2026-12-05",
+        "note": "덮어쓰기"
+      }
+    },
+    {
+      "op": "set_budget",
+      "args": {
+        "month": "2026-10",
+        "category": "식비",
+        "amount": "-500,000"
+      }
+    },
+    {
+      "op": "set_budget",
+      "args": {
+        "month": "2026-11",
+        "category": "식비",
+        "amount": -400000
+      }
+    },
+    {
+      "op": "set_budget",
+      "args": {
+        "month": "2026-11",
+        "category": "쇼핑",
+        "amount": -200000
+      }
+    },
+    {
+      "op": "set_budget",
+      "args": {
+        "month": "2026-13",
+        "category": "식비",
+        "amount": 1
+      }
+    },
+    {
+      "op": "close_account",
+      "args": {
+        "account": "옛 통장",
+        "on": "2026-11-15"
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": "거래일자,적요,출금액,입금액,메모\n2026-11-03,교보문고,\"12,000\",,책\n2026.11.04,스타벅스 강남점,\"4,500\",,\n2026/11/05,이자,,\"1,234\",예금이자\n2026-11-03,교보문고,\"12,000\",,책\n2026-11-06,잘못된날짜행,100,,\n13월32일,x,1,,\n,,,,\n2026-11-07,금액없음,,,\n",
+        "mapping": {
+          "date": "거래일자",
+          "payee": "적요",
+          "outflow": "출금액",
+          "inflow": "입금액",
+          "memo": "메모"
+        },
+        "dryRun": true
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": "거래일자,적요,출금액,입금액,메모\n2026-11-03,교보문고,\"12,000\",,책\n2026.11.04,스타벅스 강남점,\"4,500\",,\n2026/11/05,이자,,\"1,234\",예금이자\n2026-11-03,교보문고,\"12,000\",,책\n2026-11-06,잘못된날짜행,100,,\n13월32일,x,1,,\n,,,,\n2026-11-07,금액없음,,,\n",
+        "mapping": {
+          "date": "거래일자",
+          "payee": "적요",
+          "outflow": "출금액",
+          "inflow": "입금액",
+          "memo": "메모"
+        }
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": "거래일자,적요,출금액,입금액,메모\n2026-11-03,교보문고,\"12,000\",,책\n2026.11.04,스타벅스 강남점,\"4,500\",,\n2026/11/05,이자,,\"1,234\",예금이자\n2026-11-03,교보문고,\"12,000\",,책\n2026-11-06,잘못된날짜행,100,,\n13월32일,x,1,,\n,,,,\n2026-11-07,금액없음,,,\n",
+        "mapping": {
+          "date": "거래일자",
+          "payee": "적요",
+          "outflow": "출금액",
+          "inflow": "입금액",
+          "memo": "메모"
+        }
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": "일자,내용\n2026-11-03,a\n",
+        "mapping": {
+          "date": "거래일자",
+          "amount": "금액"
+        }
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": "a,b\n1,2\n",
+        "mapping": {
+          "date": "a"
+        }
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "신한카드",
+        "csv": "이용일,가맹점,이용금액\n2026-11-08,쿠팡,\"₩29,900\"\n2026-11-09,\"(괄호,쉼표) 식당\",\"(15,000)\"\n2026-11-09,배달의민족,18000\n2026-11-09,배달의민족,18000\n",
+        "mapping": {
+          "date": "이용일",
+          "payee": "가맹점",
+          "amount": "이용금액",
+          "negate": true
+        }
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": {
+          "b64": "s6/CpSyzu7/rLLHdvtcKMjAyNjExMTAsx9Gx2yCwobDULC03MDAwCjIwMjYxMTExLMS/x8e68ywiLTQsODAwIgo="
+        },
+        "mapping": {
+          "date": "날짜",
+          "payee": "내용",
+          "amount": "금액"
+        }
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": "계좌번호: 123-456\n조회기간: 2026-11\n날짜,내용,금액\n2026-11-12,건너뛴 줄 뒤,-1000\n",
+        "mapping": {
+          "date": "날짜",
+          "payee": "내용",
+          "amount": "금액",
+          "skipRows": 2
+        }
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": "일자,내용,금액\n2026-11-15,소수,\"1,000.50\"\n2026-11-15,소수,1000.5\n2026-11-15,영영,0.00\n2026-11-16,굵게,-0.10\n",
+        "mapping": {
+          "date": "일자",
+          "payee": "내용",
+          "amount": "금액"
+        }
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": "일자,내용,금액\n2026-11-15,소수,\"1,000.50\"\n2026-11-15,소수,1000.5\n2026-11-15,영영,0.00\n2026-11-16,굵게,-0.10\n",
+        "mapping": {
+          "date": "일자",
+          "payee": "내용",
+          "amount": "금액"
+        }
+      }
+    },
+    {
+      "op": "import_csv",
+      "args": {
+        "account": "국민 입출금",
+        "csv": "날짜,내용,금액\n15/11/2026,형식지정,-2500\n",
+        "mapping": {
+          "date": "날짜",
+          "payee": "내용",
+          "amount": "금액",
+          "dateFormat": "%d/%m/%Y"
+        }
+      }
+    }
+  ],
+  "queries": {
+    "net_worth_dates": ["2026-01-15", "2026-03-02", "2026-10-31", "2026-11-14", "2026-11-16", "2026-12-08", "2027-02-01"],
+    "history_months": 8,
+    "today": "2026-12-08",
+    "cashflow_months": ["2026-09", "2026-10", "2026-11", "2026-12"],
+    "transaction_filters": {
+      "all": {
+        "limit": 1000
+      },
+      "bank": {
+        "account": "국민 입출금",
+        "limit": 1000
+      },
+      "card_oct": {
+        "account": "신한카드",
+        "start": "2026-10-01",
+        "end": "2026-10-31"
+      },
+      "uncategorized": {
+        "uncategorized": true,
+        "limit": 1000
+      },
+      "cafe": {
+        "category": "카페·간식"
+      },
+      "search": {
+        "search": "스타벅스"
+      },
+      "page": {
+        "limit": 5,
+        "offset": 3
+      }
+    }
+  }
+}
