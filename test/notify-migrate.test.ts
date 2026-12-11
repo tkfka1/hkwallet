@@ -107,7 +107,7 @@ test('예전 장부의 알림 표를 notify.db로 한 번 옮긴다', async () =
   );
   assert.equal(n.emit('large_expense', '다시', '같은 키', {}, 'tx:1'), null, '옮긴 dedupe 키로 같은 알림은 다시 안 만든다');
   assert.deepEqual(
-    n.unread(10, false).events.map((e) => e.id),
+    (await n.unread(10, false)).events.map((e) => e.id),
     ['ev_unread'],
   );
 
@@ -172,4 +172,20 @@ test('예전 알림 표는 옮긴 지 14일이 지나야 지운다(그 전에는
   day15.purge(); // 다시 불러도 괜찮다
   day15.db.close();
   old.close();
+});
+
+test('연결별 읽은 자리(예전 장부 설정 read_pos:*)는 처음 읽을 때 notify.db로 옮긴다', async () => {
+  const L = new Ledger(':memory:');
+  const n = new Notifier(L);
+  const a = n.emit('security', '옛 알림', '이미 받음') as string;
+  const at = (n.store.getEvent(a) as { createdAt: string }).createdAt;
+  L.run('INSERT INTO settings(key, value) VALUES (?, ?)', 'read_pos:grant:muse', JSON.stringify({ at, ids: [a] }));
+  n.emit('large_expense', '새 알림', '아직 안 받음', {}, 'carry:1');
+  const r = await n.unread(20, false, { subscriber: 'grant:muse' });
+  assert.deepEqual(
+    r.events.map((e) => e.title),
+    ['새 알림'],
+  );
+  assert.equal(L.get("SELECT value FROM settings WHERE key = 'read_pos:grant:muse'"), undefined, '옮긴 뒤 지운다');
+  L.close();
 });

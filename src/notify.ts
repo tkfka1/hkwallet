@@ -1051,16 +1051,19 @@ export class Notifier {
 
   /** 웹훅이 없는 앱(Meta Muse 예약 작업)용: 아직 안 읽은 알림을 오래된 것부터. 기본으로 읽음 표시를 한다. */
   /**
-   * 안 읽은 알림. MCP 연결(subscriber)마다 읽은 자리를 따로 둔다: 한 앱이 읽어도 다른 앱에서는 그대로 새 알림이고,
-   * 같은 앱은 같은 알림을 두 번 받지 않는다. 그 앱 자신이 연결된 일(agent_connected)은 그 앱에게 보내지 않는다.
-   * 연결의 자리는 markRead와 상관없이 늘 옮긴다(Meta Muse는 markRead=false로 부른다. 그래도 같은 알림을 다시 받지 않게).
-   * markRead는 주인 전체의 읽음 표시(웹 화면, 연결 없는 호출)만 정한다.
+   * 안 읽은 알림. 연결(subscriber)마다 읽은 자리는 hkaimcp 0.10 `unread({ reader })`가 notify.db에 따로 둔다:
+   * 한 앱이 읽어도 다른 앱 몫은 남고, 같은 앱은 같은 알림을 두 번 받지 않는다(Muse의 markRead=false여도).
+   * 여기서는 hkwallet 쪽 거르기만 한다: 종류, 자동매매 프로필, 그 앱 자신이 연결됐다는 알림.
+   * 연결이 없으면(웹·CLI) 주인 전체의 읽음 표시를 쓰고 markRead=false는 보기만 한다.
    */
-  unread(limit = 20, markRead = true, o: { subscriber?: string | null; app?: string | null; kinds?: string[]; profile?: string } = {}) {
+  async unread(
+    limit = 20,
+    markRead = true,
+    o: { subscriber?: string | null; app?: string | null; kinds?: string[]; profile?: string } = {},
+  ) {
     const n = Math.min(Math.max(limit, 1), 100);
     const want = (e: NotifyEvent) => {
       const v = this.eventView(e);
-      if (o.kinds?.length && !o.kinds.includes(v.kind)) return false;
       if (o.profile) {
         if (v.kind !== 'trade') return false;
         const p = (v.data as { profile?: string }).profile;
@@ -1069,44 +1072,30 @@ export class Notifier {
       if (o.app && v.kind === 'agent_connected' && (v.data as { client?: string }).client === o.app) return false;
       return true;
     };
-    if (!o.subscriber) {
-      const rows = this.store.unread(OWNER, 500).filter(want).slice(0, n);
-      if (markRead)
-        this.store.markRead(
-          rows.map((r) => r.id),
-          nowIso(this.now()),
-        );
-      return { events: rows.map((r) => this.unreadView(r)), more: rows.length === n };
-    }
-    const key = `read_pos:${o.subscriber}`;
-    const pos = JSON.parse(this.get(key) ?? 'null') as { at: string; ids: string[] } | null;
-    // 처음 읽는 연결은 지난 하루치부터 본다(그 전 알림이 한꺼번에 쏟아지지 않게).
-    const since = pos?.at ?? new Date(this.now().getTime() - 86_400_000).toISOString();
-    const seen = new Set(pos?.ids ?? []);
-    const fresh = this.store
-      .recentEvents(OWNER, 1000)
-      .filter((e) => e.type !== 'test' && (e.createdAt > since || (e.createdAt === since && !seen.has(e.id))))
-      // 저장소는 최신순(같은 초 안에서는 넣은 순서의 반대)으로 준다. 뒤집으면 오래된 것부터, 같은 초는 넣은 순서다.
-      .reverse();
-    const wanted = fresh.filter(want);
-    const rows = wanted.slice(0, n);
-    const more = wanted.length > n;
-    if (markRead && rows.length)
-      this.store.markRead(
-        rows.map((r) => r.id),
-        nowIso(this.now()),
-      );
-    if (fresh.length) {
-      // 다 보여 줬으면 끝까지, 남았으면 마지막으로 보여 준 것까지 지나간 것으로 친다(거른 종류도 함께 지나간다).
-      const upto = (more ? rows.at(-1) : fresh.at(-1)) as NotifyEvent;
-      const upIdx = fresh.indexOf(upto);
-      const same = fresh
-        .slice(0, upIdx + 1)
-        .filter((e) => e.createdAt === upto.createdAt)
-        .map((e) => e.id);
-      this.set(key, JSON.stringify({ at: upto.createdAt, ids: upto.createdAt === pos?.at ? [...seen, ...same] : same }));
-    }
-    return { events: rows.map((r) => this.unreadView(r)), more };
+    if (o.subscriber) this.carryReadPosition(o.subscriber);
+    const r = await this.lib.unread(OWNER, {
+      limit: n,
+      markRead,
+      reader: o.subscriber ?? null,
+      types: o.kinds?.length ? o.kinds.map((k) => EVENT_NAMES[k] as string) : undefined,
+      filter: want,
+    });
+    const events = r.events
+      .map((e) => this.store.getEvent(String(e.id)))
+      .filter((e): e is NotifyEvent => !!e)
+      .map((e) => this.unreadView(e));
+    return { events, more: r.more };
+  }
+
+  /** hkaimcp 0.10 전에 장부 설정에 두던 연결별 자리(read_pos:<연결>)를 notify.db로 한 번 옮긴다. */
+  private carryReadPosition(subscriber: string): void {
+    const key = `read_pos:${subscriber}`;
+    const old = this.get(key);
+    if (!old) return;
+    const pos = JSON.parse(old) as { at: string; ids: string[] };
+    if (!this.store.getReadPosition?.(OWNER, subscriber))
+      this.store.setReadPosition?.(OWNER, subscriber, { at: pos.at, ids: pos.ids, updatedAt: nowIso(this.now()) });
+    this.L.run('DELETE FROM settings WHERE key = ?', key);
   }
 
   private unreadView(r: NotifyEvent) {

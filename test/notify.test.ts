@@ -284,11 +284,7 @@ describe('알림: 웹훅과 MCP events', () => {
     assert.equal(peek.events[0].title, '시험');
     // markRead=false여도(Meta Muse가 이렇게 부른다) 같은 연결은 같은 알림을 다시 받지 않는다. 웹 화면에서는 안 읽은 채로 남는다.
     assert.equal((await call(client, 'list_unread_activity', { markRead: false })).data.events.length, 0);
-    assert.ok(
-      notifier()
-        .unread(100, false)
-        .events.some((e: J) => e.title === '시험'),
-    );
+    assert.ok((await notifier().unread(100, false)).events.some((e: J) => e.title === '시험'));
     await client.close();
   });
 
