@@ -19,6 +19,7 @@ const fields = {
     .optional(),
   stop_loss_pct: z.number().nullable().describe('손절 %. 비우면 없음').optional(),
   take_profit_pct: z.number().nullable().describe('익절 %. 비우면 없음').optional(),
+  notify_trades: z.boolean().describe('이 프로필 봇의 체결을 알림으로 보낼지. 기본 true. 바꿔도 봇은 다시 시작하지 않는다').optional(),
 };
 
 export const profileTools: AnyTool[] = [

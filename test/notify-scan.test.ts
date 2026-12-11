@@ -8,6 +8,7 @@ import { type CsvMapping, Ledger } from '../src/ledger.ts';
 import { LedgerError, toJsonable } from '../src/money.ts';
 import { AlertError, Notifier } from '../src/notify.ts';
 import { Plans } from '../src/plans.ts';
+import { Registry } from '../src/registry.ts';
 import { Subscriptions } from '../src/subs.ts';
 import { looseEqual } from './golden.ts';
 import { apply } from './modules-ops.ts';
@@ -73,5 +74,31 @@ test('알림 만들기(훑기)가 Python과 같은 알림을 만든다', () => {
   }));
   looseEqual(events, golden.events, 'events');
   assert.ok(events.length > 5);
+  L.close();
+});
+
+test('프로필에서 체결 알림을 끄면 그 프로필 봇의 체결은 알림을 만들지 않는다(켜면 그 뒤부터 다시)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'hkw-mute-'));
+  const L = new Ledger(':memory:');
+  const reg = new Registry(L, { stateRoot: root });
+  const n = reg.svc.notifier;
+  const p = reg.svc.profiles.create({ name: '조용한 봇', market: 'crypto', notify_trades: false }, 'test');
+  assert.equal(p.notify_trades, false);
+  const dir = join(root, `p${p.id}`, 'KRW-BTC');
+  mkdirSync(dir, { recursive: true });
+  appendFileSync(join(dir, 'events.log'), '');
+  n.scan();
+  appendFileSync(join(dir, 'events.log'), '2026-12-11 체결 BUY 0.001 @ 100\n');
+  n.scan();
+  assert.equal(n.history(50).filter((e) => e.kind === 'trade').length, 0);
+  reg.svc.profiles.update(p.id, { notify_trades: true }, 'test');
+  assert.equal(reg.svc.profiles.get(p.id).notify_trades, true);
+  appendFileSync(join(dir, 'events.log'), '2026-12-11 체결 SELL 0.001 @ 110\n');
+  n.scan();
+  const trades = n.history(50).filter((e) => e.kind === 'trade');
+  assert.deepEqual(
+    trades.map((e) => [e.title, (e.data as { profile?: string }).profile]),
+    [['조용한 봇 KRW-BTC 체결', '조용한 봇']],
+  );
   L.close();
 });

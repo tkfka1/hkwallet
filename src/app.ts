@@ -389,9 +389,11 @@ export function createApp(deps: AppDeps) {
     return go(`${owner.needsSetup() ? '/setup' : '/login'}?next=${encodeURIComponent(next0)}`);
   });
   // 연결 키(Codex CLI, Claude Code, Paseo처럼 OAuth를 못 하는 앱용). 만든 키는 이 응답에서 한 번만 보인다.
-  app.get('/api/v1/keys', (c) => {
+  app.get('/api/v1/keys', async (c) => {
     ledger.logActivity('web', actorOf(c), 'api:GET keys', '', 'ok', {}, ipOf(c));
-    return c.json(keys.list());
+    const list = keys.list();
+    const receives = await Promise.all(list.map((k) => registry.svc.notifier.receives(`key:${k.id}`)));
+    return c.json(list.map((k, i) => ({ ...k, receives: receives[i] })));
   });
   app.post('/api/v1/keys', async (c) => {
     if (!sameOrigin(c)) return c.json({ error: '이 화면에서 보낸 요청이 아닙니다' }, 403);

@@ -187,7 +187,9 @@ export function createApi(deps: ApiDeps) {
         return allocation(L);
       case 'connections': {
         const now = Math.floor(Date.now() / 1000);
-        return (await oauth.grants('owner')).map((g) => ({
+        const grants = await oauth.grants('owner');
+        const receives = await Promise.all(grants.map((g) => registry.svc.notifier.receives(`grant:${g.id}`)));
+        return grants.map((g, i) => ({
           id: g.id,
           client_id: g.clientId,
           scope: g.scopes.join(' '),
@@ -200,6 +202,8 @@ export function createApi(deps: ApiDeps) {
           last_poll: registry.svc.notifier.lastPoll(`grant:${g.id}`),
           active: g.refreshExpiresAt > now,
           events: registry.svc.notifier.subscriptionsOf(`grant:${g.id}`),
+          // 정기 확인(list_unread_activity)으로 받을 알림: 종류와 자동매매 프로필(null이면 전부)
+          receives: receives[i],
         }));
       }
       default:
@@ -240,6 +244,18 @@ export function createApi(deps: ApiDeps) {
         if (!cli.loggedIn(c)) throw new ApiError(400, '먼저 로그인해 주세요');
         cli.select(c);
         return { selected: c };
+      }
+      case 'connections/receives': {
+        // 연결 화면의 「받을 알림」: 앱 연결(grant)이나 연결 키(key)마다 정한다.
+        const grant = typeof body.grant === 'string' ? body.grant : null;
+        const key = typeof body.key === 'string' ? body.key : null;
+        if (!grant === !key) throw new ApiError(400, 'grant나 key 중 하나를 주세요');
+        if (grant && !(await oauth.grants('owner')).some((g) => g.id === grant)) throw new ApiError(404, '없는 연결입니다');
+        const list = (v: unknown) => (v === null ? null : Array.isArray(v) ? v.map(String) : undefined);
+        return registry.svc.notifier.setReceives(grant ? `grant:${grant}` : `key:${key}`, {
+          kinds: list(body.kinds),
+          profiles: list(body.profiles),
+        });
       }
       case 'chat/reset':
         if (registry.svc.agent && body.session) registry.svc.agent.reset(String(body.session));

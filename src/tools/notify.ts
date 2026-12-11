@@ -1,7 +1,7 @@
 /** 알림 웹훅 도구. 이름과 흐름은 kongroo-dot과 같다(Grok Bot이 혼자 설정한다). 설명은 Python `tools.py`와 같다. */
 import { z } from 'zod';
 import { KINDS } from '../notify.ts';
-import { type AnyTool, defineTool } from '../registry.ts';
+import { type AnyTool, defineTool, ToolError } from '../registry.ts';
 import { limit, S } from '../schemas.ts';
 
 const prov = z.enum(['grok', 'paseo', 'bearer', 'discord']);
@@ -43,6 +43,21 @@ export const notifyTools: AnyTool[] = [
         kinds: a.kinds,
         profile: a.profile,
       }),
+  }),
+  defineTool({
+    name: 'set_unread_activity_events',
+    title: '이 앱이 받을 알림',
+    description:
+      'Choose what list_unread_activity gives this connection from now on (saved on hkwallet; other apps are not affected). kinds: notification kinds, null or empty for all. profiles: auto-trading profile names whose trade fills you want (other kinds are unaffected), null or empty for all profiles. Fields left out keep their value. Only for MCP connections.',
+    kind: 'write',
+    shape: {
+      kinds: z.array(z.enum(kinds)).nullable().optional(),
+      profiles: z.array(S).max(50).nullable().optional(),
+    },
+    handler: ({ notifier, subscriber }, a) => {
+      if (!subscriber) throw new ToolError('MCP로 연결한 앱에서만 쓸 수 있습니다. 웹 화면에서는 연결 → 「받을 알림」에서 정합니다');
+      return notifier.setReceives(subscriber, { kinds: a.kinds, profiles: a.profiles });
+    },
   }),
   defineTool({
     name: 'list_notifications',
@@ -105,12 +120,17 @@ export const notifyTools: AnyTool[] = [
   }),
   defineTool({
     name: 'configure_notification_webhook',
-    title: '알림 받는 곳 이름·멈춤',
+    title: '알림 받는 곳 이름·멈춤·종류',
     description:
-      'Rename a notification target or pause/resume it. A paused target receives nothing (not even tests) until resumed. target_id comes from get_notification_webhook.',
+      'Rename a notification target, pause/resume it, or choose its kinds (null for all). A paused target receives nothing (not even tests) until resumed. target_id comes from get_notification_webhook.',
     kind: 'write',
-    shape: { target_id: S, label: S.max(60).optional(), paused: z.boolean().optional() },
-    handler: ({ notifier }, a) => notifier.configure(a.target_id, { label: a.label, paused: a.paused }),
+    shape: {
+      target_id: S,
+      label: S.max(60).optional(),
+      paused: z.boolean().optional(),
+      kinds: z.array(z.enum(kinds)).nullable().describe('이 받는 곳이 받을 알림 종류. null이나 빈 목록이면 전부').optional(),
+    },
+    handler: ({ notifier }, a) => notifier.configure(a.target_id, { label: a.label, paused: a.paused, kinds: a.kinds }),
   }),
   defineTool({
     name: 'remove_notification_webhook',

@@ -40,6 +40,8 @@ export interface Profile {
   symbols: string[];
   stop_loss_pct: number | null;
   take_profit_pct: number | null;
+  /** 이 프로필 봇의 체결을 알림으로 보낼지(기본 켬) */
+  notify_trades: boolean;
   created_at: string;
 }
 
@@ -52,6 +54,7 @@ export interface ProfileInput {
   symbols?: string[] | null;
   stop_loss_pct?: number | null;
   take_profit_pct?: number | null;
+  notify_trades?: boolean;
 }
 
 const num = (x: unknown) => (x === null || x === undefined ? null : Number(x));
@@ -80,6 +83,7 @@ export class PaperProfiles {
     );
     const cols = new Set(ledger.all('PRAGMA table_info(paper_profiles)').map((c) => c.name));
     if (!cols.has('market')) ledger.db.exec('ALTER TABLE paper_profiles ADD COLUMN market TEXT');
+    if (!cols.has('notify_trades')) ledger.db.exec('ALTER TABLE paper_profiles ADD COLUMN notify_trades INTEGER NOT NULL DEFAULT 1');
   }
 
   private row(r: Row): Profile {
@@ -93,6 +97,7 @@ export class PaperProfiles {
       symbols: JSON.parse(r.symbols as string),
       stop_loss_pct: num(r.stop_loss_pct),
       take_profit_pct: num(r.take_profit_pct),
+      notify_trades: r.notify_trades !== 0,
       created_at: r.created_at as string,
     };
   }
@@ -183,6 +188,7 @@ export class PaperProfiles {
         v.take === null ? null : String(v.take),
         nowIso(),
       ).lastId;
+      if (p.notify_trades === false) this.L.run('UPDATE paper_profiles SET notify_trades = 0 WHERE id = ?', id);
       this.L.audit(actor, 'paper_profile_create', { id, name: v.name, market: v.market, strategy: v.strategy, symbols: v.symbols });
       return id;
     });
@@ -212,12 +218,16 @@ export class PaperProfiles {
       );
       // 시작 금액은 다시 시작할 때(reset_paper_account) 바뀐다. 여기서는 새 프로필의 기본값만 바꾼다.
       if (p.cash !== undefined && p.cash !== null) this.L.run('UPDATE paper_profiles SET cash = ? WHERE id = ?', v.cash.toFixed(), cur.id);
+      // 체결 알림 켜기·끄기는 봇을 다시 시작하지 않는다.
+      if (p.notify_trades !== undefined)
+        this.L.run('UPDATE paper_profiles SET notify_trades = ? WHERE id = ?', p.notify_trades ? 1 : 0, cur.id);
       this.L.audit(actor, 'paper_profile_update', {
         id: cur.id,
         name: v.name,
         strategy: v.strategy,
         symbols: v.symbols,
         bots_restarted: changed,
+        ...(p.notify_trades !== undefined && { notify_trades: p.notify_trades }),
       });
     });
     return this.get(cur.id);
@@ -258,6 +268,7 @@ export class PaperProfiles {
       symbols: [],
       stop_loss_pct: null,
       take_profit_pct: null,
+      notify_trades: true,
       created_at: null,
     };
     const status = this.status();

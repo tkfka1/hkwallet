@@ -1224,7 +1224,7 @@ routes.bots = {
     const chip = (st, label) => counts[st] ? `<button class="hk-chip" type="button" aria-pressed="false" data-status="${st}" data-filter="${st}"><span class="hk-dot" aria-hidden="true"></span>${label} <b class="hk-chip__count">${counts[st]}</b></button>` : "";
     return head + `<div class="hk-cluster">${seg}</div>` +
       `<section class="hk-panel" aria-labelledby="bt-p"><div class="hk-panel__header"><h2 class="hk-panel__title" id="bt-p">${esc(cur.name)} <span class="hk-tag">${mkt(cur)}</span></h2>
-        <div class="hk-cluster"><button class="hk-btn hk-btn--sm" type="button" data-bot-more>봇 더하기</button><button class="hk-btn hk-btn--sm hk-btn--danger-subtle" type="button" data-prof-del>프로필 지우기</button></div></div>
+        <div class="hk-cluster"><button class="hk-btn hk-btn--sm" type="button" data-bot-more>봇 더하기</button><button class="hk-btn hk-btn--sm" type="button" data-prof-notify="${cur.notify_trades === false ? "1" : ""}" aria-pressed="${cur.notify_trades !== false}">${cur.notify_trades === false ? "체결 알림 켜기" : "체결 알림 끄기"}</button><button class="hk-btn hk-btn--sm hk-btn--danger-subtle" type="button" data-prof-del>프로필 지우기</button></div></div>
         <p class="hk-panel__desc">${esc(sname(cur))} · 봇 ${cur.bots.count}개 · 보유 ${cur.bots.holding} · 거래 ${cur.bots.closed_trades}건${cur.bots.krw_return_pct == null ? "" : ` · 수익률 ${esc(cur.bots.krw_return_pct)}%`}</p></section>` +
       (waiting.length ? banner("info", "첫 봉을 기다리는 봇", `${waiting.join(", ")}: 몇 분 안에 일봉을 읽고 시작합니다.`) : "") +
       (mine.length ? `<div class="hk-chips hk-chips--scroll" role="group" aria-label="상태로 거르기">${chip("running", "보유 중")}${chip("idle", "대기")}${chip("attention", "청산만")}${chip("error", "정지")}</div>
@@ -1237,6 +1237,11 @@ routes.bots = {
     $$('input[name="botprof"]', el).forEach((r) => r.addEventListener("change", () => { localStorage.setItem("hkw-bot-profile", r.value); location.hash = r.value ? `#/bots?profile=${r.value}` : "#/bots?profile="; }));
     const profile = Number(sel);
     $("[data-bot-more]", el)?.addEventListener("click", async () => { const ps = await api("paper/profiles"); const p = ps.find((x) => x.id === profile); if (p) addProfileBotDialog(p); });
+    $("[data-prof-notify]", el)?.addEventListener("click", async (e) => {
+      const on = Boolean(e.currentTarget.dataset.profNotify);
+      try { await api("tools/update_paper_profile", { profile, notify_trades: on }); toast(on ? "이 프로필의 체결 알림을 켰습니다." : "이 프로필의 체결 알림을 껐습니다. 봇은 그대로 돕니다."); refresh(); }
+      catch (err) { toast(err.message); }
+    });
     $("[data-prof-del]", el)?.addEventListener("click", () => confirmDialog("이 프로필을 지울까요?", "프로필의 봇과 가상 체결 기록이 모두 지워집니다. 실제 돈과는 상관없습니다.", "지우기",
       async () => { await api("tools/delete_paper_profile", { profile }); localStorage.setItem("hkw-bot-profile", ""); toast("프로필을 지웠습니다."); location.hash = "#/bots?profile="; refresh(); }));
     $$("[data-bot-del]", el).forEach((b) => b.addEventListener("click", () => confirmDialog(`${b.dataset.botDel} 봇을 뺄까요?`, "이 봇의 가상 체결 기록도 함께 지워집니다.", "빼기",
@@ -1344,6 +1349,27 @@ function bindAi(el) {
       async () => { await api("ai/logout", { cli: b.dataset.aiLogout }); toast("로그아웃했습니다."); refresh(); chat.greet(); })));
 }
 
+const receivesText = (r) => (!r || (!r.kinds && !r.profiles) ? "" :
+  `<div class="hk-text-muted">정기 확인: ${esc(r.kinds ? `${r.kinds.length}종류` : "모든 종류")}${r.profiles ? ` · 체결은 ${esc(r.profiles.join(", "))}` : ""}</div>`);
+// 「받을 알림」: 앱 연결·연결 키·웹훅 받는 곳마다 받을 종류(와 앱이면 자동매매 프로필)를 고른다. 아무것도 안 고르면 전부.
+async function receivesDialog(b) {
+  const [al, profs] = await Promise.all([api("alerts"), b.dataset.receives === "target" ? [] : api("paper/profiles").catch(() => [])]);
+  const kinds = JSON.parse(b.dataset.kinds || "null"), picked = JSON.parse(b.dataset.profiles || "null");
+  const box = (name, v, t, on) => `<label class="hk-check"><input type="checkbox" name="${name}" value="${esc(v)}" ${on ? "checked" : ""}>${esc(t)}</label>`;
+  const named = profs.filter((p) => p.id);
+  dialog({ title: `${b.dataset.label} · 받을 알림`, submit: "저장",
+    body: `<p class="hk-help">고른 것만 보냅니다. 하나도 안 고르면 전부 보냅니다. 알림을 만드는 기준(큰 지출 금액 등)은 설정 → 알림에서 모든 곳에 같게 정합니다.</p>
+      <fieldset class="hk-stack" style="border: 0; padding: 0; margin: 0"><legend class="hk-label">종류</legend><div class="hk-cluster">${Object.entries(al.rules.kinds).map(([k, t]) => box("kind", k, t, kinds?.includes(k))).join("")}</div></fieldset>` +
+      (named.length ? `<fieldset class="hk-stack" style="border: 0; padding: 0; margin: 0"><legend class="hk-label">자동매매 체결은 이 프로필만</legend><div class="hk-cluster">${named.map((p) => box("profile", p.name, p.name, picked?.includes(p.name))).join("")}</div></fieldset>` : ""),
+    async onSubmit(_v, form) {
+      const all = (n) => $$(`input[name="${n}"]:checked`, form).map((i) => i.value);
+      const k = all("kind"), p = all("profile");
+      if (b.dataset.receives === "target") await api("tools/configure_notification_webhook", { target_id: b.dataset.id, kinds: k.length ? k : null });
+      else await api("connections/receives", { [b.dataset.receives]: b.dataset.id, kinds: k.length ? k : null, profiles: p.length ? p : null });
+      toast("받을 알림을 저장했습니다."); refresh();
+    } });
+}
+
 routes.connections = {
   title: "연결",
   async render() {
@@ -1376,12 +1402,12 @@ routes.connections = {
     const appRows = conns.map((c) => `<tr><td><b>${esc(c.label)}</b></td>
       <td>${c.scope.includes("write") ? '<span class="hk-badge" data-status="attention">조회·수정</span>' : '<span class="hk-badge">조회만</span>'}</td>
       <td>${esc(ts(c.created_at))}</td><td>${esc(ago(c.last_used))}</td>
-      <td class="hk-text-caption">${c.events && c.events.length ? c.events.map((e) => `<span class="hk-tag">${esc(e.event_name)}</span>`).join(" ") : '<span class="hk-text-muted">없음</span>'}</td>
+      <td class="hk-text-caption">${c.events && c.events.length ? c.events.map((e) => `<span class="hk-tag">${esc(e.event_name)}</span>`).join(" ") : '<span class="hk-text-muted">없음</span>'}${receivesText(c.receives)}</td>
       <td>${c.notify === "muse"
         ? (c.last_poll ? `<span class="hk-badge" data-status="success">정기 확인</span> <span class="hk-text-caption hk-text-muted">${esc(ago(c.last_poll))}</span>` : '<span class="hk-badge" data-status="attention">아직 확인 안 함</span>')
         : c.notify ? '<span class="hk-badge" data-status="success">받음</span>' : '<span class="hk-text-muted">안 받음</span>'}</td>
       <td>${c.active ? '<span class="hk-badge" data-status="success">연결됨</span>' : '<span class="hk-badge">만료</span>'}</td>
-      <td class="hkw-table-actions"><button class="hk-btn hk-btn--sm hk-btn--danger-subtle" type="button" data-revoke="${esc(c.id)}" data-label="${esc(c.label)}">끊기</button></td></tr>`).join("");
+      <td class="hkw-table-actions"><button class="hk-btn hk-btn--sm" type="button" data-receives="grant" data-id="${esc(c.id)}" data-label="${esc(c.label)}" data-kinds="${esc(JSON.stringify(c.receives?.kinds ?? null))}" data-profiles="${esc(JSON.stringify(c.receives?.profiles ?? null))}">받을 알림</button><button class="hk-btn hk-btn--sm hk-btn--danger-subtle" type="button" data-revoke="${esc(c.id)}" data-label="${esc(c.label)}">끊기</button></td></tr>`).join("");
     const brokerRows = brokers.map((c) => `<tr><td><b>${esc(c.label)}</b></td>
       <td>${c.error ? '<span class="hk-badge" data-status="error">키 오류</span>' : c.configured ? `<span class="hk-badge" data-status="success">${c.source === "env" ? "서버 설정" : "연결됨"}</span>` : '<span class="hk-badge">설정 안 됨</span>'}</td>
       <td>${esc((accts.find((a) => a.id === c.account_id) || {}).name || "-")}</td>
@@ -1399,7 +1425,7 @@ routes.connections = {
       `<section class="hk-panel" aria-labelledby="cn-keys"><div class="hk-panel__header"><h2 class="hk-panel__title" id="cn-keys">연결 키</h2><button class="hk-btn hk-btn--sm" type="button" data-key-new>키 만들기</button></div>
         <p class="hk-panel__desc">OAuth 승인 화면을 띄우지 못하는 앱(Codex CLI, Claude Code, Paseo)은 위 MCP 주소에 이 키를 <code>Authorization: Bearer</code>로 넣어 연결합니다. 조회와 장부 수정을 모두 할 수 있으니 쓰지 않는 키는 끊어 주세요. 키는 만들 때 한 번만 보입니다.</p>
         ${keys.length ? `<div class="hk-table-wrap"><table class="hk-table"><thead><tr><th scope="col">이름</th><th scope="col">만든 때</th><th scope="col">마지막 사용</th><th scope="col"><span class="hk-visually-hidden">작업</span></th></tr></thead><tbody>${keys.map((k) => `<tr><td><b>${esc(k.name)}</b></td><td>${esc(ts(k.createdAt))}</td><td>${esc(ago(k.lastUsedAt))}</td>
-          <td class="hkw-table-actions"><button class="hk-btn hk-btn--sm hk-btn--danger-subtle" type="button" data-key-del="${esc(k.id)}" data-label="${esc(k.name)}">끊기</button></td></tr>`).join("")}</tbody></table></div>` : '<p class="hk-text-muted hk-text-ui">만든 키가 없습니다.</p>'}</section>` +
+          <td class="hkw-table-actions"><button class="hk-btn hk-btn--sm" type="button" data-receives="key" data-id="${esc(k.id)}" data-label="${esc(k.name)}" data-kinds="${esc(JSON.stringify(k.receives?.kinds ?? null))}" data-profiles="${esc(JSON.stringify(k.receives?.profiles ?? null))}">받을 알림</button><button class="hk-btn hk-btn--sm hk-btn--danger-subtle" type="button" data-key-del="${esc(k.id)}" data-label="${esc(k.name)}">끊기</button></td></tr>`).join("")}</tbody></table></div>` : '<p class="hk-text-muted hk-text-ui">만든 키가 없습니다.</p>'}</section>` +
       `<section class="hk-panel" aria-labelledby="cn-br"><div class="hk-panel__header"><h2 class="hk-panel__title" id="cn-br">증권사·거래소</h2><span class="hk-text-ui hk-text-muted">잔고만 10분마다 읽습니다</span></div>
         <div class="hk-table-wrap"><table class="hk-table"><thead><tr><th scope="col">회사</th><th scope="col">상태</th><th scope="col">맞출 계좌</th><th scope="col">마지막 동기화</th><th scope="col"><span class="hk-visually-hidden">작업</span></th></tr></thead><tbody>${brokerRows}</tbody></table></div>
         <p class="hk-help">키는 서버에 암호화해 저장하고 끝 네 자리만 보여 줍니다. 주문 권한은 쓰지 않습니다. 넣을 허용 IP는 각 키 설명에 있습니다.</p>
@@ -1428,7 +1454,8 @@ routes.settings = {
         ${t.paused ? '<span class="hk-badge">멈춤</span>' : `<span class="hk-badge" data-status="${t.verified_at ? "success" : "attention"}">${t.verified_at ? "연결 확인됨" : "확인 필요"}</span>`}
         <div class="hk-cluster">${t.paused ? "" : `<button class="hk-btn hk-btn--sm" type="button" data-alert-test="${esc(t.id)}">테스트 보내기</button>`}
         ${t.provider === "mcp" ? "" : `<button class="hk-btn hk-btn--sm" type="button" data-alert-pause="${esc(t.id)}" data-paused="${t.paused ? "1" : ""}">${t.paused ? "다시 켜기" : "멈추기"}</button>
-        <button class="hk-btn hk-btn--sm" type="button" data-alert-rename="${esc(t.id)}" data-label="${esc(t.label)}">이름</button>`}
+        <button class="hk-btn hk-btn--sm" type="button" data-alert-rename="${esc(t.id)}" data-label="${esc(t.label)}">이름</button>
+        <button class="hk-btn hk-btn--sm" type="button" data-receives="target" data-id="${esc(t.id)}" data-label="${esc(t.label)}" data-kinds="${esc(JSON.stringify(t.kinds ?? null))}">받을 알림</button>`}
         <button class="hk-btn hk-btn--sm hk-btn--danger-subtle" type="button" data-alert-remove="${esc(t.id)}" data-label="${esc(t.label)}">끊기</button></div></li>`).join("")}</ul>`
         : '<p class="hk-text-muted hk-text-ui">아직 받는 곳이 없습니다. Grok Bot은 MCP로 연결한 뒤 「알림 받게 해줘」라고 하면 prepare_grok_webhook으로 직접 설정합니다.</p>'}
       <form id="alert-add" class="hkw-mapping">
@@ -1551,6 +1578,7 @@ routes.settings = {
       try { await api("tools/configure_notification_webhook", { target_id: b.dataset.alertPause, paused }); toast(paused ? "멈췄습니다. 다시 켤 때까지 보내지 않습니다." : "다시 켰습니다."); refresh(); }
       catch (err) { toast(err.message); }
     }));
+    $$("[data-receives]", el).forEach((b) => b.addEventListener("click", () => receivesDialog(b)));
     $$("[data-alert-rename]", el).forEach((b) => b.addEventListener("click", () => dialog({ title: "받는 곳 이름", submit: "저장",
       body: field("al-label", "이름", input("al-label", "label", `maxlength="60" required value="${esc(b.dataset.label)}"`)),
       async onSubmit(v) { await api("tools/configure_notification_webhook", { target_id: b.dataset.alertRename, label: v.label }); toast("이름을 바꿨습니다."); refresh(); } })));

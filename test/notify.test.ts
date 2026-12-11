@@ -40,6 +40,7 @@ describe('알림: 웹훅과 MCP events', () => {
   after(() => app.close());
 
   const notifier = () => app.registry.svc.notifier;
+  const n0 = notifier;
   /** 쌓인 알림을 만들고 보낸 뒤 비운다(앞선 시험이 남긴 연결 알림 등). */
   const flush = async () => {
     notifier().scan();
@@ -330,6 +331,67 @@ describe('알림: 웹훅과 MCP events', () => {
     );
     await a.client.close();
     await b.client.close();
+  });
+
+  it('받을 알림: 앱마다 저장한 종류·프로필만 받고, 다른 앱은 그대로, 웹 화면에서도 정하고, 연결을 끊으면 지운다', async () => {
+    const muse = await connectAgent(app, 'write');
+    const grok = await connectAgent(app, 'read');
+    for (const c of [muse, grok]) await call(c.client, 'list_unread_activity', { limit: 100 });
+    const set = await call(muse.client, 'set_unread_activity_events', { kinds: ['trade', 'security'], profiles: ['코인 추세20'] });
+    assert.deepEqual(set.data, { kinds: ['trade', 'security'], profiles: ['코인 추세20'] });
+    const n = notifier();
+    n.emit('trade', '코인 추세20 KRW-BTC 체결', '매수', { symbol: 'KRW-BTC', profile: '코인 추세20' }, 'rv1');
+    n.emit('trade', '주식 RSI 005930 체결', '매수', { symbol: '005930', profile: '주식 RSI' }, 'rv2');
+    n.emit('large_expense', '큰 지출', '가구', {}, 'rv3');
+    n.emit('security', '인증 실패', '...', {}, 'rv4');
+    const titles = async (c: typeof muse) => (await call(c.client, 'list_unread_activity', {})).data.events.map((e: J) => e.title);
+    assert.deepEqual(await titles(muse), ['코인 추세20 KRW-BTC 체결', '인증 실패']);
+    assert.deepEqual(await titles(grok), ['코인 추세20 KRW-BTC 체결', '주식 RSI 005930 체결', '큰 지출', '인증 실패']);
+    // 웹 화면: 연결 목록에 보이고, 바꿀 수 있다
+    const jsonH = { ...app.owner, 'Content-Type': 'application/json' };
+    const conns = await (await fetch(`${app.web}/api/v1/connections`, { headers: app.owner })).json();
+    const mine = conns.find((c: J) => c.receives?.profiles?.[0] === '코인 추세20');
+    assert.ok(mine, '연결 목록에 받을 알림이 보인다');
+    const r = await fetch(`${app.web}/api/v1/connections/receives`, {
+      method: 'POST',
+      headers: jsonH,
+      body: JSON.stringify({ grant: mine.id, kinds: null }),
+    });
+    assert.deepEqual(await r.json(), { kinds: null, profiles: ['코인 추세20'] });
+    const bad = await fetch(`${app.web}/api/v1/connections/receives`, {
+      method: 'POST',
+      headers: jsonH,
+      body: JSON.stringify({ grant: mine.id, kinds: ['nope'] }),
+    });
+    assert.equal(bad.status, 400);
+    // 웹·CLI에서 부르면(연결 없음) 쓸 수 없다
+    await assert.rejects(app.registry.call('set_unread_activity_events', { kinds: null }, 'cli:test'), /MCP로 연결한 앱에서만/);
+    // 연결을 끊으면 저장한 것도 지운다
+    await fetch(`${app.web}/api/v1/connections/revoke`, { method: 'POST', headers: jsonH, body: JSON.stringify({ id: mine.id }) });
+    assert.deepEqual(await n.receives(`grant:${mine.id}`), { kinds: null, profiles: null });
+    await muse.client.close().catch(() => {});
+    await grok.client.close();
+  });
+
+  it('웹훅 받는 곳마다 받을 종류를 고르면 그 종류만 보낸다', async () => {
+    const { client } = await connectAgent(app, 'write');
+    await flush();
+    const grok = n0().targetFor('grok');
+    const r = await call(client, 'configure_notification_webhook', { target_id: grok, kinds: ['security'] });
+    assert.deepEqual(r.data.kinds, ['security']);
+    const big = n0().emit('large_expense', '큰 지출 A', '...', {}, 'tk1');
+    const sec = n0().emit('security', '보안 A', '...', {}, 'tk2');
+    await n0().deliver();
+    const to = (id: string | null) =>
+      (
+        n0()
+          .history(200)
+          .find((e) => e.id === id)?.deliveries ?? []
+      ).map((d) => d.target_id);
+    assert.ok(!to(big).includes(grok), '고르지 않은 종류는 그 받는 곳에 보내지 않는다');
+    assert.ok(to(sec).includes(grok));
+    await call(client, 'configure_notification_webhook', { target_id: grok, kinds: null });
+    await client.close();
   });
 
   it('연결 키: 만들고, MCP에 쓰고, 끊는다', async () => {

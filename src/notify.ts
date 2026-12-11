@@ -316,6 +316,7 @@ export class Notifier {
         url: `https://${host}/…`, // 웹훅 주소 자체가 비밀인 곳(디스코드)이 있어 보여 주지 않는다.
         verified_at: t.verifiedAt,
         paused: t.paused ?? false,
+        kinds: t.kind === 'subscription' || !t.events ? null : t.events.map((e) => EVENT_KINDS[e] ?? e),
         created_at: t.createdAt,
         created_by: (t.meta?.created_by as string | undefined) ?? null,
         last_status: last?.status ?? null,
@@ -338,6 +339,7 @@ export class Notifier {
         url: `https://${host}/…`,
         verified_at: null,
         paused: false,
+        kinds: null,
         created_at: pending.createdAt,
         created_by: null,
         last_status: null,
@@ -544,7 +546,7 @@ export class Notifier {
   }
 
   /** 받는 곳 이름을 바꾸거나 잠시 멈춘다(hkaimcp 0.4 configure). 멈춘 곳에는 아무것도 보내지 않고 테스트도 안 된다. */
-  async configure(tidIn: string, input: { label?: string | null; paused?: boolean }) {
+  async configure(tidIn: string, input: { label?: string | null; paused?: boolean; kinds?: string[] | null }) {
     const tid = legacyId(tidIn);
     const t = this.store.getTarget(tid);
     if (!t || t.owner !== OWNER) throw new AlertError('받는 곳이 없습니다. get_notification_webhook으로 target_id를 확인하세요');
@@ -554,6 +556,16 @@ export class Notifier {
       ...(label !== undefined && { label }),
       ...(input.paused !== undefined && { paused: input.paused }),
     });
+    // 이 받는 곳이 받을 종류(비면 전부). MCP events 구독은 앱이 정한 이벤트라 여기서 바꾸지 않는다.
+    if (input.kinds !== undefined) {
+      if (t.kind === 'subscription') throw new AlertError('MCP events 구독은 앱이 고른 이벤트를 받습니다. 앱에서 바꿔 주세요');
+      for (const k of input.kinds ?? []) if (!(k in KINDS)) throw new AlertError(`모르는 알림 종류: ${k}`);
+      const now = this.store.getTarget(tid) as NotifyTarget;
+      this.store.saveTarget({
+        ...now,
+        events: input.kinds?.length ? [...new Set(input.kinds.map((k) => EVENT_NAMES[k] as string))] : null,
+      });
+    }
     return this.targets().find((x) => x.id === tid);
   }
 
@@ -889,13 +901,13 @@ export class Notifier {
   private scanTrades(): number {
     if (!this.stateRoot || !existsSync(this.stateRoot)) return 0;
     // 기본 프로필의 봇은 `<종목>/`, 다른 프로필의 봇은 `p<번호>/<종목>/` 아래에 있다.
-    const logs: { key: string; label: string; symbol: string; file: string; profile?: string }[] = [];
+    const logs: { key: string; label: string; symbol: string; file: string; profile?: string; muted?: boolean }[] = [];
     for (const name of readdirSync(this.stateRoot).sort()) {
       const dir = join(this.stateRoot, name);
       if (!statSync(dir).isDirectory()) continue;
       const m = /^p(\d+)$/.exec(name);
       if (m) {
-        const pr = this.L.get('SELECT name FROM paper_profiles WHERE id = ?', Number(m[1]));
+        const pr = this.L.get('SELECT * FROM paper_profiles WHERE id = ?', Number(m[1]));
         for (const sym of readdirSync(dir).sort()) {
           const f = join(dir, sym, 'events.log');
           if (existsSync(f))
@@ -905,12 +917,14 @@ export class Notifier {
               symbol: sym,
               file: f,
               ...(pr && { profile: String(pr.name) }),
+              // 프로필에서 체결 알림을 껐으면 읽기만 하고(자리는 옮긴다) 알림은 만들지 않는다.
+              ...(pr && pr.notify_trades === 0 && { muted: true }),
             });
         }
       } else if (existsSync(join(dir, 'events.log'))) logs.push({ key: name, label: name, symbol: name, file: join(dir, 'events.log') });
     }
     let made = 0;
-    for (const { key: logKey, label, symbol, file: f, profile } of logs) {
+    for (const { key: logKey, label, symbol, file: f, profile, muted } of logs) {
       const key = `cursor_trade:${logKey}`;
       const stored = this.get(key);
       const pos = stored === null ? -1 : Number.parseInt(stored, 10);
@@ -931,6 +945,7 @@ export class Notifier {
         closeSync(fd);
       }
       this.set(key, String(size));
+      if (muted) continue;
       for (const line of buf.toString('utf8').split(/\r?\n/)) {
         if (` ${line} `.includes(' 체결 ') || line.includes('체결 BUY') || line.includes('체결 SELL')) {
           made += this.emit(
@@ -1032,6 +1047,7 @@ export class Notifier {
   async dropGrant(grantOwner: string): Promise<number> {
     const count = this.subscriptionsOf(grantOwner).length;
     await this.lib.removeSubscriber(OWNER, grantOwner);
+    await this.lib.removeReader(OWNER, grantOwner); // 그 연결의 「받을 알림」과 읽은 자리도 지운다
     return count;
   }
 
@@ -1062,8 +1078,17 @@ export class Notifier {
     o: { subscriber?: string | null; app?: string | null; kinds?: string[]; profile?: string } = {},
   ) {
     const n = Math.min(Math.max(limit, 1), 100);
+    // 이 연결이 저장해 둔 「받을 알림」의 자동매매 프로필(종류는 hkaimcp가 저장·적용한다).
+    const savedProfiles = o.subscriber
+      ? ((await this.lib.getReader(OWNER, o.subscriber)).meta?.profiles as string[] | undefined)
+      : undefined;
+    const tradeOf = (v: ReturnType<Notifier['eventView']>, name: string) => {
+      const p = (v.data as { profile?: string }).profile;
+      return p ? p === name : v.title.startsWith(`${name} `);
+    };
     const want = (e: NotifyEvent) => {
       const v = this.eventView(e);
+      if (savedProfiles?.length && v.kind === 'trade' && !savedProfiles.some((name) => tradeOf(v, name))) return false;
       if (o.profile) {
         if (v.kind !== 'trade') return false;
         const p = (v.data as { profile?: string }).profile;
@@ -1085,6 +1110,28 @@ export class Notifier {
       .filter((e): e is NotifyEvent => !!e)
       .map((e) => this.unreadView(e));
     return { events, more: r.more };
+  }
+
+  /** 연결(subscriber)이 받을 알림: 종류(비면 전부)와 자동매매 프로필(비면 전부). */
+  async receives(subscriber: string) {
+    const r = await this.lib.getReader(OWNER, subscriber);
+    return {
+      kinds: r.events ? r.events.map((t) => EVENT_KINDS[t] ?? t) : null,
+      profiles: (r.meta?.profiles as string[] | undefined) ?? null,
+    };
+  }
+
+  /** 연결이 받을 알림을 정한다. 넘기지 않은 칸은 그대로, null이나 빈 목록은 전부. */
+  async setReceives(subscriber: string, input: { kinds?: string[] | null; profiles?: string[] | null }) {
+    if (input.kinds) for (const k of input.kinds) if (!(k in KINDS)) throw new AlertError(`모르는 알림 종류: ${k}`);
+    const cur = await this.lib.getReader(OWNER, subscriber);
+    const profiles =
+      input.profiles === undefined ? cur.meta?.profiles : input.profiles?.length ? [...new Set(input.profiles)].slice(0, 50) : null;
+    await this.lib.configureReader(OWNER, subscriber, {
+      ...(input.kinds !== undefined && { events: input.kinds?.length ? input.kinds.map((k) => EVENT_NAMES[k] as string) : null }),
+      meta: { ...(cur.meta ?? {}), profiles: profiles ?? null },
+    });
+    return this.receives(subscriber);
   }
 
   /** hkaimcp 0.10 전에 장부 설정에 두던 연결별 자리(read_pos:<연결>)를 notify.db로 한 번 옮긴다. */
