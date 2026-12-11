@@ -1086,7 +1086,8 @@ export class Notifier {
     const fresh = this.store
       .recentEvents(OWNER, 1000)
       .filter((e) => e.type !== 'test' && (e.createdAt > since || (e.createdAt === since && !seen.has(e.id))))
-      .sort((x, y) => x.createdAt.localeCompare(y.createdAt) || x.id.localeCompare(y.id));
+      // 저장소는 최신순(같은 초 안에서는 넣은 순서의 반대)으로 준다. 뒤집으면 오래된 것부터, 같은 초는 넣은 순서다.
+      .reverse();
     const wanted = fresh.filter(want);
     const rows = wanted.slice(0, n);
     const more = wanted.length > n;
