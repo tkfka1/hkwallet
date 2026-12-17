@@ -141,6 +141,24 @@ export class Registry {
     };
   }
 
+  /** 서비스 표를 만든다(한 번). 생성자는 DB를 건드리지 않는다. */
+  async init(): Promise<this> {
+    const v = this.svc;
+    await v.fees.init();
+    await v.credentials.init();
+    await v.subs.init();
+    await v.invest.init();
+    await v.plans.init();
+    await v.notifier.init();
+    await v.profiles.init();
+    return this;
+  }
+
+  /** 만들고 표까지 준비한 Registry */
+  static async create(ledger: Ledger, svc?: Partial<Services> & { stateRoot?: string | null }): Promise<Registry> {
+    return new Registry(ledger, svc).init();
+  }
+
   add(...defs: AnyTool[]): this {
     for (const d of defs) {
       if (this.tools.has(d.name)) throw new Error(`도구 이름이 겹칩니다: ${d.name}`);
@@ -182,11 +200,11 @@ export class Registry {
         if (e instanceof LedgerError) throw new ToolError(e.message);
         throw e;
       }
-      log('ok', { result: brief(result) });
+      await log('ok', { result: brief(result) });
       return result;
     } catch (e) {
-      if (e instanceof ToolError) log('error', { error: e.message });
-      else log('error', { error: `서버 오류 ${e instanceof Error ? e.name : typeof e}` });
+      if (e instanceof ToolError) await log('error', { error: e.message });
+      else await log('error', { error: `서버 오류 ${e instanceof Error ? e.name : typeof e}` });
       throw e;
     }
   }

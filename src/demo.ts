@@ -27,7 +27,7 @@ function rng(seed: number) {
 
 export async function seedDemo(registry: Registry, now = new Date()): Promise<{ accounts: number; transactions: number }> {
   const L = registry.ledger;
-  if (L.accounts().length)
+  if ((await L.accounts()).length)
     throw new Error('장부에 이미 계좌가 있어 데모 데이터를 넣지 않았습니다. 빈 데이터 폴더(HKWALLET_DATA_DIR)에서 실행해 주세요');
   const call = (name: string, args: Record<string, unknown>) => registry.call(name, args, ACTOR);
   const start = `${monthsBefore(now, 3)}-01`;
@@ -126,5 +126,5 @@ export async function seedDemo(registry: Registry, now = new Date()): Promise<{ 
     params: { period: 20, band: 0 },
     symbols: ['KRW-BTC', 'KRW-ETH'],
   });
-  return { accounts: L.accounts().length, transactions: tx };
+  return { accounts: (await L.accounts()).length, transactions: tx };
 }

@@ -11,6 +11,7 @@ import { Fernet, InvalidToken } from './fernet.ts';
 import type { Ledger, Row } from './ledger.ts';
 import { LedgerError, nowIso } from './money.ts';
 import { egressIp } from './sync.ts';
+import { mapSeq } from './util.ts';
 
 export interface ProviderSpec {
   label: string;
@@ -159,9 +160,13 @@ export class Credentials {
   constructor(ledger: Ledger, env: Env = process.env) {
     this.L = ledger;
     this.env = env;
-    ledger.db.exec(
+  }
+
+  async init(): Promise<this> {
+    await this.L.schema(
       "CREATE TABLE IF NOT EXISTS credentials (provider TEXT PRIMARY KEY, data TEXT NOT NULL, account_id INTEGER, options TEXT NOT NULL DEFAULT '{}', updated_at TEXT NOT NULL, last_sync TEXT, last_status TEXT)",
     );
+    return this;
   }
 
   private fernet(): Fernet | null {
@@ -169,7 +174,7 @@ export class Credentials {
     return raw ? Fernet.fromSecret(raw) : null;
   }
 
-  private row(provider: string): Row | undefined {
+  private async row(provider: string): Promise<Row | undefined> {
     return this.L.get('SELECT * FROM credentials WHERE provider = ?', provider);
   }
 
@@ -180,9 +185,9 @@ export class Credentials {
   }
 
   /** 복호화한 값. 화면에 넣은 값이 없으면 환경변수. */
-  get(provider: string): Record<string, string> {
+  async get(provider: string): Promise<Record<string, string>> {
     const spec = this.spec(provider);
-    const r = this.row(provider);
+    const r = await this.row(provider);
     if (r) {
       const f = this.fernet();
       if (!f) throw new CredentialError('암호화 키가 없어 저장한 연결 키를 읽을 수 없습니다');
@@ -196,20 +201,20 @@ export class Credentials {
     return Object.fromEntries(Object.entries(spec.env).flatMap(([k, e]) => (this.env[e] ? [[k, this.env[e] as string]] : [])));
   }
 
-  options(provider: string): Record<string, boolean> {
-    const r = this.row(provider);
+  async options(provider: string): Promise<Record<string, boolean>> {
+    const r = await this.row(provider);
     return r ? JSON.parse(String(r.options)) : {};
   }
 
-  accountId(provider: string): number | null {
-    const r = this.row(provider);
+  async accountId(provider: string): Promise<number | null> {
+    const r = await this.row(provider);
     return r ? ((r.account_id as number | null) ?? null) : null;
   }
 
-  ready(provider: string): boolean {
+  async ready(provider: string): Promise<boolean> {
     let v: Record<string, string>;
     try {
-      v = this.get(provider);
+      v = await this.get(provider);
     } catch (e) {
       if (e instanceof CredentialError) return false;
       throw e;
@@ -219,13 +224,13 @@ export class Credentials {
       .every((k) => v[k]);
   }
 
-  status() {
-    return Object.entries(PROVIDERS).map(([p, spec]) => {
-      const r = this.row(p);
+  async status() {
+    return await mapSeq(Object.entries(PROVIDERS), async ([p, spec]) => {
+      const r = await this.row(p);
       let v: Record<string, string> = {};
       let err: string | null = null;
       try {
-        v = this.get(p);
+        v = await this.get(p);
       } catch (e) {
         if (!(e instanceof CredentialError)) throw e;
         err = e.message;
@@ -235,7 +240,7 @@ export class Credentials {
         provider: p,
         label: spec.label,
         help: spec.help.replaceAll('{IP}', egressIp()),
-        configured: this.ready(p),
+        configured: await this.ready(p),
         source: r ? 'settings' : Object.keys(v).length ? 'env' : null,
         fields: Object.entries(spec.fields).map(([k, label]) => ({
           name: k,
@@ -254,7 +259,7 @@ export class Credentials {
     });
   }
 
-  save(
+  async save(
     provider: string,
     fields: Record<string, unknown>,
     account?: string | number | null,
@@ -266,7 +271,7 @@ export class Credentials {
     if (!f) throw new CredentialError('서버에 암호화 키(HKWALLET_ENCRYPTION_KEY)가 없어 저장할 수 없습니다');
     let cur: Record<string, string> = {};
     try {
-      cur = this.get(provider);
+      cur = await this.get(provider);
     } catch (e) {
       if (!(e instanceof CredentialError)) throw e;
     }
@@ -285,12 +290,12 @@ export class Credentials {
       throw new CredentialError('계좌번호는 12345678-01처럼 넣어 주세요');
     let aid: number | null = null;
     if (account !== null && account !== undefined && account !== '') {
-      aid = this.L.accountId(account);
+      aid = await this.L.accountId(account);
       // 회사 이름이 비어 있으면 채워서 수수료 기본값을 고를 수 있게 한다
-      this.L.run("UPDATE accounts SET institution = ? WHERE id = ? AND institution = ''", spec.label, aid);
+      await this.L.run("UPDATE accounts SET institution = ? WHERE id = ? AND institution = ''", spec.label, aid);
     }
     const opts = Object.fromEntries(Object.keys(spec.options ?? {}).map((k) => [k, !!options?.[k]]));
-    this.L.run(
+    await this.L.run(
       'INSERT INTO credentials(provider, data, account_id, options, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(provider) DO UPDATE SET data=excluded.data, account_id=excluded.account_id, options=excluded.options, updated_at=excluded.updated_at',
       provider,
       f.encrypt(JSON.stringify(next)),
@@ -298,17 +303,17 @@ export class Credentials {
       JSON.stringify(opts),
       nowIso(),
     );
-    this.L.audit(actor, 'credentials_save', { provider, fields: Object.keys(next).sort(), account_id: aid });
-    return { provider, configured: this.ready(provider) };
+    await this.L.audit(actor, 'credentials_save', { provider, fields: Object.keys(next).sort(), account_id: aid });
+    return { provider, configured: await this.ready(provider) };
   }
 
-  delete(provider: string, actor = 'web'): boolean {
-    const n = this.L.run('DELETE FROM credentials WHERE provider = ?', provider).changes;
-    this.L.audit(actor, 'credentials_delete', { provider });
+  async delete(provider: string, actor = 'web'): Promise<boolean> {
+    const n = (await this.L.run('DELETE FROM credentials WHERE provider = ?', provider)).changes;
+    await this.L.audit(actor, 'credentials_delete', { provider });
     return n > 0;
   }
 
-  mark(provider: string, status: string): void {
-    this.L.run('UPDATE credentials SET last_sync = ?, last_status = ? WHERE provider = ?', nowIso(), status.slice(0, 200), provider);
+  async mark(provider: string, status: string): Promise<void> {
+    await this.L.run('UPDATE credentials SET last_sync = ?, last_status = ? WHERE provider = ?', nowIso(), status.slice(0, 200), provider);
   }
 }

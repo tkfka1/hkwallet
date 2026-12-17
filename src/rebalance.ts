@@ -10,7 +10,7 @@ import { marketOf } from './invest-base.ts';
 import type { Ledger } from './ledger.ts';
 import { Decimal, LedgerError } from './money.ts';
 import type { Notifier } from './notify.ts';
-import { dsum, won } from './util.ts';
+import { dsum, mapSeq, won } from './util.ts';
 
 export class RebalanceError extends LedgerError {}
 
@@ -34,14 +34,14 @@ export class Rebalance {
     this.invest = invest;
   }
 
-  targets(): Targets {
-    const r = this.L.get('SELECT value FROM settings WHERE key = ?', KEY);
+  async targets(): Promise<Targets> {
+    const r = await this.L.get('SELECT value FROM settings WHERE key = ?', KEY);
     const t = r ? (JSON.parse(r.value as string) as Partial<Targets>) : {};
     return { weights: t.weights ?? {}, threshold: t.threshold ?? DEFAULT_THRESHOLD };
   }
 
-  setTargets(weights: Record<string, unknown> | null | undefined, threshold?: number | null, actor = 'web'): Targets {
-    const cur = this.targets();
+  async setTargets(weights: Record<string, unknown> | null | undefined, threshold?: number | null, actor = 'web'): Promise<Targets> {
+    const cur = await this.targets();
     let next = cur.weights;
     if (weights) {
       next = {};
@@ -58,25 +58,25 @@ export class Rebalance {
     const th = threshold ?? cur.threshold;
     if (!(th > 0 && th <= 50)) throw new RebalanceError('벗어남 허용폭은 0보다 크고 50 이하(%p)로 넣어 주세요');
     const out: Targets = { weights: next, threshold: th };
-    this.L.run(
+    await this.L.run(
       'INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
       KEY,
       JSON.stringify(out),
     );
-    this.L.audit(actor, 'rebalance_targets', out);
+    await this.L.audit(actor, 'rebalance_targets', out);
     return out;
   }
 
   /** 지금 비중과 목표를 견줘 사고팔 양을 제안한다. */
   async plan(account: string | number | null = null, thresholdIn?: number | null) {
-    const t = this.targets();
+    const t = await this.targets();
     const threshold = thresholdIn ?? t.threshold;
     const p = await this.invest.portfolio('real', true, account);
     const items = p.items.filter((i) => i.value.gt(0));
     const total = dsum(items.map((i) => i.value));
     const bySym = new Map<string, (typeof items)[number]>();
     for (const i of items) bySym.set(i.symbol, i);
-    const rows = Object.entries(t.weights).map(([symbol, target]) => {
+    const rows = await mapSeq(Object.entries(t.weights), async ([symbol, target]) => {
       const it = bySym.get(symbol);
       const cur = it && total.gt(0) ? it.value.div(total).times(100) : new Decimal(0);
       const drift = cur.minus(target);
@@ -102,7 +102,7 @@ export class Rebalance {
         }
       }
       const aid = it?.account_id ?? 0;
-      const fee = action === 'hold' ? new Decimal(0) : won(amount.times(this.invest.fees.rate(aid || null, mk)[0]));
+      const fee = action === 'hold' ? new Decimal(0) : won(amount.times((await this.invest.fees.rate(aid || null, mk))[0]));
       const tax = action === 'sell' ? won(amount.times(this.invest.fees.taxRate(mk))) : new Decimal(0);
       return {
         symbol,
@@ -153,7 +153,7 @@ export class Rebalance {
 
   /** 목표에서 허용폭 넘게 벗어난 종목이 있으면 알린다. 같은 달에 같은 종목들이면 한 번만. */
   async check(notifier: Notifier, now: Date = new Date()): Promise<number> {
-    const t = this.targets();
+    const t = await this.targets();
     if (!Object.keys(t.weights).length) return 0;
     const p = await this.plan();
     const off = p.items.filter((r) => r.drift_pct.abs().gte(p.threshold));
@@ -165,7 +165,7 @@ export class Rebalance {
       .join(', ');
     const title = `리밸런싱 점검: ${off.length}종목이 목표에서 벗어났습니다`;
     const text = `${list}. get_rebalance_plan으로 맞추려면 얼마나 사고파는지 볼 수 있습니다. 제안일 뿐 주문이 아닙니다.`;
-    return notifier.emit(
+    return (await notifier.emit(
       'rebalance',
       title,
       text,
@@ -174,7 +174,7 @@ export class Rebalance {
         .map((r) => r.symbol)
         .sort()
         .join(',')}`,
-    )
+    ))
       ? 1
       : 0;
   }

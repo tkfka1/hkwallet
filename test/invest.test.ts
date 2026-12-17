@@ -86,16 +86,16 @@ function normRow(r: Row): Row {
   return out;
 }
 
-function table(L: Ledger, name: string) {
+async function table(L: Ledger, name: string) {
   const order: Record<string, string> = {
     invest_holdings: 'mode, account_id, symbol',
-    invest_trades: 'rowid',
+    invest_trades: L.db.kind === 'postgres' ? 'ctid' : 'rowid',
     invest_prices: 'symbol',
     invest_snapshots: 'date, mode',
     settings: 'key',
     account_fees: 'account_id, market',
   };
-  const rows = L.all(`SELECT * FROM ${name} ORDER BY ${order[name]}`).map(normRow);
+  const rows = (await L.all(`SELECT * FROM ${name} ORDER BY ${order[name]}`)).map(normRow);
   if (name !== 'settings') return rows;
   return rows.map((r) => {
     if (String(r.key).startsWith('synced:')) return { ...r, value: '<time>' };
@@ -104,11 +104,11 @@ function table(L: Ledger, name: string) {
 }
 
 test('내 투자·모의투자·증권사 동기화가 Python 결과와 같다', async (t) => {
-  const L = new Ledger(':memory:');
+  const L = await Ledger.open(':memory:');
   const { env, s } = fixedEnv();
-  const creds = new Credentials(L, { HKWALLET_ENCRYPTION_KEY: script.credkey });
+  const creds = await new Credentials(L, { HKWALLET_ENCRYPTION_KEY: script.credkey }).init();
   const http = new FakeHttp(script.http);
-  const inv = new Invest(L, { prices: new Prices(L, http, env), credentials: creds, env });
+  const inv = await new Invest(L, { prices: new Prices(L, http, env), credentials: creds, env }).init();
   const results: unknown[] = [];
   const resolve = (a: Args): Args =>
     Object.fromEntries(
@@ -120,7 +120,7 @@ test('내 투자·모의투자·증권사 동기화가 Python 결과와 같다',
     try {
       switch (op.op) {
         case 'add_account':
-          return L.addAccount(a.name, a.kind, { institution: a.institution, actor: 'golden' });
+          return await L.addAccount(a.name, a.kind, { institution: a.institution, actor: 'golden' });
         case 'trade':
           return await inv.trade({
             mode: a.mode,
@@ -136,17 +136,17 @@ test('내 투자·모의투자·증권사 동기화가 Python 결과와 같다',
             tax: a.tax,
           });
         case 'delete_trade':
-          return inv.deleteTrade(a.id, 'golden');
+          return await inv.deleteTrade(a.id, 'golden');
         case 'set_holding':
-          return inv.setHolding(a.account, a.symbol, a.qty, a.avg_cost, 'golden');
+          return await inv.setHolding(a.account, a.symbol, a.qty, a.avg_cost, 'golden');
         case 'set_account_cash':
-          return inv.setAccountCash(a.account, a.cash, 'golden');
+          return await inv.setAccountCash(a.account, a.cash, 'golden');
         case 'reset_paper':
-          return inv.resetPaper(a.cash, 'golden');
+          return await inv.resetPaper(a.cash, 'golden');
         case 'price_manual':
-          return inv.prices.setManual(a.symbol, a.price);
+          return await inv.prices.setManual(a.symbol, a.price);
         case 'fee_paper':
-          return inv.fees.setPaperPreset(a.market, a.institution, 'golden');
+          return await inv.fees.setPaperPreset(a.market, a.institution, 'golden');
         case 'http':
           http.table[a.key] = structuredClone(a.resp);
           return null;
@@ -154,7 +154,7 @@ test('내 투자·모의투자·증권사 동기화가 Python 결과와 같다',
           s.offset += a.seconds;
           return null;
         case 'cred_save':
-          return creds.save(a.provider, a.fields, a.account, a.options, 'golden');
+          return await creds.save(a.provider, a.fields, a.account, a.options, 'golden');
         case 'sync':
           return await inv.sync(a.provider, a.account, 'golden');
         case 'auto_sync':
@@ -183,21 +183,24 @@ test('내 투자·모의투자·증권사 동기화가 Python 결과와 같다',
         case 'portfolio':
           return await inv.portfolio(a.mode, a.refresh ?? true, a.account);
         case 'trades':
-          return inv.trades(a.mode, a.limit ?? 100, a.symbol, a.account).map(normRow);
+          return (await inv.trades(a.mode, a.limit ?? 100, a.symbol, a.account)).map(normRow);
         case 'history':
-          return inv.history(a.mode, a.days ?? 180).map(normRow);
+          return (await inv.history(a.mode, a.days ?? 180)).map(normRow);
         case 'risk':
           return check((await inv.portfolio('real', true)) as never);
         case 'settings':
-          return { account_cash: JSON.parse(inv.getSetting('account_cash') ?? 'null'), paper_cash: inv.getSetting('paper_cash') };
+          return {
+            account_cash: JSON.parse((await inv.getSetting('account_cash')) ?? 'null'),
+            paper_cash: await inv.getSetting('paper_cash'),
+          };
         case 'raw':
-          return table(L, a.table);
+          return await table(L, a.table);
         case 'accounts':
-          return L.accounts(true).map(({ created_at: _c, ...r }: Record<string, unknown>) => r);
+          return (await L.accounts(true)).map(({ created_at: _c, ...r }: Record<string, unknown>) => r);
         case 'net_worth':
-          return L.netWorth();
+          return await L.netWorth();
         case 'creds':
-          return creds.status().map(({ updated_at: _u, last_sync: _l, ...r }) => r);
+          return (await creds.status()).map(({ updated_at: _u, last_sync: _l, ...r }) => r);
         default:
           throw new Error(`알 수 없는 조회: ${q.fn}`);
       }
@@ -208,9 +211,17 @@ test('내 투자·모의투자·증권사 동기화가 Python 결과와 같다',
   }
   for (const q of script.queries) {
     await t.test(q.name, async () => {
-      looseEqual(toJsonable(await query(q)), golden.queries[q.name], q.name);
+      let got = toJsonable(await query(q));
+      let want = golden.queries[q.name];
+      // PostgreSQL에는 SQLite의 rowid(넣은 순서)가 없다. 거래 표는 id로 줄을 맞춰 견준다.
+      if (L.db.kind === 'postgres' && q.name === 'raw_invest_trades') {
+        const byId = (rows: unknown) => [...(rows as { id: string }[])].sort((x, y) => (x.id < y.id ? -1 : 1));
+        got = byId(got);
+        want = byId(want);
+      }
+      looseEqual(got, want, q.name);
     });
   }
   assert.ok(InvestError);
-  L.close();
+  await L.close();
 });

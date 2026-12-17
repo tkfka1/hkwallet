@@ -146,11 +146,11 @@ export class Agent {
     this.now = o.now ?? (() => Date.now() / 1000);
   }
 
-  private conf() {
+  private async conf() {
     let v: Record<string, string> = {};
     if (this.credentials) {
       try {
-        v = this.credentials.get('llm');
+        v = await this.credentials.get('llm');
       } catch {
         v = {}; // 풀지 못하면 환경변수로
       }
@@ -163,34 +163,34 @@ export class Agent {
     };
   }
 
-  get baseUrl(): string {
-    return this.conf().base_url;
+  async baseUrl(): Promise<string> {
+    return (await this.conf()).base_url;
   }
-  get model(): string {
-    return this.conf().model;
+  async model(): Promise<string> {
+    return (await this.conf()).model;
   }
   /** API 키 방식이 준비됐는지 */
-  get apiConfigured(): boolean {
-    const c = this.conf();
+  async apiConfigured(): Promise<boolean> {
+    const c = await this.conf();
     return !!(c.base_url && c.api_key && c.model);
   }
   /** API 키가 없을 때 쓸 구독 CLI */
-  private get cliId() {
-    return this.apiConfigured ? null : (this.cli?.active() ?? null);
+  private async cliId() {
+    return (await this.apiConfigured()) ? null : (this.cli?.active() ?? null);
   }
-  get configured(): boolean {
-    return this.apiConfigured || !!this.cliId;
+  async configured(): Promise<boolean> {
+    return (await this.apiConfigured()) || !!(await this.cliId());
   }
 
-  info() {
-    const id = this.cliId;
+  async info() {
+    const id = await this.cliId();
     if (id) return { configured: true, model: CLI_INFO[id].plan, provider: CLI_INFO[id].label, mode: 'cli', cli: id };
-    const base = this.baseUrl;
+    const base = await this.baseUrl();
     return {
-      configured: this.configured,
-      model: this.model || null,
+      configured: await this.configured(),
+      model: (await this.model()) || null,
       provider: base ? new URL(base).hostname : null,
-      ...(this.apiConfigured && { mode: 'api' }),
+      ...((await this.apiConfigured()) && { mode: 'api' }),
     };
   }
 
@@ -221,40 +221,46 @@ export class Agent {
     this.sessions.delete(sid);
   }
 
-  private log(action: string, target = '', status = 'ok', detail: Record<string, unknown> = {}, ip: string | null = null): void {
-    this.registry.ledger.logActivity('web-agent', 'web-agent', action, target, status, detail, ip);
+  private async log(
+    action: string,
+    target = '',
+    status = 'ok',
+    detail: Record<string, unknown> = {},
+    ip: string | null = null,
+  ): Promise<void> {
+    await this.registry.ledger.logActivity('web-agent', 'web-agent', action, target, status, detail, ip);
   }
 
   // ---- 대화 ----
   async chat(sid: string | null | undefined, textIn: string, ip: string | null = null): Promise<Turn> {
-    if (!this.configured) throw new AgentNotConfigured();
+    if (!(await this.configured())) throw new AgentNotConfigured();
     const text = (textIn ?? '').trim();
     if (!text) throw new AgentInputError('메시지가 비어 있습니다');
     if ([...text].length > 4000) throw new AgentInputError('메시지가 너무 깁니다. 4,000자 안으로 줄여 주세요');
     const s = this.session(sid);
-    const cli = this.cliId;
+    const cli = await this.cliId();
     return s.run(async () => {
       if (s.pending) throw new AgentInputError('승인을 기다리는 작업이 있습니다. 먼저 허용하거나 거절해 주세요');
       const prompt = cli ? this.cliPrompt(s, text) : '';
       s.messages.push({ role: 'user', content: text });
-      this.log('agent:message', s.id, 'ok', { text, model: cli ?? this.model }, ip);
+      await this.log('agent:message', s.id, 'ok', { text, model: cli ?? (await this.model()) }, ip);
       let out: Turn;
       try {
         out = cli ? await this.cliTurn(s, prompt, [], ip) : await this.runLoop(s, [], ip);
       } catch (e) {
-        this.log('agent:error', s.id, 'error', { error: String(e instanceof Error ? e.message : e).slice(0, 300) }, ip);
+        await this.log('agent:error', s.id, 'error', { error: String(e instanceof Error ? e.message : e).slice(0, 300) }, ip);
         throw e;
       }
-      this.logReply(s, out, ip);
+      await this.logReply(s, out, ip);
       return out;
     });
   }
 
-  private logReply(s: Session, out: Turn, ip: string | null): void {
+  private async logReply(s: Session, out: Turn, ip: string | null): Promise<void> {
     const texts = out.events.filter((e): e is Extract<AgentEvent, { type: 'text' }> => e.type === 'text').map((e) => e.text);
-    if (texts.length) this.log('agent:reply', s.id, 'ok', { text: texts.join('\n') }, ip);
+    if (texts.length) await this.log('agent:reply', s.id, 'ok', { text: texts.join('\n') }, ip);
     for (const w of out.events)
-      if (w.type === 'approval') this.log('agent:approval-requested', w.name, 'ok', { args: w.args, session: s.id }, ip);
+      if (w.type === 'approval') await this.log('agent:approval-requested', w.name, 'ok', { args: w.args, session: s.id }, ip);
   }
 
   async decide(sid: string, callId: string, approve: boolean, ip: string | null = null): Promise<Turn> {
@@ -262,11 +268,11 @@ export class Agent {
     return s.run(async () => {
       const p = s.pending;
       if (!p || p.id !== callId) {
-        this.log('agent:decide', callId, 'error', { error: '승인할 작업이 없음' }, ip);
+        await this.log('agent:decide', callId, 'error', { error: '승인할 작업이 없음' }, ip);
         throw new AgentInputError('승인할 작업이 없습니다');
       }
       s.pending = null;
-      this.log(approve ? 'agent:approve' : 'agent:deny', p.name, approve ? 'ok' : 'denied', { args: p.args, session: s.id }, ip);
+      await this.log(approve ? 'agent:approve' : 'agent:deny', p.name, approve ? 'ok' : 'denied', { args: p.args, session: s.id }, ip);
       const events: AgentEvent[] = [];
       let content: string;
       if (approve) {
@@ -291,14 +297,14 @@ export class Agent {
           : `사용자가 「${p.title}」(${p.name} ${JSON.stringify(p.args)})을 거절해서 실행하지 않았다.`;
         const prompt = this.cliPrompt(s, `[방금 일어난 일] ${what}\n결과를 사용자에게 짧게 알리고, 남은 일이 있으면 이어서 한다.`);
         const out = await this.cliTurn(s, prompt, events, ip);
-        this.logReply(s, out, ip);
+        await this.logReply(s, out, ip);
         return out;
       }
       s.messages.push({ role: 'tool', tool_call_id: callId, content });
       // 같은 응답에 도구 호출이 더 있었으면 이어서 처리한다.
       const early = await this.handleCalls(s, events, p.rest, ip);
       const out = early ?? (await this.runLoop(s, events, ip));
-      this.logReply(s, out, ip);
+      await this.logReply(s, out, ip);
       return out;
     });
   }
@@ -322,7 +328,7 @@ export class Agent {
   }
 
   private async cliTurn(s: Session, prompt: string, events: AgentEvent[], ip: string | null): Promise<Turn> {
-    const id = this.cliId;
+    const id = await this.cliId();
     if (!id || !this.cli) throw new AgentNotConfigured();
     const token = `hkwt_${randomBytes(24).toString('base64url')}`;
     const turn: CliTurn = { session: s.id, events, pending: null, ip };
@@ -447,7 +453,7 @@ export class Agent {
   }
 
   private async post(body: Record<string, unknown>): Promise<Record<string, unknown>> {
-    const c = this.conf();
+    const c = await this.conf();
     let r: Awaited<ReturnType<Http['post']>>;
     try {
       r = await this.http.post(`${c.base_url}/chat/completions`, { json: body, headers: { Authorization: `Bearer ${c.api_key}` } });
@@ -468,7 +474,7 @@ export class Agent {
       return { type: 'function', function: { name: t.name, description: `${t.title}. ${t.description}`, parameters } };
     });
     const body = {
-      model: this.model,
+      model: await this.model(),
       tools,
       tool_choice: 'auto',
       messages: [{ role: 'system', content: SYSTEM.replace('{today}', todayIso()) }, ...messages.slice(-60)],
@@ -479,7 +485,7 @@ export class Agent {
 
   /** 연결 확인. 도구 없이 짧게 한 번 묻는다. */
   async ping(): Promise<string> {
-    const id = this.cliId;
+    const id = await this.cliId();
     if (id && this.cli) {
       const t = await this.cli
         .run(id, { system: '연결 확인이다. 짧게 답한다.', prompt: "'연결됐습니다'라고만 답해 주세요." })
@@ -489,13 +495,13 @@ export class Agent {
       return t.trim().slice(0, 200);
     }
     const r = await this.http
-      .post(`${this.baseUrl}/chat/completions`, {
+      .post(`${await this.baseUrl()}/chat/completions`, {
         json: {
-          model: this.model,
+          model: await this.model(),
           max_tokens: 20,
           messages: [{ role: 'user', content: "연결 확인입니다. '연결됐습니다'라고만 답해 주세요." }],
         },
-        headers: { Authorization: `Bearer ${this.conf().api_key}` },
+        headers: { Authorization: `Bearer ${(await this.conf()).api_key}` },
       })
       .catch((e) => {
         if (e instanceof HttpError) throw new AgentUpstreamError(`AI 서버에 연결하지 못했습니다(${e.name})`);
@@ -510,7 +516,7 @@ export class Agent {
   async classify(payees: string[], categories: { name: string; kind: string }[]): Promise<Record<string, string>> {
     const names = categories.map((c) => `${c.name}(${c.kind === 'income' ? '수입' : '지출'})`).join(', ');
     const sys = `가계부 거래처 분류기다. 거래처 이름마다 아래 분류 중 가장 맞는 것을 고른다. 확실하지 않으면 그 거래처는 빼라. JSON 객체 하나만 답한다: {"거래처": "분류"}. 설명은 쓰지 않는다.\n분류: ${names}`;
-    const id = this.cliId;
+    const id = await this.cliId();
     if (id && this.cli) {
       const t = await this.cli.run(id, { system: sys, prompt: JSON.stringify(payees) }).catch((e) => {
         throw new AgentUpstreamError(e instanceof CliError ? e.message : String(e));
@@ -518,7 +524,7 @@ export class Agent {
       return parseAiJson(t);
     }
     const data = await this.post({
-      model: this.model,
+      model: await this.model(),
       temperature: 0,
       messages: [
         {

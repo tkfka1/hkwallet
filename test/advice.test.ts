@@ -14,22 +14,22 @@ import { notifyEvents } from './notify-events.ts';
 type J = any;
 const DAY = 86_400_000;
 
-function setup() {
-  const L = new Ledger(':memory:');
-  const registry = new Registry(L).add(...ledgerTools, ...adviceTools);
+async function setup() {
+  const L = await Ledger.open(':memory:');
+  const registry = (await Registry.create(L)).add(...ledgerTools, ...adviceTools);
   const svc = registry.svc;
-  L.addAccount('토스증권', 'brokerage', { institution: '토스증권' });
-  const hold = (sym: string, qty: number, price: number) => {
-    svc.invest.setHolding('토스증권', sym, qty, price, 'test');
-    svc.invest.prices.setManual(sym, price);
+  await L.addAccount('토스증권', 'brokerage', { institution: '토스증권' });
+  const hold = async (sym: string, qty: number, price: number) => {
+    await svc.invest.setHolding('토스증권', sym, qty, price, 'test');
+    await svc.invest.prices.setManual(sym, price);
   };
   return { L, registry, svc, hold };
 }
 
 test('리밸런싱: 비중이 목표에서 벗어나면 사고팔 양을 제안하고, 허용폭 안이면 그대로 둔다', async () => {
-  const { registry, svc, hold } = setup();
-  hold('005930', 10, 70_000); // 700,000
-  hold('AAPL', 3, 100_000); // 300,000
+  const { registry, svc, hold } = await setup();
+  await hold('005930', 10, 70_000); // 700,000
+  await hold('AAPL', 3, 100_000); // 300,000
   assert.equal((await svc.rebalance.plan()).has_targets, false);
   await registry.call('set_rebalance_targets', { weights: { '005930': 50, AAPL: 50 } }, 'test');
   const p = (await registry.call('get_rebalance_plan', {}, 'test')) as J;
@@ -52,7 +52,7 @@ test('리밸런싱: 비중이 목표에서 벗어나면 사고팔 양을 제안�
 });
 
 test('리밸런싱: 목표 입력 검사', async () => {
-  const { registry } = setup();
+  const { registry } = await setup();
   const bad = async (args: object, re: RegExp) => await assert.rejects(registry.call('set_rebalance_targets', args, 'test'), re);
   await bad({ weights: { '005930': 70, AAPL: 40 } }, /100%를 넘을 수 없습니다/);
   await bad({ weights: { '??': 10 } }, /종목 표기/);
@@ -61,9 +61,9 @@ test('리밸런싱: 목표 입력 검사', async () => {
 });
 
 test('리밸런싱 알림: 허용폭을 넘으면 한 번만 알린다', async () => {
-  const { registry, svc, hold } = setup();
-  hold('005930', 10, 70_000);
-  hold('AAPL', 3, 100_000);
+  const { registry, svc, hold } = await setup();
+  await hold('005930', 10, 70_000);
+  await hold('AAPL', 3, 100_000);
   await registry.call('set_rebalance_targets', { weights: { '005930': 50, AAPL: 50 } }, 'test');
   const when = new Date('2026-12-08T03:00:00Z');
   assert.equal(await svc.rebalance.check(svc.notifier, when), 1);
@@ -96,14 +96,14 @@ function source(lastBar: Date): CandleSource {
 }
 
 test('매매 신호: 새로 마감된 봉의 신호를 알리고, 같은 신호는 다시 알리지 않는다', async () => {
-  const { registry, svc, hold, L } = setup();
-  hold('005930', 5, 100);
-  hold('AAPL', 2, 100);
+  const { registry, svc, hold, L } = await setup();
+  await hold('005930', 5, 100);
+  await hold('AAPL', 2, 100);
   const now = new Date('2026-12-08T03:00:00Z');
   const lastBar = new Date('2026-12-07T00:00:00Z'); // 어제 일봉이 마감된 마지막 봉
   const src = source(lastBar);
   const signals = new Signals(L, svc.invest, src, svc.notifier, () => now);
-  signals.setConfig({ watch: ['KRW-BTC', 'TINY'] });
+  await signals.setConfig({ watch: ['KRW-BTC', 'TINY'] });
   const states = await signals.states();
   const by = (s: string) => states.find((x) => x.symbol === s) as (typeof states)[number];
   assert.equal(by('005930').in_position, true);
@@ -130,13 +130,13 @@ test('매매 신호: 새로 마감된 봉의 신호를 알리고, 같은 신호�
 });
 
 test('매매 신호: 설정 검사, 진행 중인 오늘 봉은 쓰지 않는다', async () => {
-  const { svc, L } = setup();
-  assert.throws(() => svc.signals.setConfig({ strategy: 'nope' }), /전략은/);
-  assert.throws(() => svc.signals.setConfig({ watch: ['??'] }), /종목 표기/);
-  assert.deepEqual(svc.signals.setConfig({ strategy: 'sma_cross', params: { fast: 5, slow: 20 } }).params, { fast: 5, slow: 20 });
+  const { svc, L } = await setup();
+  await assert.rejects(() => svc.signals.setConfig({ strategy: 'nope' }), /전략은/);
+  await assert.rejects(() => svc.signals.setConfig({ watch: ['??'] }), /종목 표기/);
+  assert.deepEqual((await svc.signals.setConfig({ strategy: 'sma_cross', params: { fast: 5, slow: 20 } })).params, { fast: 5, slow: 20 });
   const now = new Date('2026-12-08T03:00:00Z');
   const src = source(new Date('2026-12-08T00:00:00Z')); // 마지막 봉이 오늘(아직 진행 중)
   const sg = new Signals(L, svc.invest, src, null, () => now);
-  sg.setConfig({ strategy: 'trend', params: { period: 100, band: 0 }, watch: ['AAPL'] });
+  await sg.setConfig({ strategy: 'trend', params: { period: 100, band: 0 }, watch: ['AAPL'] });
   assert.equal((await sg.state('AAPL')).bar_date, '2026-12-07', '오늘 봉은 뺀다');
 });

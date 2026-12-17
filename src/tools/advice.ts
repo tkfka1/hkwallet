@@ -32,7 +32,7 @@ export const adviceTools: AnyTool[] = [
       '내 보유 종목과 지켜보는 종목에 전략(기본: 종가가 100일 이동평균 위면 진입 상태)을 돌려, 지금 진입 상태인지 청산 상태인지와 마지막 신호 날짜를 보여 준다. 가장 최근 마감 봉에서 난 새 신호는 알림(signal)으로도 간다. 참고용이고 주문은 나가지 않는다.',
     kind: 'read',
     shape: {},
-    handler: async ({ signals }) => ({ config: signals.config(), items: await signals.states() }),
+    handler: async ({ signals }) => ({ config: await signals.config(), items: await signals.states() }),
   }),
   defineTool({
     name: 'set_signal_watch',

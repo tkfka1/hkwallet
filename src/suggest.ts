@@ -185,8 +185,8 @@ interface Group {
   ids: number[];
 }
 
-function groups(L: Ledger, limit: number): Group[] {
-  const rows = L.all(
+async function groups(L: Ledger, limit: number): Promise<Group[]> {
+  const rows = await L.all(
     "SELECT id, date, amount, payee FROM transactions WHERE category_id IS NULL AND transfer_id IS NULL AND TRIM(payee) != '' ORDER BY date DESC LIMIT 5000",
   );
   const g = new Map<string, { payees: Map<string, number>; count: number; total: Decimal; ids: number[]; last: string }>();
@@ -225,14 +225,14 @@ function groups(L: Ledger, limit: number): Group[] {
 }
 
 /** 거래처 키(그리고 첫 단어) → (분류 이름, 비중). 첫 단어는 두 번 이상 분류된 곳만 쓴다. */
-function history(L: Ledger): Map<string, [string, Decimal]> {
+async function history(L: Ledger): Promise<Map<string, [string, Decimal]>> {
   const seen = new Map<string, Map<string, number>>();
   const first = new Map<string, Map<string, number>>();
   const add = (m: Map<string, Map<string, number>>, k: string, name: string) => {
     if (!m.has(k)) m.set(k, new Map());
     bump(m.get(k) as Map<string, number>, name);
   };
-  for (const r of L.all(
+  for (const r of await L.all(
     "SELECT t.payee, c.name FROM transactions t JOIN categories c ON c.id = t.category_id WHERE TRIM(t.payee) != '' AND c.kind != 'transfer' ORDER BY t.id DESC LIMIT 8000",
   )) {
     const k = payeeKey(String(r.payee));
@@ -269,19 +269,15 @@ function keyword(text: string, names: Set<string>, income: boolean): [string, st
 }
 
 export interface Classifier {
-  configured: boolean;
+  configured(): Promise<boolean>;
   classify(payees: string[], categories: { name: string; kind: string }[]): Promise<Record<string, string>>;
 }
 
 export async function suggest(L: Ledger, agent: Classifier | null = null, limit = 40) {
-  const cats = new Map<string, Row>(
-    L.categories()
-      .filter((c) => c.kind !== 'transfer')
-      .map((c) => [String(c.name), c]),
-  );
+  const cats = new Map<string, Row>((await L.categories()).filter((c) => c.kind !== 'transfer').map((c) => [String(c.name), c]));
   const names = new Set(cats.keys());
-  const hist = history(L);
-  const gs = groups(L, limit);
+  const hist = await history(L);
+  const gs = await groups(L, limit);
   type Item = Group & { category: string; category_id: number; source: string; confidence: number };
   const items: Item[] = [];
   let rest: Group[] = [];
@@ -297,7 +293,7 @@ export async function suggest(L: Ledger, agent: Classifier | null = null, limit 
     else rest.push(g);
   }
   let aiUsed = false;
-  if (rest.length && agent?.configured) {
+  if (rest.length && agent && (await agent.configured())) {
     let ans: Record<string, string> = {};
     try {
       ans = await agent.classify(
@@ -318,13 +314,15 @@ export async function suggest(L: Ledger, agent: Classifier | null = null, limit 
     rest = left;
   }
   items.sort((a, b) => b.count - a.count || b.total.abs().cmp(a.total.abs()));
-  const totalUncat = Number((L.get('SELECT COUNT(*) AS n FROM transactions WHERE category_id IS NULL AND transfer_id IS NULL') as Row).n);
+  const totalUncat = Number(
+    ((await L.get('SELECT COUNT(*) AS n FROM transactions WHERE category_id IS NULL AND transfer_id IS NULL')) as Row).n,
+  );
   return {
     items,
     unmatched: rest.map((g) => ({ payee: g.payee, count: g.count, total: g.total })),
     uncategorized_total: totalUncat,
     ai_used: aiUsed,
-    ai_available: !!agent?.configured,
+    ai_available: !!(await agent?.configured()),
   };
 }
 

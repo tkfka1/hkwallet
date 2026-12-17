@@ -30,8 +30,8 @@ CREATE TABLE notify_replacements (
 
 test('예전 장부의 알림 표를 notify.db로 한 번 옮긴다', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'hkw-migrate-'));
-  const old = new Ledger(join(dir, 'ledger.db'));
-  old.db.exec(OLD_SCHEMA);
+  const old = await Ledger.open(join(dir, 'ledger.db'));
+  await old.db.exec(OLD_SCHEMA);
   const at = '2026-12-01T00:00:00.000Z';
   const target = (
     id: string,
@@ -53,10 +53,14 @@ test('예전 장부의 알림 표를 notify.db로 한 번 옮긴다', async () =
       'web',
       ...extra,
     );
-  target('nt_grok', 'grok', 'https://grok.example.com/old', 'g'.repeat(64), at);
-  target('nt_bearer1', 'bearer', 'https://hooks.example.com/b', 'bearer-key-0123456789', at);
-  target('nt_sub1', 'mcp', 'https://dots.example.com/hook', 'whsec_x', at, ['tools.list_changed', 'grant:g1', '2099-01-01T00:00:00Z']);
-  old.run("INSERT INTO notify_replacements VALUES ('nt_grok', 'rep_1', 'https://grok.example.com/new', ?, ?)", 'n'.repeat(64), at);
+  await target('nt_grok', 'grok', 'https://grok.example.com/old', 'g'.repeat(64), at);
+  await target('nt_bearer1', 'bearer', 'https://hooks.example.com/b', 'bearer-key-0123456789', at);
+  await target('nt_sub1', 'mcp', 'https://dots.example.com/hook', 'whsec_x', at, [
+    'tools.list_changed',
+    'grant:g1',
+    '2099-01-01T00:00:00Z',
+  ]);
+  await old.run("INSERT INTO notify_replacements VALUES ('nt_grok', 'rep_1', 'https://grok.example.com/new', ?, ?)", 'n'.repeat(64), at);
   const event = (id: string, kind: string, dedupe: string, readAt: string | null) =>
     old.run(
       'INSERT INTO notify_events VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -69,11 +73,11 @@ test('예전 장부의 알림 표를 notify.db로 한 번 옮긴다', async () =
       at,
       readAt,
     );
-  event('ev_read', 'large_expense', 'tx:1', at);
-  event('ev_unread', 'security', 'security:2026-12-01T00', null);
-  old.run("INSERT INTO notify_deliveries(event_id, target_id, due_at, state) VALUES ('ev_unread', 'nt_bearer1', 0, 'queued')");
-  old.run("INSERT INTO notify_deliveries(event_id, target_id, due_at, state) VALUES ('ev_unread', 'nt_sub1', 0, 'queued')");
-  old.run(
+  await event('ev_read', 'large_expense', 'tx:1', at);
+  await event('ev_unread', 'security', 'security:2026-12-01T00', null);
+  await old.run("INSERT INTO notify_deliveries(event_id, target_id, due_at, state) VALUES ('ev_unread', 'nt_bearer1', 0, 'queued')");
+  await old.run("INSERT INTO notify_deliveries(event_id, target_id, due_at, state) VALUES ('ev_unread', 'nt_sub1', 0, 'queued')");
+  await old.run(
     "INSERT INTO notify_deliveries(event_id, target_id, due_at, state, done_at) VALUES ('ev_read', 'nt_bearer1', 0, 'delivered', ?)",
     at,
   );
@@ -86,11 +90,11 @@ test('예전 장부의 알림 표를 notify.db로 한 번 옮긴다', async () =
       return { status: 200, body: '{}' };
     },
   };
-  const n = new Notifier(old, { post });
+  const n = await new Notifier(old, { post }).init();
   assert.ok(existsSync(join(dir, 'notify.db')), '장부 옆 notify.db');
 
   // 받는 곳: Grok은 새 id로, 나머지는 id 그대로. 앱 구독은 앱이 다시 구독하니 옮기지 않는다.
-  const targets = n.targets();
+  const targets = await n.targets();
   assert.deepEqual(targets.map((t) => [t.id, t.provider, !!t.verified_at]).sort(), [
     ['grok:owner', 'grok', true],
     ['nt_bearer1', 'bearer', true],
@@ -105,7 +109,7 @@ test('예전 장부의 알림 표를 notify.db로 한 번 옮긴다', async () =
       ['ev_unread', 'security', 'security:2026-12-01T00'],
     ],
   );
-  assert.equal(n.emit('large_expense', '다시', '같은 키', {}, 'tx:1'), null, '옮긴 dedupe 키로 같은 알림은 다시 안 만든다');
+  assert.equal(await n.emit('large_expense', '다시', '같은 키', {}, 'tx:1'), null, '옮긴 dedupe 키로 같은 알림은 다시 안 만든다');
   assert.deepEqual(
     (await n.unread(10, false)).events.map((e) => e.id),
     ['ev_unread'],
@@ -131,61 +135,61 @@ test('예전 장부의 알림 표를 notify.db로 한 번 옮긴다', async () =
   assert.match(sent[0]?.headers['X-Grokbot-Signature'] ?? '', /^t=\d+,v1=[0-9a-f]{64}$/);
 
   // 두 번째로 열 때는 다시 옮기지 않는다: 지운 받는 곳이 예전 표에서 되살아나면 안 된다.
-  assert.equal(n.removeTarget('nt_bearer1'), true);
-  n.db.close();
-  const again = new Notifier(old, { post });
+  assert.equal(await n.removeTarget('nt_bearer1'), true);
+  (n.db as NonNullable<typeof n.db>).close();
+  const again = await new Notifier(old, { post }).init();
   assert.equal(notifyEvents(again).length, 2);
   assert.deepEqual(
-    again.targets().map((t) => t.id),
+    (await again.targets()).map((t) => t.id),
     ['grok:owner'],
   );
   sent.length = 0;
   assert.equal(await again.deliver(), 0, '옮겨서 이미 보낸 알림을 다시 보내지 않는다');
-  again.db.close();
-  old.close();
+  (again.db as NonNullable<typeof again.db>).close();
+  await old.close();
 });
 
 test('예전 알림 표는 옮긴 지 14일이 지나야 지운다(그 전에는 되돌릴 수 있게 둔다)', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'hkw-drop-'));
-  const old = new Ledger(join(dir, 'ledger.db'));
-  old.db.exec(OLD_SCHEMA);
-  old.run("INSERT INTO notify_events VALUES ('ev_1', 'security', 'k1', '제목', '본문', '{}', '2026-12-01T00:00:00.000Z', NULL)");
+  const old = await Ledger.open(join(dir, 'ledger.db'));
+  await old.db.exec(OLD_SCHEMA);
+  await old.run("INSERT INTO notify_events VALUES ('ev_1', 'security', 'k1', '제목', '본문', '{}', '2026-12-01T00:00:00.000Z', NULL)");
   const start = new Date('2026-12-10T00:00:00Z');
-  const tables = () =>
-    old.all("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'notify_%' ORDER BY name").map((r) => r.name);
-  const opened = (days: number) => {
-    const n = new Notifier(old, { now: () => new Date(start.getTime() + days * 86_400_000) });
+  const tables = async () =>
+    (await old.all("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'notify_%' ORDER BY name")).map((r) => r.name);
+  const opened = async (days: number) => {
+    const n = await new Notifier(old, { now: () => new Date(start.getTime() + days * 86_400_000) }).init();
     return n;
   };
-  const first = opened(0);
+  const first = await opened(0);
   assert.equal(notifyEvents(first).length, 1, '옮겼다');
-  first.db.close();
-  const day13 = opened(13);
-  assert.deepEqual(tables(), ['notify_deliveries', 'notify_events', 'notify_replacements', 'notify_targets'], '13일째에는 남아 있다');
-  day13.purge();
-  assert.equal(tables().length, 4);
-  day13.db.close();
-  const day15 = opened(15);
-  assert.deepEqual(tables(), [], '15일째 켜면 지운다');
+  (first.db as NonNullable<typeof first.db>).close();
+  const day13 = await opened(13);
+  assert.deepEqual(await tables(), ['notify_deliveries', 'notify_events', 'notify_replacements', 'notify_targets'], '13일째에는 남아 있다');
+  await day13.purge();
+  assert.equal((await tables()).length, 4);
+  (day13.db as NonNullable<typeof day13.db>).close();
+  const day15 = await opened(15);
+  assert.deepEqual(await tables(), [], '15일째 켜면 지운다');
   assert.equal(notifyEvents(day15).length, 1, '옮긴 알림은 그대로');
-  assert.equal(day15.emit('security', '다시', '같은 키', {}, 'k1'), null, 'dedupe 키도 그대로');
-  day15.purge(); // 다시 불러도 괜찮다
-  day15.db.close();
-  old.close();
+  assert.equal(await day15.emit('security', '다시', '같은 키', {}, 'k1'), null, 'dedupe 키도 그대로');
+  await day15.purge(); // 다시 불러도 괜찮다
+  (day15.db as NonNullable<typeof day15.db>).close();
+  await old.close();
 });
 
 test('연결별 읽은 자리(예전 장부 설정 read_pos:*)는 처음 읽을 때 notify.db로 옮긴다', async () => {
-  const L = new Ledger(':memory:');
-  const n = new Notifier(L);
-  const a = n.emit('security', '옛 알림', '이미 받음') as string;
-  const at = (n.store.getEvent(a) as { createdAt: string }).createdAt;
-  L.run('INSERT INTO settings(key, value) VALUES (?, ?)', 'read_pos:grant:muse', JSON.stringify({ at, ids: [a] }));
-  n.emit('large_expense', '새 알림', '아직 안 받음', {}, 'carry:1');
+  const L = await Ledger.open(':memory:');
+  const n = await new Notifier(L).init();
+  const a = (await n.emit('security', '옛 알림', '이미 받음')) as string;
+  const at = ((await n.store.getEvent(a)) as { createdAt: string }).createdAt;
+  await L.run('INSERT INTO settings(key, value) VALUES (?, ?)', 'read_pos:grant:muse', JSON.stringify({ at, ids: [a] }));
+  await n.emit('large_expense', '새 알림', '아직 안 받음', {}, 'carry:1');
   const r = await n.unread(20, false, { subscriber: 'grant:muse' });
   assert.deepEqual(
     r.events.map((e) => e.title),
     ['새 알림'],
   );
-  assert.equal(L.get("SELECT value FROM settings WHERE key = 'read_pos:grant:muse'"), undefined, '옮긴 뒤 지운다');
-  L.close();
+  assert.equal(await L.get("SELECT value FROM settings WHERE key = 'read_pos:grant:muse'"), undefined, '옮긴 뒤 지운다');
+  await L.close();
 });

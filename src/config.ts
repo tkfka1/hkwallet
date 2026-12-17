@@ -16,6 +16,10 @@ export interface Config {
   tokenPrefix: string;
   /** 접속 주소를 프록시 헤더(cf-connecting-ip, x-forwarded-for)에서 읽을지. 아니면 소켓 주소를 쓴다(hkaimcp 템플릿과 같다). */
   trustProxy: boolean;
+  /** PostgreSQL 주소(postgres://사용자@호스트:5432/DB). 없으면 데이터 폴더의 SQLite */
+  databaseUrl?: string;
+  /** PostgreSQL 서버 인증서의 CA 파일 */
+  databaseCa?: string;
 }
 
 function origin(value: string | undefined, name: string): string {
@@ -42,6 +46,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     ...(env.HKWALLET_MCP_TOKEN && { mcpToken: env.HKWALLET_MCP_TOKEN }),
     tokenPrefix: 'hkw',
     // Cloudflare Access를 쓰면 Cloudflare 뒤에 있으므로 그 헤더를 믿는다. 직접 정하려면 HKWALLET_TRUST_PROXY=true/false.
+    ...(env.DATABASE_URL && { databaseUrl: env.DATABASE_URL }),
+    ...((env.HKWALLET_DATABASE_CA ?? env.PGSSLROOTCERT) && { databaseCa: env.HKWALLET_DATABASE_CA ?? env.PGSSLROOTCERT }),
     trustProxy: env.HKWALLET_TRUST_PROXY ? env.HKWALLET_TRUST_PROXY === 'true' : Boolean(env.HKWALLET_ACCESS_ISSUER),
   };
 }

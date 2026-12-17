@@ -69,8 +69,8 @@ function normRequest(r: { url: string; auth: string | undefined; body: J }) {
 }
 
 test('자산 도우미 대화·승인 흐름이 Python과 같다', async () => {
-  const L = new Ledger(':memory:');
-  const registry = new Registry(L).add(...ledgerTools, ...planTools);
+  const L = await Ledger.open(':memory:');
+  const registry = (await Registry.create(L)).add(...ledgerTools, ...planTools);
   const fake = new FakeLLM(script.llm);
   const agent = new Agent(registry, { base_url: 'https://llm.test/v1', api_key: 'k', model: 'm', http: fake });
   const results: unknown[] = [];
@@ -79,7 +79,7 @@ test('자산 도우미 대화·승인 흐름이 Python과 같다', async () => {
     const a = op.args;
     let r: unknown;
     try {
-      if (op.op === 'add_account') r = L.addAccount(a.name, a.kind, { openingBalance: a.openingBalance, actor: 'golden' });
+      if (op.op === 'add_account') r = await L.addAccount(a.name, a.kind, { openingBalance: a.openingBalance, actor: 'golden' });
       else if (op.op === 'chat') r = await agent.chat('session' in a ? sid(a.session) : null, a.text);
       else if (op.op === 'decide') r = await agent.decide(sid(a.session), a.id, a.approve);
       else if (op.op === 'reset') {
@@ -106,23 +106,23 @@ test('자산 도우미 대화·승인 흐름이 Python과 같다', async () => {
     flat = flat.replaceAll(s, '<세션>');
   looseEqual(JSON.parse(flat), golden.results, 'results');
   looseEqual(fake.requests.map(normRequest), golden.requests, 'requests');
-  const acts = L.all("SELECT channel, actor, action, target, status, detail FROM activity WHERE channel = 'web-agent' ORDER BY id").map(
-    (r) => {
-      const { ms: _ms, session: _s, ...det } = JSON.parse(String(r.detail || '{}'));
-      const target = ['agent:message', 'agent:reply', 'agent:error'].includes(String(r.action)) ? '<세션>' : r.target;
-      return { action: r.action, target, status: r.status, detail: det };
-    },
-  );
+  const acts = (
+    await L.all("SELECT channel, actor, action, target, status, detail FROM activity WHERE channel = 'web-agent' ORDER BY id")
+  ).map((r) => {
+    const { ms: _ms, session: _s, ...det } = JSON.parse(String(r.detail || '{}'));
+    const target = ['agent:message', 'agent:reply', 'agent:error'].includes(String(r.action)) ? '<세션>' : r.target;
+    return { action: r.action, target, status: r.status, detail: det };
+  });
   looseEqual(acts, golden.activity, 'activity');
-  assert.equal(agent.info().configured, true);
-  L.close();
+  assert.equal((await agent.info()).configured, true);
+  await L.close();
 });
 
 test('AI 키가 없으면 대화를 시작하지 못한다', async () => {
-  const L = new Ledger(':memory:');
-  const agent = new Agent(new Registry(L), { env: {}, http: new FakeLLM([]) });
-  assert.equal(agent.configured, false);
-  assert.deepEqual(agent.info(), { configured: false, model: null, provider: 'api.x.ai' });
+  const L = await Ledger.open(':memory:');
+  const agent = new Agent(await Registry.create(L), { env: {}, http: new FakeLLM([]) });
+  assert.equal(await agent.configured(), false);
+  assert.deepEqual(await agent.info(), { configured: false, model: null, provider: 'api.x.ai' });
   await assert.rejects(agent.chat(null, '안녕'), AgentNotConfigured);
-  L.close();
+  await L.close();
 });

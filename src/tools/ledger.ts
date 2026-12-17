@@ -126,8 +126,8 @@ export const ledgerTools: AnyTool[] = [
       opened_on: DATE.optional(),
       note: S.optional(),
     },
-    handler: ({ ledger, actor }, a) => ({
-      id: ledger.addAccount(a.name, a.kind, {
+    handler: async ({ ledger, actor }, a) => ({
+      id: await ledger.addAccount(a.name, a.kind, {
         institution: a.institution ?? '',
         openingBalance: a.opening_balance ?? 0,
         openedOn: a.opened_on,
@@ -142,8 +142,13 @@ export const ledgerTools: AnyTool[] = [
     description: '거래 한 건을 넣는다. 들어오면 +, 나가면 -. 분류를 생략하면 규칙으로 자동 분류한다.',
     kind: 'write',
     shape: { account: ACCOUNT, date: DATE.min(1), amount: AMOUNT, payee: S.optional(), memo: S.optional(), category: CATEGORY.optional() },
-    handler: ({ ledger, actor }, a) => ({
-      id: ledger.addTransaction(a.account, a.date, a.amount, { payee: a.payee ?? '', memo: a.memo ?? '', category: a.category, actor }),
+    handler: async ({ ledger, actor }, a) => ({
+      id: await ledger.addTransaction(a.account, a.date, a.amount, {
+        payee: a.payee ?? '',
+        memo: a.memo ?? '',
+        category: a.category,
+        actor,
+      }),
     }),
   }),
   defineTool({
@@ -159,8 +164,8 @@ export const ledgerTools: AnyTool[] = [
       memo: S.optional(),
       category: S.describe('이체, 카드 대금, 투자 이체 중 하나').optional(),
     },
-    handler: ({ ledger, actor }, a) => ({
-      transfer_id: ledger.addTransfer(a.from_account, a.to_account, a.date, a.amount, {
+    handler: async ({ ledger, actor }, a) => ({
+      transfer_id: await ledger.addTransfer(a.from_account, a.to_account, a.date, a.amount, {
         memo: a.memo ?? '',
         category: a.category ?? '이체',
         actor,
@@ -173,8 +178,8 @@ export const ledgerTools: AnyTool[] = [
     description: '거래의 분류를 바꾼다. category를 비우면 미분류로 돌린다.',
     kind: 'write',
     shape: { transaction_id: INT, category: CATEGORY.optional() },
-    handler: ({ ledger, actor }, a) => {
-      ledger.setCategory(a.transaction_id, a.category ?? null, actor);
+    handler: async ({ ledger, actor }, a) => {
+      await ledger.setCategory(a.transaction_id, a.category ?? null, actor);
       return ok;
     },
   }),
@@ -184,8 +189,8 @@ export const ledgerTools: AnyTool[] = [
     description: '증권·코인·연금·부동산 계좌의 그날 평가액을 기록한다. 이후 잔액은 최근 평가액을 쓴다.',
     kind: 'write',
     shape: { account: ACCOUNT, value: AMOUNT, date: DATE.optional(), note: S.optional() },
-    handler: ({ ledger, actor }, a) => {
-      ledger.setValuation(a.account, a.value, { on: a.date, note: a.note ?? '', actor });
+    handler: async ({ ledger, actor }, a) => {
+      await ledger.setValuation(a.account, a.value, { on: a.date, note: a.note ?? '', actor });
       return ok;
     },
   }),
@@ -195,8 +200,8 @@ export const ledgerTools: AnyTool[] = [
     description: '한 달 분류별 예산. 지출 예산은 음수로 넣는다(예: -300000). get_cashflow의 remaining이 음수면 예산 초과다.',
     kind: 'write',
     shape: { month: MONTH.optional(), category: CATEGORY, amount: AMOUNT },
-    handler: ({ ledger, actor }, a) => {
-      ledger.setBudget(a.month ?? '', a.category, a.amount, actor);
+    handler: async ({ ledger, actor }, a) => {
+      await ledger.setBudget(a.month ?? '', a.category, a.amount, actor);
       return ok;
     },
   }),
@@ -206,9 +211,9 @@ export const ledgerTools: AnyTool[] = [
     description: '거래처나 메모에 pattern이 들어 있으면 category로 분류하는 규칙을 만든다. 기존 미분류 거래에도 적용한다.',
     kind: 'write',
     shape: { pattern: S.min(1), category: CATEGORY, priority: INT.optional() },
-    handler: ({ ledger, actor }, a) => ({
-      rule_id: ledger.addRule(a.pattern, a.category, a.priority ?? 100, actor),
-      applied: ledger.applyRules(actor),
+    handler: async ({ ledger, actor }, a) => ({
+      rule_id: await ledger.addRule(a.pattern, a.category, a.priority ?? 100, actor),
+      applied: await ledger.applyRules(actor),
     }),
   }),
   defineTool({
@@ -217,8 +222,8 @@ export const ledgerTools: AnyTool[] = [
     description: '거래의 날짜, 금액, 거래처, 메모를 고친다(이체는 지우고 다시 기록). 금액은 계좌 기준으로 들어오면 +, 나가면 -.',
     kind: 'write',
     shape: { id: INT, date: DATE.optional(), amount: AMOUNT.optional(), payee: S.optional(), memo: S.optional() },
-    handler: ({ ledger, actor }, a) => {
-      ledger.updateTransaction(a.id, { date: a.date, amount: a.amount, payee: a.payee, memo: a.memo }, actor);
+    handler: async ({ ledger, actor }, a) => {
+      await ledger.updateTransaction(a.id, { date: a.date, amount: a.amount, payee: a.payee, memo: a.memo }, actor);
       return ok;
     },
   }),
@@ -228,8 +233,8 @@ export const ledgerTools: AnyTool[] = [
     description: '계좌 이름, 금융사, 메모를 고친다. 잔액은 거래나 set_valuation으로 바꾼다.',
     kind: 'write',
     shape: { account: ACCOUNT, name: S.optional(), institution: S.optional(), note: S.optional() },
-    handler: ({ ledger, actor }, a) => {
-      ledger.updateAccount(a.account, { name: a.name, institution: a.institution, note: a.note }, actor);
+    handler: async ({ ledger, actor }, a) => {
+      await ledger.updateAccount(a.account, { name: a.name, institution: a.institution, note: a.note }, actor);
       return ok;
     },
   }),
@@ -239,7 +244,7 @@ export const ledgerTools: AnyTool[] = [
     description: `새 분류를 만든다. kind: ${catKinds.join(', ')}.`,
     kind: 'write',
     shape: { name: S.min(1), kind: z.enum(catKinds) },
-    handler: ({ ledger, actor }, a) => ({ id: ledger.addCategory(a.name, a.kind, actor) }),
+    handler: async ({ ledger, actor }, a) => ({ id: await ledger.addCategory(a.name, a.kind, actor) }),
   }),
 
   // ---- 지우기 ----
@@ -249,7 +254,7 @@ export const ledgerTools: AnyTool[] = [
     description: '규칙을 지운다. 이미 분류된 거래는 그대로 남는다.',
     kind: 'destructive',
     shape: { id: INT },
-    handler: ({ ledger, actor }, a) => ({ removed: ledger.deleteRule(a.id, actor) }),
+    handler: async ({ ledger, actor }, a) => ({ removed: await ledger.deleteRule(a.id, actor) }),
   }),
   defineTool({
     name: 'close_account',
@@ -257,8 +262,8 @@ export const ledgerTools: AnyTool[] = [
     description: '더 쓰지 않는 계좌를 닫는다(목록과 순자산에서 빠진다). 거래 기록은 남는다.',
     kind: 'destructive',
     shape: { account: ACCOUNT, date: DATE.optional() },
-    handler: ({ ledger, actor }, a) => {
-      ledger.closeAccount(a.account, a.date, actor);
+    handler: async ({ ledger, actor }, a) => {
+      await ledger.closeAccount(a.account, a.date, actor);
       return ok;
     },
   }),
@@ -268,7 +273,7 @@ export const ledgerTools: AnyTool[] = [
     description: '거래를 지운다. 이체면 짝 거래도 함께 지운다.',
     kind: 'destructive',
     shape: { transaction_id: INT },
-    handler: ({ ledger, actor }, a) => ({ deleted: ledger.deleteTransaction(a.transaction_id, actor) }),
+    handler: async ({ ledger, actor }, a) => ({ deleted: await ledger.deleteTransaction(a.transaction_id, actor) }),
   }),
   // ---- CSV ----
   defineTool({
@@ -308,8 +313,8 @@ export const ledgerTools: AnyTool[] = [
       encoding: S.optional(),
       dry_run: z.boolean().optional(),
     },
-    handler: ({ ledger, actor }, a) => {
-      const preset = a.preset ? listPresets(ledger).find((p) => p.name === a.preset) : undefined;
+    handler: async ({ ledger, actor }, a) => {
+      const preset = a.preset ? (await listPresets(ledger)).find((p) => p.name === a.preset) : undefined;
       if (a.preset && !preset) throw new ToolError(`저장한 양식이 없습니다: ${a.preset}. list_csv_presets로 확인해 주세요`);
       const m = (preset?.mapping ?? a.mapping ?? {}) as Record<string, unknown>;
       if (!m.date) throw new ToolError('날짜 열을 알 수 없습니다. preset이나 mapping.date를 주세요');
@@ -328,7 +333,7 @@ export const ledgerTools: AnyTool[] = [
     description: '저장한 CSV 양식을 지운다.',
     kind: 'destructive',
     shape: { name: S.min(1) },
-    handler: ({ ledger }, a) => ({ removed: deletePreset(ledger, a.name) }),
+    handler: async ({ ledger }, a) => ({ removed: await deletePreset(ledger, a.name) }),
   }),
 ];
 

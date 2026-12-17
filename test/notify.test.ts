@@ -43,7 +43,7 @@ describe('알림: 웹훅과 MCP events', () => {
   const n0 = notifier;
   /** 쌓인 알림을 만들고 보낸 뒤 비운다(앞선 시험이 남긴 연결 알림 등). */
   const flush = async () => {
-    notifier().scan();
+    await notifier().scan();
     await notifier().deliver();
     sent.length = 0;
   };
@@ -107,7 +107,7 @@ describe('알림: 웹훅과 MCP events', () => {
     await call(client, 'add_account', { name: '카드', kind: 'card' });
     await flush();
     await call(client, 'add_transaction', { account: '카드', date: '2026-12-08', amount: -350000, payee: '가구점' });
-    notifier().scan();
+    await notifier().scan();
     assert.equal(await notifier().deliver(), 1);
     const req = sent.at(-1) as Sent;
     const payload = JSON.parse(req.body);
@@ -127,28 +127,28 @@ describe('알림: 웹훅과 MCP events', () => {
   it('같은 거래는 두 번 알리지 않고, 끈 종류는 보내지 않는다', async () => {
     const { client } = await connectAgent(app, 'write');
     await flush();
-    assert.equal(notifier().scan(), 0);
+    assert.equal(await notifier().scan(), 0);
     assert.equal(sent.length, 0);
     await call(client, 'set_notification_rules', { enabled: ['security'] });
     await call(client, 'add_transaction', { account: '카드', date: '2026-12-08', amount: -400000, payee: '가전' });
-    assert.equal(notifier().scan(), 1, '알림은 만들어 두지만'); // 연결 알림은 이미 비웠다
+    assert.equal(await notifier().scan(), 1, '알림은 만들어 두지만'); // 연결 알림은 이미 비웠다
     assert.equal(await notifier().deliver(), 0, '끈 종류라 받는 곳에는 가지 않는다');
     assert.equal(sent.length, 0);
     assert.equal((await call(client, 'set_notification_rules', { large_expense_krw: 0 })).error, true);
-    await call(client, 'set_notification_rules', { enabled: Object.keys(notifier().rules().kinds) });
+    await call(client, 'set_notification_rules', { enabled: Object.keys((await notifier().rules()).kinds) });
     await client.close();
   });
 
   it('받는 곳을 멈추면 아무것도 가지 않고 테스트도 안 되며, 다시 켜면 보낸다. 이름도 바꾼다', async () => {
     const { client } = await connectAgent(app, 'write');
     await flush();
-    const grok = notifier().targetFor('grok');
+    const grok = await notifier().targetFor('grok');
     let r = await call(client, 'configure_notification_webhook', { target_id: grok, paused: true, label: '  내 루틴  ' });
     assert.equal(r.error, false, String(r.data));
     assert.equal(r.data.paused, true);
     assert.equal(r.data.label, '내 루틴');
     await call(client, 'add_transaction', { account: '카드', date: '2026-12-09', amount: -500000, payee: '노트북' });
-    notifier().scan();
+    await notifier().scan();
     assert.equal(await notifier().deliver(), 0, '멈춘 곳에는 보내지 않는다');
     r = await call(client, 'test_notification_webhook', { target_id: grok });
     assert.equal(r.error, true);
@@ -166,7 +166,7 @@ describe('알림: 웹훅과 MCP events', () => {
     const { client } = await connectAgent(app, 'write');
     await flush();
     await call(client, 'add_transaction', { account: '카드', date: '2026-12-08', amount: -450000, payee: '냉장고' });
-    notifier().scan();
+    await notifier().scan();
     status = 500;
     sent.length = 0;
     assert.equal(await notifier().deliver(), 0);
@@ -174,7 +174,7 @@ describe('알림: 웹훅과 MCP events', () => {
     assert.equal(ev.deliveries[0].state, 'queued', '서버 오류는 나중에 다시 보낸다');
     assert.equal(ev.deliveries[0].attempts, 1);
     status = 404;
-    notifier().db.prepare("UPDATE notify_deliveries SET due_at = 0 WHERE state = 'queued'").run();
+    notifier().db?.prepare("UPDATE notify_deliveries SET due_at = 0 WHERE state = 'queued'").run();
     await notifier().deliver();
     ev = (await call(client, 'list_notifications', { limit: 1 })).data[0];
     assert.equal(ev.deliveries[0].state, 'failed', '404는 바로 실패');
@@ -233,8 +233,15 @@ describe('알림: 웹훅과 MCP events', () => {
     assert.match(sub.id, /^sub_/);
     assert.ok(Date.parse(sub.refreshBefore) > Date.now());
     await assert.rejects(client.request({ method: 'events/subscribe', params: { ...params, name: 'nope.event' } }, z.any()), /./);
-    notifier().toolsChanged(['x'], 'v1');
-    notifier().toolsChanged(['x', 'y'], 'v2');
+    // 확정본(SEP-3415) 클라이언트: 결과에 resultType이 붙고, 해지할 때 mode 없이 주소만 보낸다.
+    const _meta = { 'io.modelcontextprotocol/clientCapabilities': { extensions: { 'io.modelcontextprotocol/events': {} } } };
+    const other = { ...params, delivery: { ...params.delivery, url: 'https://final.example.com/hook' } };
+    const final = await client.request({ method: 'events/subscribe', params: { ...other, _meta } }, z.any());
+    assert.equal(final.resultType, 'complete');
+    const gone = { _meta, name: params.name, delivery: { url: 'https://final.example.com/hook' } };
+    assert.deepEqual(await client.request({ method: 'events/unsubscribe', params: gone }, z.any()), { resultType: 'complete' });
+    await notifier().toolsChanged(['x'], 'v1');
+    await notifier().toolsChanged(['x', 'y'], 'v2');
     sent.length = 0;
     await notifier().deliver();
     const got = sent.find((s) => s.url === 'https://dots.example.com/hook') as Sent;
@@ -254,7 +261,7 @@ describe('알림: 웹훅과 MCP events', () => {
       })
     ).json()) as J;
     assert.equal(res.event_subscriptions_removed, 1);
-    assert.equal((notifier().targets() as unknown as { provider: string }[]).filter((t) => t.provider === 'mcp').length, 0);
+    assert.equal(((await notifier().targets()) as unknown as { provider: string }[]).filter((t) => t.provider === 'mcp').length, 0);
     await client.close().catch(() => undefined);
   });
 
@@ -279,7 +286,7 @@ describe('알림: 웹훅과 MCP events', () => {
     const first = (await call(client, 'list_unread_activity', { limit: 100 })).data;
     assert.ok(first.events.length > 0 && first.events[0].kind_label);
     assert.equal((await call(client, 'list_unread_activity', {})).data.events.length, 0, '읽은 알림은 다시 나오지 않는다');
-    notifier().emit('security', '시험', '본문');
+    await notifier().emit('security', '시험', '본문');
     const peek = (await call(client, 'list_unread_activity', { markRead: false })).data;
     assert.equal(peek.events.length, 1);
     assert.equal(peek.events[0].title, '시험');
@@ -295,9 +302,9 @@ describe('알림: 웹훅과 MCP events', () => {
     await call(a.client, 'list_unread_activity', { limit: 100 });
     await call(b.client, 'list_unread_activity', { limit: 100 });
     const n = notifier();
-    n.emit('trade', '코인 추세20 KRW-BTC 체결', '매수', { symbol: 'KRW-BTC', profile: '코인 추세20' }, 'pt1');
-    n.emit('trade', '주식 RSI 005930 체결', '매수', { symbol: '005930' }, 'pt2'); // 예전 알림처럼 data에 프로필이 없다
-    n.emit('large_expense', '큰 지출 500,000원', '가구', {}, 'pt3');
+    await n.emit('trade', '코인 추세20 KRW-BTC 체결', '매수', { symbol: 'KRW-BTC', profile: '코인 추세20' }, 'pt1');
+    await n.emit('trade', '주식 RSI 005930 체결', '매수', { symbol: '005930' }, 'pt2'); // 예전 알림처럼 data에 프로필이 없다
+    await n.emit('large_expense', '큰 지출 500,000원', '가구', {}, 'pt3');
     const ra = (await call(a.client, 'list_unread_activity', { markRead: false })).data;
     assert.deepEqual(
       ra.events.map((e: J) => e.kind),
@@ -311,8 +318,8 @@ describe('알림: 웹훅과 MCP events', () => {
       'b는 a가 읽은 것과 상관없이 받는다',
     );
     assert.equal((await call(b.client, 'list_unread_activity', {})).data.events.length, 0, '거른 것도 지나간 것으로 친다');
-    n.emit('trade', '코인 추세20 KRW-ETH 체결', '매도', { symbol: 'KRW-ETH', profile: '코인 추세20' }, 'pt4');
-    n.emit('security', '인증 실패 5건', '...', {}, 'pt5');
+    await n.emit('trade', '코인 추세20 KRW-ETH 체결', '매도', { symbol: 'KRW-ETH', profile: '코인 추세20' }, 'pt4');
+    await n.emit('security', '인증 실패 5건', '...', {}, 'pt5');
     const kinds = (await call(b.client, 'list_unread_activity', { kinds: ['security'] })).data;
     assert.deepEqual(
       kinds.events.map((e: J) => e.kind),
@@ -320,10 +327,10 @@ describe('알림: 웹훅과 MCP events', () => {
     );
     // 자기 자신이 연결된 알림은 그 앱에게 주지 않는다
     const me = String(
-      (app.ledger.get("SELECT actor FROM activity WHERE action = 'tool:list_unread_activity' ORDER BY id DESC LIMIT 1") as J).actor,
+      ((await app.ledger.get("SELECT actor FROM activity WHERE action = 'tool:list_unread_activity' ORDER BY id DESC LIMIT 1")) as J).actor,
     ).slice(4);
-    n.emit('agent_connected', `외부 에이전트 연결: ${me}`, '...', { client: me }, 'pt6');
-    n.emit('agent_connected', '외부 에이전트 연결: Other', '...', { client: 'Other' }, 'pt7');
+    await n.emit('agent_connected', `외부 에이전트 연결: ${me}`, '...', { client: me }, 'pt6');
+    await n.emit('agent_connected', '외부 에이전트 연결: Other', '...', { client: 'Other' }, 'pt7');
     const own = (await call(a.client, 'list_unread_activity', { kinds: ['agent_connected'] })).data;
     assert.deepEqual(
       own.events.map((e: J) => e.data.client),
@@ -333,6 +340,35 @@ describe('알림: 웹훅과 MCP events', () => {
     await b.client.close();
   });
 
+  it('hkaimcp 이름(types, events)도 kinds처럼 받는다: 종류 id나 이벤트 이름, 모르는 값은 쓸 수 있는 값을 알려 준다', async () => {
+    const c = await connectAgent(app, 'write');
+    await call(c.client, 'list_unread_activity', { limit: 100 });
+    const n = notifier();
+    await n.emit('large_expense', '큰 지출 900,000원', '노트북', {}, 'ty1');
+    await n.emit('security', '인증 실패 3건', '...', {}, 'ty2');
+    await n.emit('trade', '코인 KRW-BTC 체결', '매수', { symbol: 'KRW-BTC' }, 'ty3');
+    const peek = async (args: J) =>
+      (await call(c.client, 'list_unread_activity', { ...args, markRead: false })).data.events.map((e: J) => e.kind);
+    assert.deepEqual(
+      await peek({ types: ['expense.large', 'security'] }),
+      ['large_expense', 'security'],
+      '이벤트 이름과 종류 id를 섞어도 된다',
+    );
+    // 걸러진 것도 지나간 것으로 치므로, 새 알림으로 다시 확인한다
+    await n.emit('trade', '코인 KRW-ETH 체결', '매도', { symbol: 'KRW-ETH' }, 'ty4');
+    await n.emit('security', '인증 실패 1건', '...', {}, 'ty5');
+    assert.deepEqual(await peek({ types: ['trade.filled'] }), ['trade']);
+    const bad = await call(c.client, 'list_unread_activity', { types: ['expense'] });
+    assert.equal(bad.error, true);
+    assert.match(bad.data, /모르는 알림 종류: expense.*large_expense.*expense\.large/);
+    const set = await call(c.client, 'set_unread_activity_events', { events: ['expense.large', 'security'] });
+    assert.deepEqual(set.data.kinds, ['large_expense', 'security']);
+    assert.deepEqual((await call(c.client, 'set_unread_activity_events', { events: [] })).data.kinds, null, '빈 목록은 전부');
+    await call(c.client, 'set_unread_activity_events', { events: ['security'] });
+    assert.deepEqual((await call(c.client, 'set_unread_activity_events', { profiles: null })).data.kinds, ['security'], '빼면 그대로');
+    await c.client.close();
+  });
+
   it('받을 알림: 앱마다 저장한 종류·프로필만 받고, 다른 앱은 그대로, 웹 화면에서도 정하고, 연결을 끊으면 지운다', async () => {
     const muse = await connectAgent(app, 'write');
     const grok = await connectAgent(app, 'read');
@@ -340,10 +376,10 @@ describe('알림: 웹훅과 MCP events', () => {
     const set = await call(muse.client, 'set_unread_activity_events', { kinds: ['trade', 'security'], profiles: ['코인 추세20'] });
     assert.deepEqual(set.data, { kinds: ['trade', 'security'], profiles: ['코인 추세20'] });
     const n = notifier();
-    n.emit('trade', '코인 추세20 KRW-BTC 체결', '매수', { symbol: 'KRW-BTC', profile: '코인 추세20' }, 'rv1');
-    n.emit('trade', '주식 RSI 005930 체결', '매수', { symbol: '005930', profile: '주식 RSI' }, 'rv2');
-    n.emit('large_expense', '큰 지출', '가구', {}, 'rv3');
-    n.emit('security', '인증 실패', '...', {}, 'rv4');
+    await n.emit('trade', '코인 추세20 KRW-BTC 체결', '매수', { symbol: 'KRW-BTC', profile: '코인 추세20' }, 'rv1');
+    await n.emit('trade', '주식 RSI 005930 체결', '매수', { symbol: '005930', profile: '주식 RSI' }, 'rv2');
+    await n.emit('large_expense', '큰 지출', '가구', {}, 'rv3');
+    await n.emit('security', '인증 실패', '...', {}, 'rv4');
     const titles = async (c: typeof muse) => (await call(c.client, 'list_unread_activity', {})).data.events.map((e: J) => e.title);
     assert.deepEqual(await titles(muse), ['코인 추세20 KRW-BTC 체결', '인증 실패']);
     assert.deepEqual(await titles(grok), ['코인 추세20 KRW-BTC 체결', '주식 RSI 005930 체결', '큰 지출', '인증 실패']);
@@ -376,20 +412,15 @@ describe('알림: 웹훅과 MCP events', () => {
   it('웹훅 받는 곳마다 받을 종류를 고르면 그 종류만 보낸다', async () => {
     const { client } = await connectAgent(app, 'write');
     await flush();
-    const grok = n0().targetFor('grok');
+    const grok = await n0().targetFor('grok');
     const r = await call(client, 'configure_notification_webhook', { target_id: grok, kinds: ['security'] });
     assert.deepEqual(r.data.kinds, ['security']);
-    const big = n0().emit('large_expense', '큰 지출 A', '...', {}, 'tk1');
-    const sec = n0().emit('security', '보안 A', '...', {}, 'tk2');
+    const big = await n0().emit('large_expense', '큰 지출 A', '...', {}, 'tk1');
+    const sec = await n0().emit('security', '보안 A', '...', {}, 'tk2');
     await n0().deliver();
-    const to = (id: string | null) =>
-      (
-        n0()
-          .history(200)
-          .find((e) => e.id === id)?.deliveries ?? []
-      ).map((d) => d.target_id);
-    assert.ok(!to(big).includes(grok), '고르지 않은 종류는 그 받는 곳에 보내지 않는다');
-    assert.ok(to(sec).includes(grok));
+    const to = async (id: string | null) => ((await n0().history(200)).find((e) => e.id === id)?.deliveries ?? []).map((d) => d.target_id);
+    assert.ok(!(await to(big)).includes(grok), '고르지 않은 종류는 그 받는 곳에 보내지 않는다');
+    assert.ok((await to(sec)).includes(grok));
     await call(client, 'configure_notification_webhook', { target_id: grok, kinds: null });
     await client.close();
   });
@@ -412,7 +443,7 @@ describe('알림: 웹훅과 MCP events', () => {
     const ok = await mcp(k.key);
     assert.equal(ok.status, 200, '공개 MCP 주소에서도 연결 키를 받는다');
     assert.ok(((await ok.json()) as J).result.tools.length > 20);
-    assert.ok(app.ledger.activity({ limit: 50 }).items.some((x) => x.actor === 'mcp:key Claude Code'));
+    assert.ok((await app.ledger.activity({ limit: 50 })).items.some((x) => x.actor === 'mcp:key Claude Code'));
     assert.equal((await mcp('hkw_key_wrong')).status, 401);
     const del = (await (
       await fetch(`${app.web}/api/v1/keys/delete`, { method: 'POST', headers: jsonH, body: JSON.stringify({ id: k.id }) })

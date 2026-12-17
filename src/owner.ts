@@ -8,7 +8,8 @@
  * 표는 OAuth 연결과 같은 파일(oauth.db)에 둔다.
  */
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
+import type { Db } from './db.ts';
+import { ddlToPostgres } from './db.ts';
 
 const SESSION_SECONDS = 30 * 24 * 3600;
 const MIN_PASSWORD = 8;
@@ -18,10 +19,13 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
 export class OwnerError extends Error {}
 
-export function createOwner(db: DatabaseSync, secureCookie: boolean) {
-  db.exec(`
+export async function createOwner(db: Db, secureCookie: boolean) {
+  const ddl = (sql: string) => (db.kind === 'postgres' ? ddlToPostgres(sql) : sql);
+  await db.exec(
+    ddl(`
     CREATE TABLE IF NOT EXISTS hkw_owner (id INTEGER PRIMARY KEY CHECK (id = 1), salt TEXT NOT NULL, hash TEXT NOT NULL, created_at TEXT NOT NULL, changed_at TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS hkw_sessions (hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, ip TEXT);`);
+    CREATE TABLE IF NOT EXISTS hkw_sessions (hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, ip TEXT);`),
+  );
   const cookieName = secureCookie ? '__Host-hkw_session' : 'hkw_session';
   const failures = new Map<string, { count: number; until: number }>();
   const now = () => Math.floor(Date.now() / 1000);
@@ -40,78 +44,83 @@ export function createOwner(db: DatabaseSync, secureCookie: boolean) {
       ?.split(/;\s*/)
       .find((part) => part.startsWith(`${cookieName}=`))
       ?.slice(cookieName.length + 1);
-  const issue = (ip: string | null) => {
+  const issue = async (ip: string | null) => {
     const token = randomBytes(32).toString('base64url');
-    db.prepare('INSERT INTO hkw_sessions(hash, created_at, expires_at, ip) VALUES (?, ?, ?, ?)').run(
+    await db.run(
+      'INSERT INTO hkw_sessions(hash, created_at, expires_at, ip) VALUES (?, ?, ?, ?)',
       sha(token),
       now(),
       now() + SESSION_SECONDS,
       ip,
     );
-    db.prepare('DELETE FROM hkw_sessions WHERE expires_at <= ?').run(now());
+    await db.run('DELETE FROM hkw_sessions WHERE expires_at <= ?', now());
     return cookie(token, SESSION_SECONDS);
   };
-  const row = () => db.prepare('SELECT salt, hash FROM hkw_owner WHERE id = 1').get() as { salt: string; hash: string } | undefined;
-  const matches = (password: string) => {
-    const r = row();
+  const row = async () => (await db.get('SELECT salt, hash FROM hkw_owner WHERE id = 1')) as { salt: string; hash: string } | undefined;
+  const matches = async (password: string) => {
+    const r = await row();
     if (!r) return false;
     const a = Buffer.from(derive(password, r.salt), 'base64');
     const b = Buffer.from(r.hash, 'base64');
     return a.length === b.length && timingSafeEqual(a, b);
   };
-  const store = (password: string) => {
+  const store = async (password: string) => {
     const salt = randomBytes(16).toString('base64');
     const stamp = new Date().toISOString();
-    db.prepare(
+    await db.run(
       'INSERT INTO hkw_owner(id, salt, hash, created_at, changed_at) VALUES (1, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET salt = excluded.salt, hash = excluded.hash, changed_at = excluded.changed_at',
-    ).run(salt, derive(password, salt), stamp, stamp);
+      salt,
+      derive(password, salt),
+      stamp,
+      stamp,
+    );
   };
 
   return {
     cookieName,
     /** 비밀번호가 아직 없으면(처음 실행) true */
-    needsSetup: () => !row(),
+    needsSetup: async () => !(await row()),
     /** 처음 한 번 비밀번호를 정하고 바로 로그인한다. 이미 정했으면 거절한다. */
-    setup(password: string, confirm: string, ip: string | null): string {
-      if (row()) throw new OwnerError('비밀번호는 이미 정해져 있습니다. 로그인해 주세요');
+    async setup(password: string, confirm: string, ip: string | null): Promise<string> {
+      if (await row()) throw new OwnerError('비밀번호는 이미 정해져 있습니다. 로그인해 주세요');
       check(password);
       if (password !== confirm) throw new OwnerError('두 비밀번호가 다릅니다');
-      store(password);
+      await store(password);
       return issue(ip);
     },
     /** 맞으면 Set-Cookie 값, 틀리거나 너무 많이 틀렸으면 undefined */
-    login(password: string, ip: string | null): string | undefined {
+    async login(password: string, ip: string | null): Promise<string | undefined> {
       const key = ip ?? '?';
       const t = Date.now();
       const f = failures.get(key);
       if (f && f.until > t && f.count >= 5) return undefined;
-      if (!matches(String(password ?? ''))) {
+      if (!(await matches(String(password ?? '')))) {
         failures.set(key, { count: (f && f.until > t ? f.count : 0) + 1, until: t + 15 * 60_000 });
         return undefined;
       }
       failures.delete(key);
       return issue(ip);
     },
-    isOwner(cookieHeader: string | undefined): boolean {
+    async isOwner(cookieHeader: string | undefined): Promise<boolean> {
       const token = read(cookieHeader);
-      return Boolean(token && db.prepare('SELECT 1 AS x FROM hkw_sessions WHERE hash = ? AND expires_at > ?').get(sha(token), now()));
+      return Boolean(token && (await db.get('SELECT 1 AS x FROM hkw_sessions WHERE hash = ? AND expires_at > ?', sha(token), now())));
     },
-    logout(cookieHeader: string | undefined): string {
+    async logout(cookieHeader: string | undefined): Promise<string> {
       const token = read(cookieHeader);
-      if (token) db.prepare('DELETE FROM hkw_sessions WHERE hash = ?').run(sha(token));
+      if (token) await db.run('DELETE FROM hkw_sessions WHERE hash = ?', sha(token));
       return cookie('', 0);
     },
     /** 지금 비밀번호를 확인하고 바꾼다. 모든 세션을 끝내고 새 세션 쿠키를 준다. */
-    change(current: string, next: string, confirm: string, ip: string | null): string {
-      if (!matches(String(current ?? ''))) throw new OwnerError('지금 비밀번호가 맞지 않습니다');
+    async change(current: string, next: string, confirm: string, ip: string | null): Promise<string> {
+      if (!(await matches(String(current ?? '')))) throw new OwnerError('지금 비밀번호가 맞지 않습니다');
       check(next);
       if (next !== confirm) throw new OwnerError('새 비밀번호 두 칸이 다릅니다');
-      store(next);
-      db.exec('DELETE FROM hkw_sessions');
+      await store(next);
+      await db.exec('DELETE FROM hkw_sessions');
       return issue(ip);
     },
-    sessions: () => (db.prepare('SELECT COUNT(*) AS n FROM hkw_sessions WHERE expires_at > ?').get(now()) as { n: number }).n,
+    sessions: async () => ((await db.get('SELECT COUNT(*) AS n FROM hkw_sessions WHERE expires_at > ?', now())) as { n: number }).n,
   };
 }
 
-export type Owner = ReturnType<typeof createOwner>;
+export type Owner = Awaited<ReturnType<typeof createOwner>>;

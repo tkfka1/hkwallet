@@ -21,7 +21,7 @@ describe('웹 호스트: Access 로그인, API, 화면', () => {
     const r = await fetch(`${app.web}/api/v1/accounts`, { headers: { 'Cf-Access-Jwt-Assertion': accessToken({ aud: ['other'] }) } });
     assert.equal(r.status, 401);
     assert.match(((await r.json()) as { error: string }).error, /다시 로그인/);
-    const denied = app.ledger.activity({ status: 'denied' }).items.filter((x) => x.action === 'access:rejected');
+    const denied = (await app.ledger.activity({ status: 'denied' })).items.filter((x) => x.action === 'access:rejected');
     assert.ok(denied.length >= 2);
     assert.equal((await fetch(`${app.web}/healthz`)).status, 200); // 상태 확인은 로그인 없이
   });
@@ -107,7 +107,7 @@ describe('웹 호스트: Access 로그인, API, 화면', () => {
   });
 
   it('모든 요청이 활동 기록에 남는다(조회 포함, 비밀값 제외)', async () => {
-    const log = app.ledger.activity({ limit: 200 }).items;
+    const log = (await app.ledger.activity({ limit: 200 })).items;
     const actions = log.map((x) => x.action);
     assert.ok(actions.includes('tool:add_account') && actions.includes('api:GET accounts') && actions.includes('api:GET summary'));
     const add = log.find((x) => x.action === 'tool:add_account' && x.status === 'ok');
@@ -168,14 +168,14 @@ describe('소유자 로그인: 처음에 비밀번호를 정하고, 그 뒤로�
     const out = await fetch(`${app.web}/logout`, { method: 'POST', redirect: 'manual', headers: { ...app.accessOnly, Cookie: cookie } });
     assert.equal(out.status, 303);
     assert.equal((await fetch(`${app.web}/api/v1/summary`, { headers: { ...app.accessOnly, Cookie: cookie } })).status, 401);
-    const acts = app.ledger.activity({ limit: 100 }).items.map((x) => `${x.action}:${x.status}`);
+    const acts = (await app.ledger.activity({ limit: 100 })).items.map((x) => `${x.action}:${x.status}`);
     assert.ok(
       acts.includes('owner:setup:ok') &&
         acts.includes('owner:login:ok') &&
         acts.includes('owner:login:denied') &&
         acts.includes('owner:logout:ok'),
     );
-    assert.ok(!JSON.stringify(app.ledger.activity({ limit: 200 })).includes(OWNER_PASSWORD), '비밀번호는 기록에 남지 않는다');
+    assert.ok(!JSON.stringify(await app.ledger.activity({ limit: 200 })).includes(OWNER_PASSWORD), '비밀번호는 기록에 남지 않는다');
   });
 
   it('비밀번호를 바꾸면 다른 세션은 모두 끝난다', async () => {
@@ -224,7 +224,7 @@ describe('MCP 호스트: 공개, OAuth, 도구', () => {
     const r = await fetch(`${app.mcp}/mcp`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     assert.equal(r.status, 401);
     assert.match(r.headers.get('www-authenticate') ?? '', /resource_metadata=/);
-    assert.ok(app.ledger.activity({ status: 'denied' }).items.some((x) => x.action === 'mcp:unauthorized'));
+    assert.ok((await app.ledger.activity({ status: 'denied' })).items.some((x) => x.action === 'mcp:unauthorized'));
   });
 
   it('고정 토큰은 공개 MCP 호스트에서 받지 않는다', async () => {
@@ -254,7 +254,7 @@ describe('MCP 호스트: 공개, OAuth, 도구', () => {
     assert.ok(!names.includes('add_transaction') && !names.includes('delete_transaction') && !names.includes('close_account'));
     const denied = await client.callTool({ name: 'add_account', arguments: { name: 'x', kind: 'bank' } });
     assert.equal(denied.isError, true);
-    assert.ok(app.ledger.activity({ status: 'denied' }).items.some((x) => x.action === 'tool:add_account'));
+    assert.ok((await app.ledger.activity({ status: 'denied' })).items.some((x) => x.action === 'tool:add_account'));
     await client.close();
   });
 
@@ -284,7 +284,7 @@ describe('MCP 호스트: 공개, OAuth, 도구', () => {
     });
     assert.equal(unknown.isError, true);
 
-    const log = app.ledger.activity({ channel: 'mcp', limit: 100 }).items;
+    const log = (await app.ledger.activity({ channel: 'mcp', limit: 100 })).items;
     const mine = log.filter((x) => String(x.actor).startsWith('mcp:Test Agent'));
     assert.ok(mine.some((x) => x.action === 'tool:add_transaction' && x.status === 'ok'));
     assert.ok(mine.some((x) => x.action === 'mcp:initialize') && mine.some((x) => x.action === 'mcp:tools/list'));
@@ -333,7 +333,9 @@ describe('접속 주소: 프록시 헤더는 trustProxy일 때만 믿는다', ()
     const app = await startApp({ trustProxy: false });
     try {
       await fetch(`${app.web}/api/v1/summary`, { headers: { ...app.owner, 'X-Forwarded-For': '6.6.6.6', 'CF-Connecting-IP': '6.6.6.6' } });
-      const row = app.ledger.get("SELECT ip FROM activity WHERE action = 'api:GET summary' ORDER BY id DESC LIMIT 1") as { ip: string };
+      const row = (await app.ledger.get("SELECT ip FROM activity WHERE action = 'api:GET summary' ORDER BY id DESC LIMIT 1")) as {
+        ip: string;
+      };
       assert.notEqual(row.ip, '6.6.6.6');
       assert.match(row.ip, /127\.0\.0\.1/);
     } finally {
@@ -344,7 +346,9 @@ describe('접속 주소: 프록시 헤더는 trustProxy일 때만 믿는다', ()
     const app = await startApp({ trustProxy: true });
     try {
       await fetch(`${app.web}/api/v1/summary`, { headers: { ...app.owner, 'CF-Connecting-IP': '203.0.113.9' } });
-      const row = app.ledger.get("SELECT ip FROM activity WHERE action = 'api:GET summary' ORDER BY id DESC LIMIT 1") as { ip: string };
+      const row = (await app.ledger.get("SELECT ip FROM activity WHERE action = 'api:GET summary' ORDER BY id DESC LIMIT 1")) as {
+        ip: string;
+      };
       assert.equal(row.ip, '203.0.113.9');
     } finally {
       await app.close();

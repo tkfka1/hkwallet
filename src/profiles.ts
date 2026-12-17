@@ -5,6 +5,7 @@
  * 을 따로 가진다. 그래서 "공격형"과 "안정형"처럼 서로 다른 방식을 나란히 돌려서 성적을 견줄 수 있다.
  * 모두 가상 체결이고 실제 주문은 나가지 않는다. 프로필 0('기본')은 예전부터 있던 모의투자다.
  */
+
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Invest } from './invest.ts';
@@ -18,6 +19,7 @@ import { riskConfig } from './trading/risk.ts';
 import { Runner } from './trading/runner.ts';
 import { tradingStatus } from './trading/status.ts';
 import { build, REGISTRY } from './trading/strategies.ts';
+import { mapSeq } from './util.ts';
 
 export class ProfileError extends LedgerError {}
 
@@ -77,13 +79,19 @@ export class PaperProfiles {
     this.stateRoot = stateRoot;
     this.md = md;
     this.live = live;
+  }
+
+  /** 표를 만든다(Invest가 paper_profiles를 먼저 만든다). */
+  async init(): Promise<this> {
+    const ledger = this.L;
     // 프로필마다 하루 한 줄 성적(봇 평가액 합계)을 남겨 기간별 변화를 본다.
-    ledger.db.exec(
+    await ledger.schema(
       'CREATE TABLE IF NOT EXISTS profile_snapshots (date TEXT NOT NULL, profile_id INTEGER NOT NULL, krw_equity TEXT NOT NULL, krw_start TEXT NOT NULL, usd_equity TEXT NOT NULL, usd_start TEXT NOT NULL, holding INTEGER NOT NULL, trades INTEGER NOT NULL, PRIMARY KEY (date, profile_id))',
     );
-    const cols = new Set(ledger.all('PRAGMA table_info(paper_profiles)').map((c) => c.name));
-    if (!cols.has('market')) ledger.db.exec('ALTER TABLE paper_profiles ADD COLUMN market TEXT');
-    if (!cols.has('notify_trades')) ledger.db.exec('ALTER TABLE paper_profiles ADD COLUMN notify_trades INTEGER NOT NULL DEFAULT 1');
+    const cols = new Set(await ledger.columns('paper_profiles'));
+    if (!cols.has('market')) await ledger.schema('ALTER TABLE paper_profiles ADD COLUMN market TEXT');
+    if (!cols.has('notify_trades')) await ledger.schema('ALTER TABLE paper_profiles ADD COLUMN notify_trades INTEGER NOT NULL DEFAULT 1');
+    return this;
   }
 
   private row(r: Row): Profile {
@@ -102,18 +110,18 @@ export class PaperProfiles {
     };
   }
 
-  profiles(): Profile[] {
-    return this.L.all('SELECT * FROM paper_profiles ORDER BY id').map((r) => this.row(r));
+  async profiles(): Promise<Profile[]> {
+    return (await this.L.all('SELECT * FROM paper_profiles ORDER BY id')).map((r) => this.row(r));
   }
 
-  names(): Map<number, string> {
-    return new Map(this.profiles().map((p) => [p.id, p.name]));
+  async names(): Promise<Map<number, string>> {
+    return new Map((await this.profiles()).map((p) => [p.id, p.name]));
   }
 
-  get(ref: unknown): Profile {
-    const id = this.invest.paperProfile(ref);
+  async get(ref: unknown): Promise<Profile> {
+    const id = await this.invest.paperProfile(ref);
     if (id === 0) throw new ProfileError("'기본' 프로필은 이름을 바꾸거나 지울 수 없습니다");
-    return this.row(this.L.get('SELECT * FROM paper_profiles WHERE id = ?', id) as Row);
+    return this.row((await this.L.get('SELECT * FROM paper_profiles WHERE id = ?', id)) as Row);
   }
 
   /** 종목이 프로필의 시장에 맞는지 본다. */
@@ -125,11 +133,11 @@ export class PaperProfiles {
       throw new ProfileError(`${symbol}은 코인입니다. 이 프로필은 주식(국내 005930, 미국 AAPL) 전용입니다`);
   }
 
-  private check(p: ProfileInput, cur?: Profile) {
+  private async check(p: ProfileInput, cur?: Profile) {
     const name = (p.name ?? cur?.name ?? '').trim();
     if (!name || [...name].length > 30) throw new ProfileError('프로필 이름은 1~30자로 넣어 주세요');
     if (name === '기본' || /^\d+$/.test(name)) throw new ProfileError("프로필 이름은 '기본'이나 숫자만으로 정할 수 없습니다");
-    const dup = this.L.get('SELECT id FROM paper_profiles WHERE name = ?', name);
+    const dup = await this.L.get('SELECT id FROM paper_profiles WHERE name = ?', name);
     if (dup && dup.id !== cur?.id) throw new ProfileError(`같은 이름의 프로필이 이미 있습니다: ${name}`);
     const strategy = p.strategy === undefined ? (cur?.strategy ?? null) : p.strategy;
     if (strategy && !(strategy in REGISTRY)) throw new ProfileError(`전략은 ${Object.keys(REGISTRY).sort().join(', ')} 중 하나입니다`);
@@ -172,32 +180,34 @@ export class PaperProfiles {
     };
   }
 
-  create(p: ProfileInput, actor = 'web'): Profile {
-    if (this.profiles().length >= MAX_PROFILES) throw new ProfileError(`프로필은 ${MAX_PROFILES}개까지입니다`);
-    const v = this.check(p);
-    const id = this.L.tx(() => {
-      const id = this.L.run(
-        'INSERT INTO paper_profiles(name, market, cash, strategy, params, symbols, stop_loss_pct, take_profit_pct, created_at) VALUES (?,?,?,?,?,?,?,?,?)',
-        v.name,
-        v.market,
-        v.cash.toFixed(),
-        v.strategy,
-        JSON.stringify(v.params),
-        JSON.stringify(v.symbols),
-        v.stop === null ? null : String(v.stop),
-        v.take === null ? null : String(v.take),
-        nowIso(),
+  async create(p: ProfileInput, actor = 'web'): Promise<Profile> {
+    if ((await this.profiles()).length >= MAX_PROFILES) throw new ProfileError(`프로필은 ${MAX_PROFILES}개까지입니다`);
+    const v = await this.check(p);
+    const id = await this.L.tx(async () => {
+      const id = (
+        await this.L.run(
+          'INSERT INTO paper_profiles(name, market, cash, strategy, params, symbols, stop_loss_pct, take_profit_pct, created_at) VALUES (?,?,?,?,?,?,?,?,?)',
+          v.name,
+          v.market,
+          v.cash.toFixed(),
+          v.strategy,
+          JSON.stringify(v.params),
+          JSON.stringify(v.symbols),
+          v.stop === null ? null : String(v.stop),
+          v.take === null ? null : String(v.take),
+          nowIso(),
+        )
       ).lastId;
-      if (p.notify_trades === false) this.L.run('UPDATE paper_profiles SET notify_trades = 0 WHERE id = ?', id);
-      this.L.audit(actor, 'paper_profile_create', { id, name: v.name, market: v.market, strategy: v.strategy, symbols: v.symbols });
+      if (p.notify_trades === false) await this.L.run('UPDATE paper_profiles SET notify_trades = 0 WHERE id = ?', id);
+      await this.L.audit(actor, 'paper_profile_create', { id, name: v.name, market: v.market, strategy: v.strategy, symbols: v.symbols });
       return id;
     });
     return this.get(id);
   }
 
-  update(ref: unknown, p: ProfileInput & { new_name?: string }, actor = 'web'): Profile {
-    const cur = this.get(ref);
-    const v = this.check({ ...p, name: p.new_name ?? cur.name }, cur);
+  async update(ref: unknown, p: ProfileInput & { new_name?: string }, actor = 'web'): Promise<Profile> {
+    const cur = await this.get(ref);
+    const v = await this.check({ ...p, name: p.new_name ?? cur.name }, cur);
     // 전략·인자·손절·익절이 바뀌면 봇을 처음부터 다시 시작하고, 빠진 종목의 봇은 지운다.
     const changed =
       v.strategy !== cur.strategy ||
@@ -205,8 +215,8 @@ export class PaperProfiles {
       v.stop !== cur.stop_loss_pct ||
       v.take !== cur.take_profit_pct;
     for (const s of cur.symbols) if (changed || !v.symbols.includes(s)) this.dropBot(cur.id, s);
-    this.L.tx(() => {
-      this.L.run(
+    await this.L.tx(async () => {
+      await this.L.run(
         'UPDATE paper_profiles SET name = ?, strategy = ?, params = ?, symbols = ?, stop_loss_pct = ?, take_profit_pct = ? WHERE id = ?',
         v.name,
         v.strategy,
@@ -217,11 +227,12 @@ export class PaperProfiles {
         cur.id,
       );
       // 시작 금액은 다시 시작할 때(reset_paper_account) 바뀐다. 여기서는 새 프로필의 기본값만 바꾼다.
-      if (p.cash !== undefined && p.cash !== null) this.L.run('UPDATE paper_profiles SET cash = ? WHERE id = ?', v.cash.toFixed(), cur.id);
+      if (p.cash !== undefined && p.cash !== null)
+        await this.L.run('UPDATE paper_profiles SET cash = ? WHERE id = ?', v.cash.toFixed(), cur.id);
       // 체결 알림 켜기·끄기는 봇을 다시 시작하지 않는다.
       if (p.notify_trades !== undefined)
-        this.L.run('UPDATE paper_profiles SET notify_trades = ? WHERE id = ?', p.notify_trades ? 1 : 0, cur.id);
-      this.L.audit(actor, 'paper_profile_update', {
+        await this.L.run('UPDATE paper_profiles SET notify_trades = ? WHERE id = ?', p.notify_trades ? 1 : 0, cur.id);
+      await this.L.audit(actor, 'paper_profile_update', {
         id: cur.id,
         name: v.name,
         strategy: v.strategy,
@@ -233,16 +244,16 @@ export class PaperProfiles {
     return this.get(cur.id);
   }
 
-  delete(ref: unknown, actor = 'web'): boolean {
-    const cur = this.get(ref);
-    this.L.tx(() => {
-      this.L.run("DELETE FROM invest_holdings WHERE mode = 'paper' AND account_id = ?", -cur.id);
-      this.L.run("DELETE FROM invest_trades WHERE mode = 'paper' AND account_id = ?", -cur.id);
-      this.L.run('DELETE FROM invest_snapshots WHERE mode = ?', `paper:${cur.id}`);
-      this.L.run('DELETE FROM settings WHERE key IN (?, ?)', `paper_cash:${cur.id}`, `paper_start:${cur.id}`);
-      this.L.run('DELETE FROM profile_snapshots WHERE profile_id = ?', cur.id);
-      this.L.run('DELETE FROM paper_profiles WHERE id = ?', cur.id);
-      this.L.audit(actor, 'paper_profile_delete', { id: cur.id, name: cur.name });
+  async delete(ref: unknown, actor = 'web'): Promise<boolean> {
+    const cur = await this.get(ref);
+    await this.L.tx(async () => {
+      await this.L.run("DELETE FROM invest_holdings WHERE mode = 'paper' AND account_id = ?", -cur.id);
+      await this.L.run("DELETE FROM invest_trades WHERE mode = 'paper' AND account_id = ?", -cur.id);
+      await this.L.run('DELETE FROM invest_snapshots WHERE mode = ?', `paper:${cur.id}`);
+      await this.L.run('DELETE FROM settings WHERE key IN (?, ?)', `paper_cash:${cur.id}`, `paper_start:${cur.id}`);
+      await this.L.run('DELETE FROM profile_snapshots WHERE profile_id = ?', cur.id);
+      await this.L.run('DELETE FROM paper_profiles WHERE id = ?', cur.id);
+      await this.L.audit(actor, 'paper_profile_delete', { id: cur.id, name: cur.name });
     });
     if (this.stateRoot) rmSync(join(this.stateRoot, `p${cur.id}`), { recursive: true, force: true });
     return true;
@@ -262,7 +273,7 @@ export class PaperProfiles {
       id: 0,
       name: '기본',
       market: null,
-      cash: this.invest.paperStartCash(0),
+      cash: await this.invest.paperStartCash(0),
       strategy: null,
       params: {},
       symbols: [],
@@ -271,14 +282,14 @@ export class PaperProfiles {
       notify_trades: true,
       created_at: null,
     };
-    const status = this.status();
+    const status = await this.status();
     const weekAgo = this.kstDate(new Date(this.now().getTime() - 7 * 86_400_000));
     const out = [];
-    for (const p of [defaults, ...this.profiles()]) {
+    for (const p of [defaults, ...(await this.profiles())]) {
       const pf = await this.invest.portfolio('paper', true, p.id || null);
       const bots = this.botsOf(status, p.id);
       // 1주 전(또는 그 뒤 첫날) 기록과 견준 변화
-      const base = this.L.get(
+      const base = await this.L.get(
         'SELECT krw_equity, usd_equity FROM profile_snapshots WHERE profile_id = ? AND date >= ? ORDER BY date LIMIT 1',
         p.id,
         weekAgo,
@@ -300,8 +311,8 @@ export class PaperProfiles {
     return new Date(d.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
   }
 
-  private status() {
-    return tradingStatus(this.stateRoot, this.names()) as {
+  private async status() {
+    return tradingStatus(this.stateRoot, await this.names()) as {
       profile: number;
       currency: string;
       equity: string | null;
@@ -312,7 +323,7 @@ export class PaperProfiles {
   }
 
   /** 프로필 봇들의 합계: 봇 수, 보유 중, 끝난 거래 수, 원화·달러 평가액과 시작 금액, 원화 수익률 */
-  private botsOf(status: ReturnType<PaperProfiles['status']>, id: number) {
+  private botsOf(status: Awaited<ReturnType<PaperProfiles['status']>>, id: number) {
     const bots = status.filter((b) => b.profile === id);
     const sum = (cur: string, f: (b: (typeof bots)[number]) => string | null) =>
       bots.filter((b) => b.currency === cur).reduce((a, b) => a.plus(f(b) ?? 0), new Decimal(0));
@@ -335,15 +346,15 @@ export class PaperProfiles {
   }
 
   /** 오늘(KST) 성적을 한 줄로 남긴다. 같은 날 다시 부르면 덮어쓴다. */
-  snapshot(): number {
+  async snapshot(): Promise<number> {
     const today = this.kstDate(this.now());
-    const status = this.status();
+    const status = await this.status();
     let n = 0;
-    for (const p of this.profiles()) {
+    for (const p of await this.profiles()) {
       if (!p.strategy) continue;
       const b = this.botsOf(status, p.id);
       if (!b.count) continue;
-      this.L.run(
+      await this.L.run(
         'INSERT INTO profile_snapshots VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(date, profile_id) DO UPDATE SET krw_equity=excluded.krw_equity, krw_start=excluded.krw_start, usd_equity=excluded.usd_equity, usd_start=excluded.usd_start, holding=excluded.holding, trades=excluded.trades',
         today,
         p.id,
@@ -360,9 +371,9 @@ export class PaperProfiles {
   }
 
   /** 프로필별 날짜별 성적(원화 수익률 %). 그래프와 표에 쓴다. */
-  history(days = 90) {
+  async history(days = 90) {
     const from = this.kstDate(new Date(this.now().getTime() - days * 86_400_000));
-    const names = this.names();
+    const names = await this.names();
     const series = new Map<
       number,
       {
@@ -373,7 +384,7 @@ export class PaperProfiles {
     >();
     const pct = (a: string, b: string) =>
       new Decimal(b).gt(0) ? new Decimal(a).div(b).minus(1).times(100).toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN) : null;
-    for (const r of this.L.all('SELECT * FROM profile_snapshots WHERE date >= ? ORDER BY profile_id, date', from)) {
+    for (const r of await this.L.all('SELECT * FROM profile_snapshots WHERE date >= ? ORDER BY profile_id, date', from)) {
       const id = r.profile_id as number;
       if (!names.has(id)) continue;
       const s = series.get(id) ?? { id, name: names.get(id) as string, points: [] };
@@ -390,36 +401,38 @@ export class PaperProfiles {
   }
 
   /** 월요일 오전 9시(KST) 이후 한 번, 지난주 프로필 성적을 알린다. */
-  weeklyReport(): string | null {
+  async weeklyReport(): Promise<string | null> {
     if (!this.notifier) return null;
     const now = this.now();
     const local = new Date(now.getTime() + 9 * 3600_000);
     if (local.getUTCDay() !== 1 || local.getUTCHours() < 9) return null;
     const today = this.kstDate(now);
     const weekAgo = this.kstDate(new Date(now.getTime() - 7 * 86_400_000));
-    const status = this.status();
-    const rows = this.profiles()
-      .filter((p) => p.strategy)
-      .map((p) => {
-        const b = this.botsOf(status, p.id);
-        const base = this.L.get(
-          'SELECT krw_equity, usd_equity FROM profile_snapshots WHERE profile_id = ? AND date >= ? ORDER BY date LIMIT 1',
-          p.id,
-          weekAgo,
-        );
-        const eq = p.market === 'stock' && b.krw_start.isZero() ? b.usd_equity : b.krw_equity;
-        const then = base ? new Decimal(String(p.market === 'stock' && b.krw_start.isZero() ? base.usd_equity : base.krw_equity)) : null;
-        const week = then?.gt(0) ? eq.div(then).minus(1).times(100).toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN) : null;
-        return {
-          name: p.name,
-          total: b.krw_return_pct ?? b.usd_return_pct,
-          week,
-          trades: b.closed_trades,
-          holding: b.holding,
-          count: b.count,
-        };
-      })
-      .filter((r) => r.count);
+    const status = await this.status();
+    const rows = (
+      await mapSeq(
+        (await this.profiles()).filter((p) => p.strategy),
+        async (p) => {
+          const b = this.botsOf(status, p.id);
+          const base = await this.L.get(
+            'SELECT krw_equity, usd_equity FROM profile_snapshots WHERE profile_id = ? AND date >= ? ORDER BY date LIMIT 1',
+            p.id,
+            weekAgo,
+          );
+          const eq = p.market === 'stock' && b.krw_start.isZero() ? b.usd_equity : b.krw_equity;
+          const then = base ? new Decimal(String(p.market === 'stock' && b.krw_start.isZero() ? base.usd_equity : base.krw_equity)) : null;
+          const week = then?.gt(0) ? eq.div(then).minus(1).times(100).toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN) : null;
+          return {
+            name: p.name,
+            total: b.krw_return_pct ?? b.usd_return_pct,
+            week,
+            trades: b.closed_trades,
+            holding: b.holding,
+            count: b.count,
+          };
+        },
+      )
+    ).filter((r) => r.count);
     if (!rows.length) return null;
     rows.sort((a, b) => (b.week ?? new Decimal(-1e9)).cmp(a.week ?? new Decimal(-1e9)));
     const sign = (x: Decimal | null) => (x === null ? '-' : `${x.gte(0) ? '+' : ''}${x.toFixed(2)}%`);
@@ -448,7 +461,7 @@ export class PaperProfiles {
    */
   async compareBacktests(days = 730) {
     const out = [];
-    for (const p of this.profiles()) {
+    for (const p of await this.profiles()) {
       if (!p.strategy || !p.symbols.length) {
         out.push({ id: p.id, name: p.name, strategy: p.strategy, params: p.params, items: [], summary: null });
         continue;
@@ -510,16 +523,16 @@ export class PaperProfiles {
   }
 
   /** 프로필에 봇 종목 하나를 더한다(전략은 프로필 것을 쓴다). */
-  addBot(ref: unknown, symbolIn: string, actor = 'web'): Profile {
-    const cur = this.get(ref);
+  async addBot(ref: unknown, symbolIn: string, actor = 'web'): Promise<Profile> {
+    const cur = await this.get(ref);
     const symbol = symbolIn.trim().toUpperCase();
     if (cur.symbols.includes(symbol)) throw new ProfileError(`${symbol} 봇이 이미 있습니다`);
     return this.update(cur.id, { symbols: [...cur.symbols, symbol] }, actor);
   }
 
   /** 프로필에서 봇 종목 하나를 뺀다(그 봇의 가상 체결 기록도 지운다). */
-  removeBot(ref: unknown, symbolIn: string, actor = 'web'): Profile {
-    const cur = this.get(ref);
+  async removeBot(ref: unknown, symbolIn: string, actor = 'web'): Promise<Profile> {
+    const cur = await this.get(ref);
     const symbol = symbolIn.trim().toUpperCase();
     if (!cur.symbols.includes(symbol)) throw new ProfileError(`${symbol} 봇이 없습니다`);
     return this.update(cur.id, { symbols: cur.symbols.filter((s) => s !== symbol) }, actor);
@@ -530,7 +543,7 @@ export class PaperProfiles {
    * 코인 봇은 '코인 기본', 주식 봇은 '주식 기본'(전략이 다르면 번호를 붙인다)으로 묶고, 상태 폴더를 그대로 옮겨 이어서 돈다.
    * 옮길 것이 없으면 아무 일도 하지 않는다.
    */
-  migrateLegacyBots(): number {
+  async migrateLegacyBots(): Promise<number> {
     const root = this.stateRoot;
     if (!root || !existsSync(root)) return 0;
     // biome-ignore lint/suspicious/noExplicitAny: 저장된 JSON
@@ -567,7 +580,7 @@ export class PaperProfiles {
       const n = (used.get(g.market) ?? 0) + 1;
       used.set(g.market, n);
       const base = g.market === 'crypto' ? '코인 기본' : '주식 기본';
-      const p = this.create(
+      const p = await this.create(
         {
           name: n === 1 ? base : `${base} ${n}`,
           market: g.market,
@@ -584,7 +597,7 @@ export class PaperProfiles {
         moved += 1;
       }
     }
-    this.L.run("DELETE FROM settings WHERE key = 'stock_bots'");
+    await this.L.run("DELETE FROM settings WHERE key = 'stock_bots'");
     return moved;
   }
 
@@ -614,7 +627,7 @@ export class PaperProfiles {
   async tickAll(): Promise<number> {
     if (!this.stateRoot) return 0;
     let n = 0;
-    for (const p of this.profiles()) {
+    for (const p of await this.profiles()) {
       if (!p.strategy) continue;
       for (const s of p.symbols) {
         try {
@@ -633,8 +646,8 @@ export class PaperProfiles {
     const run = async () => {
       try {
         await this.tickAll();
-        this.snapshot();
-        this.weeklyReport();
+        await this.snapshot();
+        await this.weeklyReport();
       } catch (e) {
         console.error('profile bots loop failed', e);
       }

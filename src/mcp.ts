@@ -4,7 +4,7 @@
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
-import { HkaimcpError, VERIFICATION_FAILED } from 'hkaimcp';
+import { EVENTS_ERROR, EVENTS_EXTENSION, HkaimcpError, usesFinalEvents, VERIFICATION_FAILED } from 'hkaimcp';
 import { NOTIFICATION_INSTRUCTIONS } from 'hkaimcp/mcp';
 import { NotifyError } from 'hkaimcp/notify';
 import { z } from 'zod';
@@ -103,16 +103,25 @@ export function createMcpServer(registry: Registry, caller: Caller, version: str
   // MCP events 확장(OpenAI dots). 핵심 규격이 아니라서 SDK에 도우미가 없다.
   if (caller.scopes.includes('read')) {
     const notifier = registry.svc.notifier;
-    server.server.registerCapabilities({ events: {} } as Parameters<typeof server.server.registerCapabilities>[0]);
+    // ChatGPT는 초안대로 capabilities.events를, 확정본(SEP-3415) 클라이언트는 capabilities.extensions를 본다.
+    server.server.registerCapabilities({
+      events: {},
+      extensions: { [EVENTS_EXTENSION]: {} },
+    } as Parameters<typeof server.server.registerCapabilities>[0]);
     const eventMethod = (method: string, handler: (params: unknown) => unknown) =>
       server.server.setRequestHandler(z.object({ method: z.literal(method), params: z.unknown().optional() }), async ({ params }) => {
         try {
-          return (await handler(params)) as Record<string, unknown>;
+          const result = (await handler(params)) as Record<string, unknown>;
+          return usesFinalEvents(params) ? { resultType: 'complete', ...result } : result;
         } catch (error) {
           if (error instanceof HkaimcpError && (error.code === 'challenge_failed' || error.code === 'timeout')) {
-            throw new McpError(VERIFICATION_FAILED, 'Webhook verification failed', {
-              reason: error.code === 'timeout' ? 'timeout' : 'challenge_failed',
-            });
+            throw new McpError(
+              usesFinalEvents(params) ? EVENTS_ERROR.callbackEndpoint : VERIFICATION_FAILED,
+              'Webhook verification failed',
+              {
+                reason: error.code === 'timeout' ? 'timeout' : 'challenge_failed',
+              },
+            );
           }
           if (error instanceof HkaimcpError || error instanceof NotifyError) throw new McpError(ErrorCode.InvalidParams, error.message);
           throw error;

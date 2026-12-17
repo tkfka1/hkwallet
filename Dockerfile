@@ -17,7 +17,7 @@ RUN arch=$([ "$TARGETARCH" = "arm64" ] && echo aarch64 || echo x86_64) \
   && chmod 755 /opt/ai/bin/grok \
   && /opt/ai/bin/claude --version && /opt/ai/bin/codex --version && HOME=/tmp /opt/ai/bin/grok --version
 
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim AS runtime
 ARG APP_BUILD=dev
 ENV NODE_ENV=production TZ=Asia/Seoul HKWALLET_BUILD=$APP_BUILD HKWALLET_DATA_DIR=/data PORT=8787 PATH=/opt/ai/bin:$PATH
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
@@ -31,3 +31,10 @@ USER 1000:1000
 WORKDIR /data
 EXPOSE 8787
 CMD ["node", "/app/src/main.ts"]
+
+# CI gate: start the image's server with no network and a fresh data dir; built before any push.
+FROM runtime AS smoke
+COPY scripts/smoke-image.mjs /tmp/smoke-image.mjs
+RUN --network=none node /tmp/smoke-image.mjs
+
+FROM runtime

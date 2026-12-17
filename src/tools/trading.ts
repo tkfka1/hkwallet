@@ -17,7 +17,7 @@ export const tradingTools: AnyTool[] = [
     description: '자동매매 봇의 종목별 상태, 평가금액, 보유, 거래 수(프로필별). 모두 가상 체결인 모의매매다.',
     kind: 'read',
     shape: {},
-    handler: ({ stateRoot, profiles }) => tradingStatus(stateRoot, profiles.names()),
+    handler: async ({ stateRoot, profiles }) => tradingStatus(stateRoot, await profiles.names()),
   }),
   defineTool({
     name: 'backtest_strategy',

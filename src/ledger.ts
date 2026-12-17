@@ -5,10 +5,9 @@
  * 계좌 잔액 = 시작 잔액 + 거래 합계. 증권·코인·부동산처럼 시세로 값이 바뀌는 계좌는 가장 최근 평가액이 있으면 그 값.
  * 순자산 = 모든 열린 계좌 잔액의 합.
  */
-import { createHash } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+
+import { createHash, randomBytes } from 'node:crypto';
+import { type Db, type Param as DbParam, ddlToPostgres, openPostgres, sqliteDb } from './db.ts';
 import {
   Dec,
   Decimal,
@@ -23,7 +22,8 @@ import {
   pyJsonList,
   todayIso,
 } from './money.ts';
-import { DEFAULT_CATEGORIES, SCHEMA } from './schema.ts';
+import { DEFAULT_CATEGORIES, pgSchema, SCHEMA } from './schema.ts';
+import { mapSeq } from './util.ts';
 
 export const ACCOUNT_KINDS: Record<string, string> = {
   bank: '은행',
@@ -40,7 +40,7 @@ export const VALUED_KINDS = new Set(['brokerage', 'crypto', 'pension', 'property
 export const CATEGORY_KINDS = ['expense', 'income', 'transfer'];
 
 export type Row = Record<string, string | number | null>;
-type Param = SQLInputValue | undefined;
+type Param = DbParam;
 
 export interface CsvMapping {
   date: string;
@@ -161,58 +161,78 @@ export function decodeCsv(data: Uint8Array, encoding?: string | null): string {
 }
 
 export class Ledger {
-  readonly path: string;
-  readonly db: DatabaseSync;
+  /** SQLite 파일 경로(알림 저장소가 옆에 notify.db를 둔다). PostgreSQL이면 null */
+  readonly path: string | null;
+  readonly db: Db;
 
-  constructor(path: string) {
+  constructor(db: Db, path: string | null = null) {
+    this.db = db;
     this.path = path;
-    if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
-    this.db = new DatabaseSync(path);
-    this.db.exec('PRAGMA foreign_keys = ON');
-    this.db.exec('PRAGMA journal_mode = WAL');
-    this.db.exec('PRAGMA busy_timeout = 30000');
-    this.db.exec(SCHEMA);
-    if (!this.get('SELECT 1 AS x FROM categories LIMIT 1')) {
-      const ins = this.db.prepare('INSERT INTO categories(name, kind) VALUES (?, ?)');
-      for (const [name, kind] of DEFAULT_CATEGORIES) ins.run(name, kind);
-    }
   }
 
-  close(): void {
-    this.db.close();
+  /** 장부를 연다. 경로면 SQLite 파일(`:memory:`는 메모리), Db면 그 연결(PostgreSQL). 표가 없으면 만든다. */
+  static async open(target: string | Db): Promise<Ledger> {
+    // 시험: HKWALLET_TEST_DATABASE_URL이 있으면 메모리 장부 대신 PostgreSQL의 새 스키마를 쓴다(같은 시험을 두 DB에서 돌린다).
+    const testPg = target === ':memory:' ? process.env.HKWALLET_TEST_DATABASE_URL : undefined;
+    if (testPg) {
+      const schema = `t_${randomBytes(6).toString('hex')}`;
+      target = (await openPostgres(testPg, { schema, max: 2 })).db;
+    }
+    const L = typeof target === 'string' ? new Ledger(sqliteDb(target), target) : new Ledger(target);
+    await L.db.exec(L.db.kind === 'postgres' ? pgSchema() : SCHEMA);
+    if (!(await L.get('SELECT 1 AS x FROM categories LIMIT 1')))
+      for (const [name, kind] of DEFAULT_CATEGORIES) await L.run('INSERT INTO categories(name, kind) VALUES (?, ?)', name, kind);
+    return L;
+  }
+
+  async close(): Promise<void> {
+    await this.db.close();
   }
 
   // ---- 쿼리 도우미 ----
-  all(sql: string, ...params: Param[]): Row[] {
-    return this.db.prepare(sql).all(...(params.map((p) => p ?? null) as SQLInputValue[])) as Row[];
+  async all(sql: string, ...params: Param[]): Promise<Row[]> {
+    return (await this.db.all(sql, ...params)) as Row[];
   }
 
-  get(sql: string, ...params: Param[]): Row | undefined {
-    return this.db.prepare(sql).get(...(params.map((p) => p ?? null) as SQLInputValue[])) as Row | undefined;
+  async get(sql: string, ...params: Param[]): Promise<Row | undefined> {
+    return (await this.db.get(sql, ...params)) as Row | undefined;
   }
 
-  run(sql: string, ...params: Param[]): { changes: number; lastId: number } {
-    const r = this.db.prepare(sql).run(...(params.map((p) => p ?? null) as SQLInputValue[]));
-    return { changes: Number(r.changes), lastId: Number(r.lastInsertRowid) };
+  run(sql: string, ...params: Param[]): Promise<{ changes: number; lastId: number }> {
+    return this.db.run(sql, ...params);
   }
 
-  tx<T>(fn: () => T): T {
-    this.db.exec('BEGIN IMMEDIATE');
-    try {
-      const r = fn();
-      this.db.exec('COMMIT');
-      return r;
-    } catch (e) {
-      this.db.exec('ROLLBACK');
-      throw e;
-    }
+  exec(sql: string): Promise<void> {
+    return this.db.exec(sql);
+  }
+
+  tx<T>(fn: () => Promise<T>): Promise<T> {
+    return this.db.tx(fn);
+  }
+
+  /** 표 만들기·고치기(SQLite 문법). PostgreSQL이면 형을 바꿔 보낸다. */
+  schema(sql: string): Promise<void> {
+    return this.db.exec(this.db.kind === 'postgres' ? ddlToPostgres(sql) : sql);
+  }
+
+  /** 표의 열 이름 */
+  columns(table: string): Promise<string[]> {
+    return this.db.columns(table);
   }
 
   // ---- 활동 기록 (모든 경로, 조회 포함, 지우거나 고칠 수 없다) ----
-  logActivity(channel: string, actor: string, action: string, target = '', status = 'ok', detail: unknown = {}, ip?: string | null): void {
+  async logActivity(
+    channel: string,
+    actor: string,
+    action: string,
+    target = '',
+    status = 'ok',
+    detail: unknown = {},
+    ip?: string | null,
+  ): Promise<void> {
     let text = jsonText(redact(detail ?? {}));
     if (text.length > 8000) text = `${text.slice(0, 8000)}…`;
-    this.run(
+    await this.run(
       'INSERT INTO activity(ts, channel, actor, action, target, status, detail, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       nowIsoMs(),
       channel,
@@ -225,7 +245,9 @@ export class Ledger {
     );
   }
 
-  activity(opts: { limit?: number; offset?: number; channel?: string; status?: string; q?: string; start?: string; end?: string } = {}) {
+  async activity(
+    opts: { limit?: number; offset?: number; channel?: string; status?: string; q?: string; start?: string; end?: string } = {},
+  ) {
     const where: string[] = [];
     const args: Param[] = [];
     if (opts.channel) {
@@ -250,7 +272,7 @@ export class Ledger {
     }
     const w = where.length ? ` WHERE ${where.join(' AND ')}` : '';
     const limit = Math.min(Math.max(opts.limit ?? 100, 1), 500);
-    const rows = this.all(
+    const rows = await this.all(
       `SELECT * FROM activity${w} ORDER BY id DESC LIMIT ? OFFSET ?`,
       ...args,
       limit + 1,
@@ -264,21 +286,21 @@ export class Ledger {
       }
     });
     const counts = Object.fromEntries(
-      this.all(`SELECT channel, COUNT(*) AS n FROM activity${w} GROUP BY channel`, ...args).map((r) => [r.channel, r.n]),
+      (await this.all(`SELECT channel, COUNT(*) AS n FROM activity${w} GROUP BY channel`, ...args)).map((r) => [r.channel, r.n]),
     );
     return { items, more: rows.length > limit, counts };
   }
 
-  audit(actor: string, action: string, detail: unknown): void {
-    this.run('INSERT INTO audit(ts, actor, action, detail) VALUES (?, ?, ?, ?)', nowIso(), actor, action, jsonText(detail));
+  async audit(actor: string, action: string, detail: unknown): Promise<void> {
+    await this.run('INSERT INTO audit(ts, actor, action, detail) VALUES (?, ?, ?, ?)', nowIso(), actor, action, jsonText(detail));
   }
 
-  auditLog(limit = 50): Row[] {
+  async auditLog(limit = 50): Promise<Row[]> {
     return this.all('SELECT * FROM audit ORDER BY id DESC LIMIT ?', limit);
   }
 
   // ---- 계좌 ----
-  addAccount(
+  async addAccount(
     name: string,
     kind: string,
     opts: {
@@ -289,59 +311,69 @@ export class Ledger {
       note?: string;
       actor?: string;
     } = {},
-  ): number {
+  ): Promise<number> {
     if (!(kind in ACCOUNT_KINDS)) throw new LedgerError(`계좌 종류는 ${Object.keys(ACCOUNT_KINDS).join(', ')} 중 하나입니다`);
     const nm = name.trim();
     if (!nm) throw new LedgerError('계좌 이름이 비어 있습니다');
     const bal = moneyDec(opts.openingBalance ?? 0);
-    return this.tx(() => {
+    return this.tx(async () => {
+      // 먼저 확인한다: PostgreSQL은 실패한 INSERT도 번호를 써 버리고, 트랜잭션 안의 오류는 그 트랜잭션을 끝낸다.
+      if (await this.get('SELECT 1 AS x FROM accounts WHERE name = ?', nm)) throw new LedgerError(`같은 이름의 계좌가 있습니다: ${nm}`);
       let id: number;
       try {
-        id = this.run(
-          'INSERT INTO accounts(name, kind, institution, currency, opening_balance, opened_on, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-          nm,
-          kind,
-          opts.institution ?? '',
-          (opts.currency ?? 'KRW').toUpperCase(),
-          bal.toString(),
-          opts.openedOn ? parseDate(opts.openedOn) : null,
-          opts.note ?? '',
-          nowIso(),
+        id = (
+          await this.run(
+            'INSERT INTO accounts(name, kind, institution, currency, opening_balance, opened_on, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            nm,
+            kind,
+            opts.institution ?? '',
+            (opts.currency ?? 'KRW').toUpperCase(),
+            bal.toString(),
+            opts.openedOn ? parseDate(opts.openedOn) : null,
+            opts.note ?? '',
+            nowIso(),
+          )
         ).lastId;
       } catch (e) {
         if (isUnique(e)) throw new LedgerError(`같은 이름의 계좌가 있습니다: ${nm}`);
         throw e;
       }
-      this.audit(opts.actor ?? 'cli', 'add_account', { id, name: nm, kind });
+      await this.audit(opts.actor ?? 'cli', 'add_account', { id, name: nm, kind });
       return id;
     });
   }
 
-  accountId(ref: string | number): number {
+  async accountId(ref: string | number): Promise<number> {
     const row =
       typeof ref === 'number' || /^\d+$/.test(String(ref))
-        ? this.get('SELECT id FROM accounts WHERE id = ?', Number(ref))
-        : this.get('SELECT id FROM accounts WHERE name = ?', String(ref).trim());
+        ? await this.get('SELECT id FROM accounts WHERE id = ?', Number(ref))
+        : await this.get('SELECT id FROM accounts WHERE name = ?', String(ref).trim());
     if (!row) throw new LedgerError(`계좌를 찾을 수 없습니다: ${ref}`);
     return Number(row.id);
   }
 
-  closeAccount(ref: string | number, on?: string | null, actor = 'cli'): void {
-    const id = this.accountId(ref);
-    this.tx(() => {
-      this.run('UPDATE accounts SET closed_on = ? WHERE id = ?', on ? parseDate(on) : todayIso(), id);
-      this.audit(actor, 'close_account', { id });
+  async closeAccount(ref: string | number, on?: string | null, actor = 'cli'): Promise<void> {
+    const id = await this.accountId(ref);
+    await this.tx(async () => {
+      await this.run('UPDATE accounts SET closed_on = ? WHERE id = ?', on ? parseDate(on) : todayIso(), id);
+      await this.audit(actor, 'close_account', { id });
     });
   }
 
-  updateAccount(ref: string | number, p: { name?: string | null; institution?: string | null; note?: string | null }, actor = 'cli'): void {
-    const id = this.accountId(ref);
-    const cur = this.get('SELECT name, institution, note FROM accounts WHERE id = ?', id) as Row;
+  async updateAccount(
+    ref: string | number,
+    p: { name?: string | null; institution?: string | null; note?: string | null },
+    actor = 'cli',
+  ): Promise<void> {
+    const id = await this.accountId(ref);
+    const cur = (await this.get('SELECT name, institution, note FROM accounts WHERE id = ?', id)) as Row;
     const name = String(p.name ?? cur.name).trim();
     if (!name) throw new LedgerError('계좌 이름이 비어 있습니다');
-    this.tx(() => {
+    await this.tx(async () => {
+      if (await this.get('SELECT 1 AS x FROM accounts WHERE name = ? AND id != ?', name, id))
+        throw new LedgerError(`같은 이름의 계좌가 있습니다: ${name}`);
       try {
-        this.run(
+        await this.run(
           'UPDATE accounts SET name = ?, institution = ?, note = ? WHERE id = ?',
           name,
           p.institution ?? cur.institution,
@@ -352,181 +384,196 @@ export class Ledger {
         if (isUnique(e)) throw new LedgerError(`같은 이름의 계좌가 있습니다: ${name}`);
         throw e;
       }
-      this.audit(actor, 'update_account', { id, name });
+      await this.audit(actor, 'update_account', { id, name });
     });
   }
 
-  balance(accountId: number, asOf?: string | null): Decimal {
-    const a = this.get('SELECT * FROM accounts WHERE id = ?', accountId) as Row;
+  async balance(accountId: number, asOf?: string | null): Promise<Decimal> {
+    const a = (await this.get('SELECT * FROM accounts WHERE id = ?', accountId)) as Row;
     const day = asOf ?? '9999-12-31';
     if (VALUED_KINDS.has(String(a.kind))) {
-      const v = this.get('SELECT value FROM valuations WHERE account_id = ? AND date <= ? ORDER BY date DESC LIMIT 1', accountId, day);
+      const v = await this.get(
+        'SELECT value FROM valuations WHERE account_id = ? AND date <= ? ORDER BY date DESC LIMIT 1',
+        accountId,
+        day,
+      );
       if (v) return new Decimal(String(v.value));
     }
     let total = new Decimal(String(a.opening_balance));
-    for (const t of this.all('SELECT amount FROM transactions WHERE account_id = ? AND date <= ?', accountId, day))
+    for (const t of await this.all('SELECT amount FROM transactions WHERE account_id = ? AND date <= ?', accountId, day))
       total = total.plus(String(t.amount));
     return total;
   }
 
-  accounts(includeClosed = false, asOf?: string | null): Account[] {
+  async accounts(includeClosed = false, asOf?: string | null): Promise<Account[]> {
     const q = `SELECT * FROM accounts${includeClosed ? '' : ' WHERE closed_on IS NULL'} ORDER BY kind, name`;
-    return this.all(q).map((a) => ({
+    return await mapSeq(await this.all(q), async (a) => ({
       ...(a as unknown as Account),
       kind_label: ACCOUNT_KINDS[String(a.kind)] as string,
-      balance: this.balance(Number(a.id), asOf),
-      last_activity: (this.get('SELECT MAX(date) AS d FROM transactions WHERE account_id = ?', Number(a.id))?.d ?? null) as string | null,
+      balance: await this.balance(Number(a.id), asOf),
+      last_activity: ((await this.get('SELECT MAX(date) AS d FROM transactions WHERE account_id = ?', Number(a.id)))?.d ?? null) as
+        | string
+        | null,
     }));
   }
 
-  setValuation(ref: string | number, value: unknown, opts: { on?: string | null; note?: string; actor?: string } = {}): void {
-    const id = this.accountId(ref);
+  async setValuation(
+    ref: string | number,
+    value: unknown,
+    opts: { on?: string | null; note?: string; actor?: string } = {},
+  ): Promise<void> {
+    const id = await this.accountId(ref);
     const day = opts.on ? parseDate(opts.on) : todayIso();
-    this.tx(() => {
-      this.run(
+    await this.tx(async () => {
+      await this.run(
         'INSERT INTO valuations(account_id, date, value, note) VALUES (?, ?, ?, ?) ON CONFLICT(account_id, date) DO UPDATE SET value = excluded.value, note = excluded.note',
         id,
         day,
         moneyDec(value).toString(),
         opts.note ?? '',
       );
-      this.audit(opts.actor ?? 'cli', 'set_valuation', { account_id: id, date: day, value: String(value) });
+      await this.audit(opts.actor ?? 'cli', 'set_valuation', { account_id: id, date: day, value: String(value) });
     });
   }
 
   // ---- 분류 ----
-  categoryId(ref: string | number | null | undefined): number | null {
+  async categoryId(ref: string | number | null | undefined): Promise<number | null> {
     if (ref === null || ref === undefined || ref === '') return null;
     const row =
       typeof ref === 'number' || /^\d+$/.test(String(ref))
-        ? this.get('SELECT id FROM categories WHERE id = ?', Number(ref))
-        : this.get('SELECT id FROM categories WHERE name = ?', String(ref).trim());
+        ? await this.get('SELECT id FROM categories WHERE id = ?', Number(ref))
+        : await this.get('SELECT id FROM categories WHERE name = ?', String(ref).trim());
     if (!row) throw new LedgerError(`분류를 찾을 수 없습니다: ${ref}`);
     return Number(row.id);
   }
 
-  categories(): Row[] {
+  async categories(): Promise<Row[]> {
     return this.all('SELECT * FROM categories ORDER BY kind, name');
   }
 
-  addCategory(name: string, kind: string, actor = 'cli'): number {
+  async addCategory(name: string, kind: string, actor = 'cli'): Promise<number> {
     if (!CATEGORY_KINDS.includes(kind)) throw new LedgerError(`분류 종류는 ${[...CATEGORY_KINDS].sort().join(', ')} 중 하나입니다`);
-    return this.tx(() => {
+    return this.tx(async () => {
+      if (await this.get('SELECT 1 AS x FROM categories WHERE name = ?', name.trim()))
+        throw new LedgerError(`같은 이름의 분류가 있습니다: ${name}`);
       let id: number;
       try {
-        id = this.run('INSERT INTO categories(name, kind) VALUES (?, ?)', name.trim(), kind).lastId;
+        id = (await this.run('INSERT INTO categories(name, kind) VALUES (?, ?)', name.trim(), kind)).lastId;
       } catch (e) {
         if (isUnique(e)) throw new LedgerError(`같은 이름의 분류가 있습니다: ${name}`);
         throw e;
       }
-      this.audit(actor, 'add_category', { name, kind });
+      await this.audit(actor, 'add_category', { name, kind });
       return id;
     });
   }
 
-  addRule(pattern: string, category: string | number, priority = 100, actor = 'cli'): number {
+  async addRule(pattern: string, category: string | number, priority = 100, actor = 'cli'): Promise<number> {
     if (!pattern.trim()) throw new LedgerError('규칙 패턴이 비어 있습니다');
-    const cid = this.categoryId(category);
-    return this.tx(() => {
-      const id = this.run('INSERT INTO rules(pattern, category_id, priority) VALUES (?, ?, ?)', pattern.trim(), cid, priority).lastId;
-      this.audit(actor, 'add_rule', { pattern, category_id: cid });
+    const cid = await this.categoryId(category);
+    return this.tx(async () => {
+      const id = (await this.run('INSERT INTO rules(pattern, category_id, priority) VALUES (?, ?, ?)', pattern.trim(), cid, priority))
+        .lastId;
+      await this.audit(actor, 'add_rule', { pattern, category_id: cid });
       return id;
     });
   }
 
-  rules(): Row[] {
+  async rules(): Promise<Row[]> {
     return this.all(
       'SELECT r.id, r.pattern, r.priority, c.name AS category FROM rules r JOIN categories c ON c.id = r.category_id ORDER BY r.priority, r.id',
     );
   }
 
-  deleteRule(ruleId: number, actor = 'cli'): boolean {
-    return this.tx(() => {
-      const n = this.run('DELETE FROM rules WHERE id = ?', Number(ruleId)).changes;
-      this.audit(actor, 'delete_rule', { id: Number(ruleId) });
+  async deleteRule(ruleId: number, actor = 'cli'): Promise<boolean> {
+    return this.tx(async () => {
+      const n = (await this.run('DELETE FROM rules WHERE id = ?', Number(ruleId))).changes;
+      await this.audit(actor, 'delete_rule', { id: Number(ruleId) });
       return n > 0;
     });
   }
 
-  private matchRule(payee: string, memo = ''): number | null {
+  private async matchRule(payee: string, memo = ''): Promise<number | null> {
     const text = `${payee} ${memo}`.toLowerCase();
-    for (const r of this.all('SELECT pattern, category_id FROM rules ORDER BY priority, id')) {
+    for (const r of await this.all('SELECT pattern, category_id FROM rules ORDER BY priority, id')) {
       if (text.includes(String(r.pattern).toLowerCase())) return Number(r.category_id);
     }
     return null;
   }
 
   /** 분류가 없는 거래에 규칙을 적용한다. 바꾼 개수를 돌려준다. */
-  applyRules(actor = 'cli'): number {
-    return this.tx(() => {
+  async applyRules(actor = 'cli'): Promise<number> {
+    return this.tx(async () => {
       let n = 0;
-      for (const t of this.all('SELECT id, payee, memo FROM transactions WHERE category_id IS NULL AND transfer_id IS NULL')) {
-        const cid = this.matchRule(String(t.payee), String(t.memo));
+      for (const t of await this.all('SELECT id, payee, memo FROM transactions WHERE category_id IS NULL AND transfer_id IS NULL')) {
+        const cid = await this.matchRule(String(t.payee), String(t.memo));
         if (cid !== null) {
-          this.run('UPDATE transactions SET category_id = ? WHERE id = ?', cid, Number(t.id));
+          await this.run('UPDATE transactions SET category_id = ? WHERE id = ?', cid, Number(t.id));
           n++;
         }
       }
-      if (n) this.audit(actor, 'apply_rules', { updated: n });
+      if (n) await this.audit(actor, 'apply_rules', { updated: n });
       return n;
     });
   }
 
   // ---- 거래 ----
-  addTransaction(
+  async addTransaction(
     account: string | number,
     on: string,
     amount: unknown,
     opts: { payee?: string; memo?: string; category?: string | number | null; actor?: string } = {},
-  ): number {
+  ): Promise<number> {
     const actor = opts.actor ?? 'cli';
-    const aid = this.accountId(account);
+    const aid = await this.accountId(account);
     const payee = opts.payee ?? '';
     const memo = opts.memo ?? '';
     const cid =
       opts.category !== null && opts.category !== undefined && opts.category !== ''
-        ? this.categoryId(opts.category)
-        : this.matchRule(payee, memo);
-    return this.tx(() => {
-      const id = this.run(
-        'INSERT INTO transactions(account_id, date, amount, payee, memo, category_id, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        aid,
-        parseDate(on),
-        moneyDec(amount).toString(),
-        payee.trim(),
-        memo.trim(),
-        cid,
-        actor,
-        nowIso(),
+        ? await this.categoryId(opts.category)
+        : await this.matchRule(payee, memo);
+    return this.tx(async () => {
+      const id = (
+        await this.run(
+          'INSERT INTO transactions(account_id, date, amount, payee, memo, category_id, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          aid,
+          parseDate(on),
+          moneyDec(amount).toString(),
+          payee.trim(),
+          memo.trim(),
+          cid,
+          actor,
+          nowIso(),
+        )
       ).lastId;
-      this.audit(actor, 'add_transaction', { id, account_id: aid, amount: String(amount) });
+      await this.audit(actor, 'add_transaction', { id, account_id: aid, amount: String(amount) });
       return id;
     });
   }
 
   /** 두 계좌 사이 이동. 순자산과 수입·지출에 잡히지 않는다. */
-  addTransfer(
+  async addTransfer(
     from: string | number,
     to: string | number,
     on: string,
     amount: unknown,
     opts: { memo?: string; category?: string; actor?: string } = {},
-  ): string {
+  ): Promise<string> {
     const actor = opts.actor ?? 'cli';
-    const a = this.accountId(from);
-    const b = this.accountId(to);
+    const a = await this.accountId(from);
+    const b = await this.accountId(to);
     if (a === b) throw new LedgerError('같은 계좌로는 이체할 수 없습니다');
     const amt = money(amount);
     if (amt.lte(0)) throw new LedgerError('이체 금액은 0보다 커야 합니다');
-    const cid = this.categoryId(opts.category ?? '이체');
+    const cid = await this.categoryId(opts.category ?? '이체');
     const tid = createHash('sha1').update(`${a}:${b}:${on}:${amt.toFixed()}:${nowIso()}`).digest('hex').slice(0, 16);
     const day = parseDate(on);
-    this.tx(() => {
+    await this.tx(async () => {
       for (const [acc, sign] of [
         [a, -1],
         [b, 1],
       ] as const) {
-        this.run(
+        await this.run(
           'INSERT INTO transactions(account_id, date, amount, payee, memo, category_id, transfer_id, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
           acc,
           day,
@@ -539,27 +586,27 @@ export class Ledger {
           nowIso(),
         );
       }
-      this.audit(actor, 'add_transfer', { from: a, to: b, amount: amt.toFixed(), transfer_id: tid });
+      await this.audit(actor, 'add_transfer', { from: a, to: b, amount: amt.toFixed(), transfer_id: tid });
     });
     return tid;
   }
 
-  setCategory(txId: number, category: string | number | null, actor = 'cli'): void {
-    const cid = this.categoryId(category);
-    this.tx(() => {
-      if (this.run('UPDATE transactions SET category_id = ? WHERE id = ?', cid, txId).changes === 0)
+  async setCategory(txId: number, category: string | number | null, actor = 'cli'): Promise<void> {
+    const cid = await this.categoryId(category);
+    await this.tx(async () => {
+      if ((await this.run('UPDATE transactions SET category_id = ? WHERE id = ?', cid, txId)).changes === 0)
         throw new LedgerError(`거래를 찾을 수 없습니다: ${txId}`);
-      this.audit(actor, 'set_category', { id: txId, category_id: cid });
+      await this.audit(actor, 'set_category', { id: txId, category_id: cid });
     });
   }
 
   /** 거래의 날짜, 금액, 거래처, 메모를 고친다. 이체는 짝이 어긋나므로 지우고 다시 기록한다. */
-  updateTransaction(
+  async updateTransaction(
     txId: number,
     p: { date?: string | null; amount?: unknown; payee?: string | null; memo?: string | null },
     actor = 'cli',
-  ): void {
-    const row = this.get('SELECT * FROM transactions WHERE id = ?', Number(txId));
+  ): Promise<void> {
+    const row = await this.get('SELECT * FROM transactions WHERE id = ?', Number(txId));
     if (!row) throw new LedgerError(`거래를 찾을 수 없습니다: ${txId}`);
     if (row.transfer_id) throw new LedgerError('이체는 고칠 수 없습니다. 지우고 add_transfer로 다시 기록해 주세요');
     const after = {
@@ -568,8 +615,8 @@ export class Ledger {
       payee: p.payee !== undefined && p.payee !== null ? p.payee.trim() : row.payee,
       memo: p.memo !== undefined && p.memo !== null ? p.memo.trim() : row.memo,
     };
-    this.tx(() => {
-      this.run(
+    await this.tx(async () => {
+      await this.run(
         'UPDATE transactions SET date = ?, amount = ?, payee = ?, memo = ? WHERE id = ?',
         after.date,
         after.amount,
@@ -577,7 +624,7 @@ export class Ledger {
         after.memo,
         Number(txId),
       );
-      this.audit(actor, 'update_transaction', {
+      await this.audit(actor, 'update_transaction', {
         id: Number(txId),
         before: { date: row.date, amount: row.amount, payee: row.payee, memo: row.memo },
         after,
@@ -586,19 +633,19 @@ export class Ledger {
   }
 
   /** 거래를 지운다. 이체면 짝도 같이 지운다. 지운 행 수를 돌려준다. */
-  deleteTransaction(txId: number, actor = 'cli'): number {
-    return this.tx(() => {
-      const row = this.get('SELECT * FROM transactions WHERE id = ?', txId);
+  async deleteTransaction(txId: number, actor = 'cli'): Promise<number> {
+    return this.tx(async () => {
+      const row = await this.get('SELECT * FROM transactions WHERE id = ?', txId);
       if (!row) throw new LedgerError(`거래를 찾을 수 없습니다: ${txId}`);
       const n = row.transfer_id
-        ? this.run('DELETE FROM transactions WHERE transfer_id = ?', row.transfer_id).changes
-        : this.run('DELETE FROM transactions WHERE id = ?', txId).changes;
-      this.audit(actor, 'delete_transaction', row);
+        ? (await this.run('DELETE FROM transactions WHERE transfer_id = ?', row.transfer_id)).changes
+        : (await this.run('DELETE FROM transactions WHERE id = ?', txId)).changes;
+      await this.audit(actor, 'delete_transaction', row);
       return n;
     });
   }
 
-  transactions(
+  async transactions(
     f: {
       account?: string | number | null;
       start?: string;
@@ -609,12 +656,12 @@ export class Ledger {
       limit?: number;
       offset?: number;
     } = {},
-  ): (Record<string, unknown> & { amount: Decimal })[] {
+  ): Promise<(Record<string, unknown> & { amount: Decimal })[]> {
     const where: string[] = [];
     const args: Param[] = [];
     if (f.account !== undefined && f.account !== null && f.account !== '') {
       where.push('t.account_id = ?');
-      args.push(this.accountId(f.account));
+      args.push(await this.accountId(f.account));
     }
     if (f.start) {
       where.push('t.date >= ?');
@@ -626,7 +673,7 @@ export class Ledger {
     }
     if (f.category !== undefined && f.category !== null && f.category !== '') {
       where.push('t.category_id = ?');
-      args.push(this.categoryId(f.category));
+      args.push(await this.categoryId(f.category));
     }
     if (f.uncategorized) where.push('t.category_id IS NULL AND t.transfer_id IS NULL');
     if (f.search) {
@@ -636,7 +683,7 @@ export class Ledger {
     const q =
       'SELECT t.*, a.name AS account, c.name AS category, c.kind AS category_kind FROM transactions t JOIN accounts a ON a.id = t.account_id LEFT JOIN categories c ON c.id = t.category_id' +
       `${where.length ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY t.date DESC, t.id DESC LIMIT ? OFFSET ?`;
-    return this.all(q, ...args, Math.min(Math.max(f.limit ?? 100, 1), 1000), Math.max(f.offset ?? 0, 0)).map((r) => {
+    return (await this.all(q, ...args, Math.min(Math.max(f.limit ?? 100, 1), 1000), Math.max(f.offset ?? 0, 0))).map((r) => {
       const { import_hash: _drop, ...rest } = r;
       return { ...rest, amount: new Decimal(String(r.amount)) };
     });
@@ -644,10 +691,10 @@ export class Ledger {
 
   // ---- CSV 가져오기 ----
   /** 은행·카드 CSV를 넣는다. 같은 파일을 두 번 넣어도 중복되지 않는다(계좌, 날짜, 금액, 거래처, 그 파일 안의 몇 번째인지). */
-  importCsv(account: string | number, data: Uint8Array | string, mapping: CsvMapping, actor = 'cli', dryRun = false) {
+  async importCsv(account: string | number, data: Uint8Array | string, mapping: CsvMapping, actor = 'cli', dryRun = false) {
     if (!mapping.amount && !(mapping.outflow || mapping.inflow))
       throw new LedgerError('금액 열(amount) 또는 출금/입금 열(outflow/inflow)을 지정해 주세요');
-    const aid = this.accountId(account);
+    const aid = await this.accountId(account);
     const text = typeof data === 'string' ? data : decodeCsv(data, mapping.encoding);
     const lines = splitLines(text).slice(mapping.skipRows ?? 0);
     const table = parseCsv(lines);
@@ -701,7 +748,7 @@ export class Ledger {
     if (parsed.length) {
       for (let i = 0; i < parsed.length; i += 500) {
         const chunk = parsed.slice(i, i + 500);
-        for (const r of this.all(
+        for (const r of await this.all(
           `SELECT import_hash FROM transactions WHERE import_hash IN (${chunk.map(() => '?').join(',')})`,
           ...chunk.map((p) => p.hash),
         )) {
@@ -719,11 +766,11 @@ export class Ledger {
       categorized: 0,
     };
     if (dryRun || !fresh.length) return result;
-    this.tx(() => {
+    await this.tx(async () => {
       for (const p of fresh) {
-        const cid = this.matchRule(p.payee, p.memo);
+        const cid = await this.matchRule(p.payee, p.memo);
         if (cid !== null) result.categorized++;
-        this.run(
+        await this.run(
           'INSERT INTO transactions(account_id, date, amount, payee, memo, category_id, import_hash, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
           aid,
           p.day,
@@ -737,29 +784,29 @@ export class Ledger {
         );
       }
       const { errors: _e, ...rest } = result;
-      this.audit(actor, 'import_csv', { account_id: aid, ...rest });
+      await this.audit(actor, 'import_csv', { account_id: aid, ...rest });
     });
     return result;
   }
 
   // ---- 예산 ----
-  setBudget(month: string, category: string | number, amount: unknown, actor = 'cli'): void {
-    const cid = this.categoryId(category);
-    this.tx(() => {
-      this.run(
+  async setBudget(month: string, category: string | number, amount: unknown, actor = 'cli'): Promise<void> {
+    const cid = await this.categoryId(category);
+    await this.tx(async () => {
+      await this.run(
         'INSERT INTO budgets(month, category_id, amount) VALUES (?, ?, ?) ON CONFLICT(month, category_id) DO UPDATE SET amount = excluded.amount',
         monthOf(month),
         cid,
         moneyDec(amount).toString(),
       );
-      this.audit(actor, 'set_budget', { month, category_id: cid, amount: String(amount) });
+      await this.audit(actor, 'set_budget', { month, category_id: cid, amount: String(amount) });
     });
   }
 
   // ---- 보고서 ----
-  netWorth(asOf?: string | null) {
+  async netWorth(asOf?: string | null) {
     const day = asOf ? parseDate(asOf) : null;
-    const accts = this.accounts(true, day).filter(
+    const accts = (await this.accounts(true, day)).filter(
       (a) => (!a.closed_on || (day && a.closed_on > day)) && !(day && a.opened_on && a.opened_on > day),
     );
     let assets = new Decimal(0);
@@ -780,7 +827,7 @@ export class Ledger {
     };
   }
 
-  netWorthHistory(months = 12, today: string = todayIso()) {
+  async netWorthHistory(months = 12, today: string = todayIso()) {
     let y = Number(today.slice(0, 4));
     let m = Number(today.slice(5, 7));
     const points: string[] = [];
@@ -791,21 +838,21 @@ export class Ledger {
         m = 12;
       } else m -= 1;
     }
-    return points.reverse().map((mo) => {
+    return await mapSeq(points.reverse(), async (mo) => {
       const first = `${nextMonth(mo)}-01`;
       const last = new Date(Date.parse(`${first}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
       const day = last < today ? last : today;
-      const nw = this.netWorth(day);
+      const nw = await this.netWorth(day);
       return { month: mo, as_of: day, net_worth: nw.net_worth, assets: nw.assets, liabilities: nw.liabilities };
     });
   }
 
   /** 한 달 수입과 지출. 이체는 뺀다. 분류가 없는 거래는 '미분류'로 따로 센다. */
-  cashflow(month?: string | null) {
+  async cashflow(month?: string | null) {
     const mo = monthOf(month);
     const start = `${mo}-01`;
     const end = `${nextMonth(mo)}-01`;
-    const rows = this.all(
+    const rows = await this.all(
       "SELECT t.amount, c.name, c.kind FROM transactions t LEFT JOIN categories c ON c.id = t.category_id WHERE t.date >= ? AND t.date < ? AND t.transfer_id IS NULL AND (c.kind IS NULL OR c.kind != 'transfer')",
       start,
       end,
@@ -821,10 +868,9 @@ export class Ledger {
       else expense = expense.plus(amt);
     }
     const budgets = new Map(
-      this.all('SELECT c.name, b.amount FROM budgets b JOIN categories c ON c.id = b.category_id WHERE b.month = ?', mo).map((r) => [
-        String(r.name),
-        new Decimal(String(r.amount)),
-      ]),
+      (await this.all('SELECT c.name, b.amount FROM budgets b JOIN categories c ON c.id = b.category_id WHERE b.month = ?', mo)).map(
+        (r) => [String(r.name), new Decimal(String(r.amount))],
+      ),
     );
     // Python은 집합 순서라 금액이 같으면 실행마다 순서가 달랐다. 금액 다음 이름으로 고정한다.
     const names = [...new Set([...byCat.keys(), ...budgets.keys()])].sort((a, b) => {

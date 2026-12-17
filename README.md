@@ -62,6 +62,7 @@ node src/cli.ts reset-password     # 로그인 비밀번호를 지웁니다(다�
 | `HKWALLET_WEB_ORIGIN`, `HKWALLET_MCP_ORIGIN` | 화면 주소와 MCP 주소. 둘이 다른 호스트면 MCP 호스트에는 OAuth와 `/mcp`만 열립니다 |
 | `HKWALLET_DATA_DIR`, `PORT` | 데이터 폴더(기본 `./data`), 포트(기본 8787) |
 | `HKWALLET_ENCRYPTION_KEY` | 증권사·거래소·AI 키 암호화 키. 없으면 키를 저장하지 않습니다 |
+| `DATABASE_URL`, `HKWALLET_DATABASE_CA` | 선택. PostgreSQL에 저장(비밀번호는 `PGPASSWORD`, CA 파일로 TLS 확인). 없으면 데이터 폴더의 SQLite. 옮기기: `node src/cli.ts migrate-to-postgres <데이터 폴더>` |
 | `HKWALLET_EGRESS_IP` | 선택. 증권사·거래소 허용 IP 안내에 보여 줄 서버의 공인 IP |
 | `HKWALLET_TRUST_PROXY` | 접속 주소를 `cf-connecting-ip`·`x-forwarded-for`에서 읽을지(`true`/`false`). 프록시 뒤에서만 켭니다 |
 | `HKWALLET_ACCESS_ISSUER`, `HKWALLET_ACCESS_AUD`, `HKWALLET_OWNER_EMAILS`, `HKWALLET_ACCESS_REQUIRED` | 선택. Cloudflare Access JWT를 앱이 직접 검사 |
@@ -81,7 +82,7 @@ test/           테스트. test/golden은 고정된 기준 결과(모두 지어�
 examples/       가져오기 시험용 가상 카드 CSV
 ```
 
-스택: Node 24(TypeScript를 그대로 실행), Hono, 공식 MCP SDK + [hkaimcp](https://github.com/tkfka1/hkaimcp), zod, `node:sqlite`, decimal.js, Biome, `node --test`.
+스택: Node 24(TypeScript를 그대로 실행), Hono, 공식 MCP SDK + [hkaimcp](https://github.com/tkfka1/hkaimcp), zod, `node:sqlite` 또는 PostgreSQL, decimal.js, Biome, `node --test`.
 
 ## 라이선스
 

@@ -7,7 +7,7 @@ hkwallet은 [hkaimcp 표준 스택](https://github.com/tkfka1/hkaimcp/blob/main/
 - Node 24, TypeScript를 그대로 실행한다(빌드 없음). 지울 수 있는 문법만 쓴다: `enum`, `namespace`, 생성자 매개변수 속성 금지. 로컬 파일은 `.ts`까지 써서 가져온다.
 - HTTP는 Hono, MCP는 `@modelcontextprotocol/sdk`(상태 없는 `McpServer` + `WebStandardStreamableHTTPServerTransport`).
 - OAuth, 웹훅, 서명, SSRF 방어는 `hkaimcp`. 다시 만들지 않는다. hkaimcp는 npm에 없어서 `package.json`의 GitHub Release 주소로 설치한다.
-- 저장은 `node:sqlite`, 검사는 `zod`, 돈 계산은 `decimal.js`. 화면은 hkaiservice + `public/`의 빌드 없는 HTML/JS(`--hk-*` 토큰만).
+- 저장은 `node:sqlite`(기본) 또는 PostgreSQL(`DATABASE_URL`). SQL은 `src/db.ts`의 `Db`로만 쓰고 모든 DB 호출은 비동기다. 검사는 `zod`, 돈 계산은 `decimal.js`. 화면은 hkaiservice + `public/`의 빌드 없는 HTML/JS(`--hk-*` 토큰만).
 - 린트·포맷은 Biome, 테스트는 `node --test`.
 
 ## 규칙

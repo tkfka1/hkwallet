@@ -2,7 +2,7 @@
 import { addDays, parts, ymd } from './dates.ts';
 import { ACCOUNT_KINDS, type Ledger, type Row } from './ledger.ts';
 import { Decimal, LedgerError, pyRepr, todayIso } from './money.ts';
-import { dsum, maxBy, minBy, q0, q1 } from './util.ts';
+import { dsum, mapSeq, maxBy, minBy, q0, q1 } from './util.ts';
 
 const COMPANY = /주식회사|㈜|\(주\)|\(유\)/gu;
 const NOISE = /[\p{Nd}\-_/().*#:]+/gu;
@@ -43,11 +43,11 @@ function medianInt(xs: number[]): number {
 const num = (r: Row, k: string) => new Decimal(String(r[k]));
 
 /** 최근 몇 달 동안 매달(또는 거의 매달) 나간 비슷한 금액을 찾는다. */
-export function recurring(L: Ledger, months = 6, today: string = todayIso()) {
+export async function recurring(L: Ledger, months = 6, today: string = todayIso()) {
   const t = parts(today);
   const startDay = addDays(ymd(t.y, t.m, 1), -31 * (months - 1));
-  const rows = L.all(
-    "SELECT t.date, t.amount, t.payee, t.account_id, a.name AS account, c.name AS category FROM transactions t JOIN accounts a ON a.id = t.account_id LEFT JOIN categories c ON c.id = t.category_id WHERE t.date >= ? AND t.transfer_id IS NULL AND CAST(t.amount AS REAL) < 0 AND (c.kind IS NULL OR c.kind != 'transfer')",
+  const rows = await L.all(
+    "SELECT t.date, t.amount, t.payee, t.account_id, a.name AS account, c.name AS category FROM transactions t JOIN accounts a ON a.id = t.account_id LEFT JOIN categories c ON c.id = t.category_id WHERE t.date >= ? AND t.transfer_id IS NULL AND CAST(t.amount AS REAL) < 0 AND (c.kind IS NULL OR c.kind != 'transfer') ORDER BY t.date, t.id",
     `${startDay.slice(0, 8)}01`,
   );
   const groups = new Map<string, Row[]>();
@@ -111,9 +111,9 @@ export function recurring(L: Ledger, months = 6, today: string = todayIso()) {
   return { items, monthly_total: total, yearly_total: total.times(12), months_checked: months };
 }
 
-export function spendingTrend(L: Ledger, months = 6, today: string = todayIso()) {
+export async function spendingTrend(L: Ledger, months = 6, today: string = todayIso()) {
   const ms = monthsBack(today, months);
-  const data = new Map(ms.map((m) => [m, L.cashflow(m)]));
+  const data = new Map(await mapSeq(ms, async (m) => [m, await L.cashflow(m)] as const));
   const cats = new Map<string, Map<string, Decimal>>();
   for (const [m, cf] of data) {
     for (const c of cf.categories) {
@@ -140,8 +140,8 @@ export function spendingTrend(L: Ledger, months = 6, today: string = todayIso())
   };
 }
 
-export function allocation(L: Ledger) {
-  const nw = L.netWorth();
+export async function allocation(L: Ledger) {
+  const nw = await L.netWorth();
   const groups = Object.entries(nw.by_kind)
     .sort(([, a], [, b]) => b.abs().cmp(a.abs()))
     .map(([kind, v]) => ({
@@ -160,7 +160,7 @@ export function allocation(L: Ledger) {
 }
 
 /** 한 달 요약. month를 안 주면 지난달. 지난달과 비교하고, 새로 생긴 고정비와 투자 실현 손익을 더한다. */
-export function monthlyReport(L: Ledger, month?: string | null, today: string = todayIso()) {
+export async function monthlyReport(L: Ledger, month?: string | null, today: string = todayIso()) {
   const t = parts(today);
   if (!month) {
     month = addDays(ymd(t.y, t.m, 1), -1).slice(0, 7);
@@ -169,8 +169,8 @@ export function monthlyReport(L: Ledger, month?: string | null, today: string = 
   const y = Number(month.slice(0, 4));
   const m = Number(month.slice(5));
   const prev = `${m === 1 ? y - 1 : y}-${String(m === 1 ? 12 : m - 1).padStart(2, '0')}`;
-  const cf = L.cashflow(month);
-  const pcf = L.cashflow(prev);
+  const cf = await L.cashflow(month);
+  const pcf = await L.cashflow(prev);
   const income = cf.income;
   const expense = cf.expense.neg();
   const pIncome = pcf.income;
@@ -198,49 +198,49 @@ export function monthlyReport(L: Ledger, month?: string | null, today: string = 
   cats.sort((a, b) => b.amount.cmp(a.amount));
   const start = `${month}-01`;
   const end = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, '0')}-01`;
-  const top = L.all(
-    "SELECT t.date, t.amount, t.payee, a.name AS account, c.name AS category FROM transactions t JOIN accounts a ON a.id = t.account_id LEFT JOIN categories c ON c.id = t.category_id WHERE t.date >= ? AND t.date < ? AND t.transfer_id IS NULL AND CAST(t.amount AS REAL) < 0 AND (c.kind IS NULL OR c.kind != 'transfer') ORDER BY CAST(t.amount AS REAL) LIMIT 5",
+  const top = await L.all(
+    "SELECT t.date, t.amount, t.payee, a.name AS account, c.name AS category FROM transactions t JOIN accounts a ON a.id = t.account_id LEFT JOIN categories c ON c.id = t.category_id WHERE t.date >= ? AND t.date < ? AND t.transfer_id IS NULL AND CAST(t.amount AS REAL) < 0 AND (c.kind IS NULL OR c.kind != 'transfer') ORDER BY CAST(t.amount AS REAL), t.date, t.id LIMIT 5",
     start,
     end,
   );
   const uncategorized = Number(
     (
-      L.get(
+      (await L.get(
         'SELECT COUNT(*) AS n FROM transactions WHERE date >= ? AND date < ? AND category_id IS NULL AND transfer_id IS NULL',
         start,
         end,
-      ) as Row
+      )) as Row
     ).n,
   );
   // 새로 생긴 고정비: 이번 달에 처음 잡힌 반복 거래처(지난 5달에는 없던 곳)
   let newFixed: { payee: string; monthly: Decimal }[] = [];
   try {
-    const now = new Map(recurring(L, 6, ymd(y, m, 28)).items.map((i) => [i.payee, i]));
-    const old = new Set(recurring(L, 6, ymd(m <= 3 ? y - 1 : y, ((((m - 4) % 12) + 12) % 12) + 1, 28)).items.map((i) => i.payee));
+    const now = new Map((await recurring(L, 6, ymd(y, m, 28))).items.map((i) => [i.payee, i]));
+    const old = new Set((await recurring(L, 6, ymd(m <= 3 ? y - 1 : y, ((((m - 4) % 12) + 12) % 12) + 1, 28))).items.map((i) => i.payee));
     newFixed = [...now].filter(([p]) => !old.has(p)).map(([p, i]) => ({ payee: p, monthly: i.monthly }));
   } catch {
     newFixed = []; // 거래가 모자라면 비워 둔다
   }
-  const hasInvest = !!L.get("SELECT 1 AS x FROM sqlite_master WHERE name = 'invest_trades'");
+  const hasInvest = await L.db.hasTable('invest_trades');
   const inv = hasInvest
-    ? (L.get(
+    ? ((await L.get(
         "SELECT COALESCE(SUM(CAST(realized AS REAL)), 0) AS s, COUNT(*) AS n FROM invest_trades WHERE mode = 'real' AND date >= ? AND date < ? AND realized IS NOT NULL",
         start,
         end,
-      ) as Row)
+      )) as Row)
     : { s: 0, n: 0 };
   const div = hasInvest
     ? Number(
         (
-          L.get(
+          (await L.get(
             "SELECT COALESCE(SUM(CAST(amount AS REAL)), 0) AS s FROM invest_trades WHERE mode = 'real' AND side = 'dividend' AND date >= ? AND date < ?",
             start,
             end,
-          ) as Row
+          )) as Row
         ).s,
       )
     : 0;
-  const hist = L.netWorthHistory(2, ymd(y, m, 28));
+  const hist = await L.netWorthHistory(2, ymd(y, m, 28));
   const nw = (hist[hist.length - 1] as { net_worth: Decimal }).net_worth;
   const nwPrev = (hist[0] as { net_worth: Decimal }).net_worth;
   const net = income.minus(expense);

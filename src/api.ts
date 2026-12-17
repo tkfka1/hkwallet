@@ -2,6 +2,7 @@
  * 웹 화면이 쓰는 JSON API (`/api/v1/…`). Python `api.py`와 같은 주소·같은 모양이다.
  * 도구 호출이 아닌 요청(조회, 가져오기, 연결 관리)의 활동 기록은 여기서 남기지 않고 호출한 쪽(app.ts)이 남긴다.
  */
+
 import type { OAuthServer } from 'hkaimcp';
 import { AgentNotConfigured, AgentUpstreamError } from './agent.ts';
 import { CLI_IDS, CliError, type CliId } from './ai-cli.ts';
@@ -17,6 +18,7 @@ import { toMapping } from './tools/ledger.ts';
 import { backtest, compare } from './trading/lab.ts';
 import { MarketDataError } from './trading/marketdata.ts';
 import { tradingStatus } from './trading/status.ts';
+import { mapSeq } from './util.ts';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -46,7 +48,7 @@ export interface ApiDeps {
   /** AI 앱이 넣을 MCP 주소(`<HKWALLET_MCP_ORIGIN>/mcp`) */
   mcpUrl: string;
   /** 연결(grant)별 마지막 사용 시각(초). */
-  lastUsed: (grantId: string) => number | null;
+  lastUsed: (grantId: string) => Promise<number | null>;
 }
 
 export function createApi(deps: ApiDeps) {
@@ -56,17 +58,17 @@ export function createApi(deps: ApiDeps) {
     switch (path) {
       case 'summary':
         return {
-          net_worth: L.netWorth(),
-          cashflow: L.cashflow(q.month),
-          history: L.netWorthHistory(int(q.months, 12)),
-          recent: L.transactions({ limit: 8 }),
-          uncategorized: L.transactions({ uncategorized: true, limit: 1000 }).length,
+          net_worth: await L.netWorth(),
+          cashflow: await L.cashflow(q.month),
+          history: await L.netWorthHistory(int(q.months, 12)),
+          recent: await L.transactions({ limit: 8 }),
+          uncategorized: (await L.transactions({ uncategorized: true, limit: 1000 })).length,
         };
       case 'accounts':
         return L.accounts(q.closed === '1');
       case 'transactions': {
         const limit = Math.min(int(q.limit, 100), 500);
-        const rows = L.transactions({
+        const rows = await L.transactions({
           account: q.account,
           start: q.start,
           end: q.end,
@@ -112,21 +114,21 @@ export function createApi(deps: ApiDeps) {
         return registry.svc.credentials.status();
       case 'alerts':
         return {
-          targets: registry.svc.notifier.targets(),
-          rules: registry.svc.notifier.rules(),
-          history: registry.svc.notifier.history(int(q.limit, 20)),
+          targets: await registry.svc.notifier.targets(),
+          rules: await registry.svc.notifier.rules(),
+          history: await registry.svc.notifier.history(int(q.limit, 20)),
         };
       case 'about':
         return { mcp_url: deps.mcpUrl };
       case 'agent':
-        return registry.svc.agent ? registry.svc.agent.info() : { configured: false };
+        return registry.svc.agent ? await registry.svc.agent.info() : { configured: false };
       case 'ai': {
         const cli = registry.svc.agent?.cli;
         if (!cli) throw new ApiError(404, '구독 AI를 쓸 수 없는 서버입니다');
-        return { ...(await cli.status()), api_key: registry.svc.agent?.apiConfigured ?? false };
+        return { ...(await cli.status()), api_key: (await registry.svc.agent?.apiConfigured()) ?? false };
       }
       case 'trading':
-        return tradingStatus(registry.svc.stateRoot, registry.svc.profiles.names());
+        return tradingStatus(registry.svc.stateRoot, await registry.svc.profiles.names());
       case 'paper/profiles/backtest':
         return registry.svc.profiles.compareBacktests(int(q.days, 730));
       case 'paper/profiles/history':
@@ -153,11 +155,11 @@ export function createApi(deps: ApiDeps) {
         return compare(registry.svc.md, q.symbol || '', int(q.days, 730));
       case 'rebalance':
         return {
-          targets: registry.svc.rebalance.targets(),
+          targets: await registry.svc.rebalance.targets(),
           plan: await registry.svc.rebalance.plan(q.account || null, q.threshold ? Number(q.threshold) : null),
         };
       case 'signals':
-        return { config: registry.svc.signals.config(), items: await registry.svc.signals.states() };
+        return { config: await registry.svc.signals.config(), items: await registry.svc.signals.states() };
       case 'goals':
         return registry.svc.plans.goals();
       case 'loans':
@@ -188,20 +190,20 @@ export function createApi(deps: ApiDeps) {
       case 'connections': {
         const now = Math.floor(Date.now() / 1000);
         const grants = await oauth.grants('owner');
-        const receives = await Promise.all(grants.map((g) => registry.svc.notifier.receives(`grant:${g.id}`)));
-        return grants.map((g, i) => ({
+        const receives = await mapSeq(grants, (g) => registry.svc.notifier.receives(`grant:${g.id}`));
+        return await mapSeq(grants, async (g, i) => ({
           id: g.id,
           client_id: g.clientId,
           scope: g.scopes.join(' '),
           label: appName(g.clientName, g.redirectLabel),
           created_at: g.createdAt,
-          last_used: deps.lastUsed(g.id),
+          last_used: await deps.lastUsed(g.id),
           refresh_until: g.refreshExpiresAt,
           notify: (g.extra?.notify as string | undefined) ?? null,
           // Meta Muse처럼 정기 확인으로 알림을 읽는 앱: 마지막으로 list_unread_activity를 부른 때(없으면 null).
-          last_poll: registry.svc.notifier.lastPoll(`grant:${g.id}`),
+          last_poll: await registry.svc.notifier.lastPoll(`grant:${g.id}`),
           active: g.refreshExpiresAt > now,
-          events: registry.svc.notifier.subscriptionsOf(`grant:${g.id}`),
+          events: await registry.svc.notifier.subscriptionsOf(`grant:${g.id}`),
           // 정기 확인(list_unread_activity)으로 받을 알림: 종류와 자동매매 프로필(null이면 전부)
           receives: receives[i],
         }));
@@ -262,12 +264,12 @@ export function createApi(deps: ApiDeps) {
         return { ok: true };
       case 'credentials/test-llm': {
         const agent = registry.svc.agent;
-        if (!agent?.configured) throw new AgentNotConfigured();
+        if (!agent || !(await agent.configured())) throw new AgentNotConfigured();
         return { ok: true, reply: await agent.ping() };
       }
       case 'fees/set':
         return registry.svc.fees.setRate(
-          L.accountId(body.account as string | number),
+          await L.accountId(body.account as string | number),
           String(body.market ?? ''),
           body.rate,
           'manual',
@@ -275,7 +277,9 @@ export function createApi(deps: ApiDeps) {
           actor,
         );
       case 'fees/reset':
-        return { reset: registry.svc.fees.reset(L.accountId(body.account as string | number), String(body.market ?? ''), actor) };
+        return {
+          reset: await registry.svc.fees.reset(await L.accountId(body.account as string | number), String(body.market ?? ''), actor),
+        };
       case 'fees/paper':
         return registry.svc.fees.setPaperPreset(String(body.market ?? ''), String(body.institution ?? ''), actor);
       case 'credentials/save':
@@ -289,16 +293,16 @@ export function createApi(deps: ApiDeps) {
       case 'credentials/sync':
         return registry.svc.invest.sync(String(body.provider ?? ''), body.account as string | number | null | undefined, actor);
       case 'credentials/delete':
-        return { removed: registry.svc.credentials.delete(String(body.provider ?? ''), actor) };
+        return { removed: await registry.svc.credentials.delete(String(body.provider ?? ''), actor) };
       case 'import/preview':
         return csvPreview(csvBytes(body), (body.encoding as string) || null, Number(body.skip_rows) || 0, 8);
       case 'import': {
         const data = csvBytes(body);
         const m = (body.mapping ?? {}) as Record<string, unknown>;
         const mapping = toMapping(m, Number(body.skip_rows) || 0, (body.encoding as string) || null);
-        const result = L.importCsv(body.account as string | number, data, mapping, actor, Boolean(body.dry_run));
+        const result = await L.importCsv(body.account as string | number, data, mapping, actor, Boolean(body.dry_run));
         if (body.save_as && !body.dry_run)
-          savePreset(
+          await savePreset(
             L,
             String(body.save_as),
             m,

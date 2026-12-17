@@ -16,52 +16,57 @@ function rest(a: Args): Args {
   return r;
 }
 
-export function apply(L: Ledger, S: Subscriptions, P: Plans, F: Fees, op: { op: string; args: Args }): unknown {
+export async function apply(L: Ledger, S: Subscriptions, P: Plans, F: Fees, op: { op: string; args: Args }): Promise<unknown> {
   const a = op.args;
   const actor = 'golden';
   try {
     switch (op.op) {
       case 'add_account':
-        return L.addAccount(a.name, a.kind, { institution: a.institution, openingBalance: a.openingBalance, openedOn: a.openedOn, actor });
+        return await L.addAccount(a.name, a.kind, {
+          institution: a.institution,
+          openingBalance: a.openingBalance,
+          openedOn: a.openedOn,
+          actor,
+        });
       case 'add_transaction':
-        return L.addTransaction(a.account, a.on, a.amount, { payee: a.payee, memo: a.memo, category: a.category, actor });
+        return await L.addTransaction(a.account, a.on, a.amount, { payee: a.payee, memo: a.memo, category: a.category, actor });
       case 'add_transfer':
-        L.addTransfer(a.from, a.to, a.on, a.amount, { category: '이체', actor });
+        await L.addTransfer(a.from, a.to, a.on, a.amount, { category: '이체', actor });
         return null;
       case 'set_valuation':
-        return L.setValuation(a.account, a.value, { on: a.on, actor }) ?? null;
+        return (await L.setValuation(a.account, a.value, { on: a.on, actor })) ?? null;
       case 'set_budget':
-        return L.setBudget(a.month, a.category, a.amount, actor) ?? null;
+        return (await L.setBudget(a.month, a.category, a.amount, actor)) ?? null;
       case 'sql':
-        L.db.exec(a.sql);
+        await (/^\s*CREATE/i.test(a.sql) ? L.schema(a.sql) : L.exec(a.sql));
         return null;
       case 'fee_set':
-        return F.setRate(L.accountId(a.account), a.market, a.rate, a.source ?? 'manual', a.note ?? '', actor);
+        return await F.setRate(await L.accountId(a.account), a.market, a.rate, a.source ?? 'manual', a.note ?? '', actor);
       case 'fee_reset':
-        return F.reset(L.accountId(a.account), a.market, actor);
+        return await F.reset(await L.accountId(a.account), a.market, actor);
       case 'fee_paper':
-        return F.setPaperPreset(a.market, a.institution, actor);
+        return await F.setPaperPreset(a.market, a.institution, actor);
       case 'sub_add':
-        return S.add(a, actor);
+        return await S.add(a, actor);
       case 'sub_update':
-        return S.update(a.id, rest(a), actor);
+        return await S.update(a.id, rest(a), actor);
       case 'sub_delete':
-        return S.delete(a.id, actor);
+        return await S.delete(a.id, actor);
       case 'sub_post_due':
-        return S.postDue(a.today, actor);
+        return await S.postDue(a.today, actor);
       case 'goal_add':
-        return P.addGoal(
+        return await P.addGoal(
           { name: a.name, target: a.target, deadline: a.deadline, source: a.source, account: a.account, saved: a.saved, note: a.note },
           actor,
         );
       case 'goal_update':
-        return P.updateGoal(a.id, rest(a), actor);
+        return await P.updateGoal(a.id, rest(a), actor);
       case 'goal_contribute':
-        return P.contribute(a.id, a.amount, actor);
+        return await P.contribute(a.id, a.amount, actor);
       case 'goal_delete':
-        return P.deleteGoal(a.id, actor);
+        return await P.deleteGoal(a.id, actor);
       case 'loan_add':
-        return P.addLoan(
+        return await P.addLoan(
           {
             name: a.name,
             principal: a.principal,
@@ -75,9 +80,9 @@ export function apply(L: Ledger, S: Subscriptions, P: Plans, F: Fees, op: { op: 
           actor,
         );
       case 'loan_update':
-        return P.updateLoan(a.id, rest(a), actor);
+        return await P.updateLoan(a.id, rest(a), actor);
       case 'loan_delete':
-        return P.deleteLoan(a.id, actor);
+        return await P.deleteLoan(a.id, actor);
       default:
         throw new Error(`알 수 없는 동작: ${op.op}`);
     }
@@ -92,33 +97,33 @@ export async function query(L: Ledger, S: Subscriptions, P: Plans, F: Fees, q: {
   try {
     switch (q.fn) {
       case 'fees_overview': {
-        const ov = F.overview();
+        const ov = await F.overview();
         for (const acc of ov.accounts) for (const f of acc.fees) f.updated_at = null; // 시각은 비교하지 않는다
         return ov;
       }
       case 'fee_rate': {
-        const aid = a.account ? L.accountId(a.account) : null;
-        const [rate, source] = F.rate(aid, a.market, a.mode ?? 'real');
-        return { rate, source, inst: F.institutionOf(aid) };
+        const aid = a.account ? await L.accountId(a.account) : null;
+        const [rate, source] = await F.rate(aid, a.market, a.mode ?? 'real');
+        return { rate, source, inst: await F.institutionOf(aid) };
       }
       case 'by_label':
         return byLabel(a.name);
       case 'sub_list':
-        return S.list(a.today);
+        return await S.list(a.today);
       case 'loan':
-        return P.loan(a.id, a.extra_monthly ?? 0, a.lump ?? 0, a.today);
+        return await P.loan(a.id, a.extra_monthly ?? 0, a.lump ?? 0, a.today);
       case 'loans':
-        return P.loans(a.today);
+        return await P.loans(a.today);
       case 'goals':
-        return P.goals(a.today);
+        return await P.goals(a.today);
       case 'recurring':
-        return recurring(L, a.months ?? 6, a.today);
+        return await recurring(L, a.months ?? 6, a.today);
       case 'trend':
-        return spendingTrend(L, 6, a.today);
+        return await spendingTrend(L, 6, a.today);
       case 'allocation':
-        return allocation(L);
+        return await allocation(L);
       case 'report':
-        return monthlyReport(L, a.month, a.today);
+        return await monthlyReport(L, a.month, a.today);
       case 'suggest':
         return await suggest(L);
       case 'schedule':

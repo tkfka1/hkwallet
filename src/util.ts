@@ -69,3 +69,10 @@ export function mostCommon(c: Map<string, number>): [string, number] {
 export function bump(c: Map<string, number>, k: string, by = 1): void {
   c.set(k, (c.get(k) ?? 0) + by);
 }
+
+/** 배열을 차례로(앞의 것이 끝난 뒤 다음) 바꾼다. 장부 쓰기처럼 순서가 중요한 곳에서 Promise.all 대신 쓴다. */
+export async function mapSeq<T, R>(items: readonly T[], fn: (item: T, index: number) => Promise<R> | R): Promise<R[]> {
+  const out: R[] = [];
+  for (const [i, item] of items.entries()) out.push(await fn(item, i));
+  return out;
+}

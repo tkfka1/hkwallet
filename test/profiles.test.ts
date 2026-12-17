@@ -30,24 +30,30 @@ const src: CandleSource = {
   },
 };
 
-function setup() {
+async function setup() {
   const root = mkdtempSync(join(tmpdir(), 'hkw-profiles-'));
   const stateRoot = join(root, 'state');
   mkdirSync(stateRoot);
-  const L = new Ledger(':memory:');
-  const registry = new Registry(L, { stateRoot, md: src as never, mdLive: src as never }).add(
+  const L = await Ledger.open(':memory:');
+  const registry = (await Registry.create(L, { stateRoot, md: src as never, mdLive: src as never })).add(
     ...ledgerTools,
     ...investTools,
     ...profileTools,
     ...tradingTools,
   );
   registry.svc.profiles.live; // 같은 시세를 쓴다
-  return { L, registry, svc: registry.svc, stateRoot, call: (n: string, a: object = {}) => registry.call(n, a, 'test') as Promise<J> };
+  return {
+    L,
+    registry,
+    svc: registry.svc,
+    stateRoot,
+    call: async (n: string, a: object = {}) => (await registry.call(n, a, 'test')) as Promise<J>,
+  };
 }
 
 test('모의투자 프로필: 현금·보유·거래가 프로필마다 따로이고 기본은 그대로다', async () => {
-  const { svc, call, L } = setup();
-  svc.invest.prices.setManual('005930', 70_000);
+  const { svc, call, L } = await setup();
+  await svc.invest.prices.setManual('005930', 70_000);
   const a = await call('create_paper_profile', { name: '공격형', cash: 5_000_000, market: 'stock' });
   const b = await call('create_paper_profile', { name: '안정형', cash: '20,000,000', market: 'stock' });
   assert.deepEqual([a.id, b.id], [1, 2]);
@@ -65,8 +71,8 @@ test('모의투자 프로필: 현금·보유·거래가 프로필마다 따로�
       1,
     1,
   );
-  assert.equal(svc.invest.trades('paper', 100, null, '공격형').length, 1);
-  assert.equal(svc.invest.trades('paper').length, 1);
+  assert.equal((await svc.invest.trades('paper', 100, null, '공격형')).length, 1);
+  assert.equal((await svc.invest.trades('paper')).length, 1);
   // 프로필 하나만 다시 시작
   await call('reset_paper_account', { cash: 3_000_000, profile: '공격형' });
   assert.equal((await call('get_portfolio', { mode: 'paper', account: '공격형' })).items.length, 0);
@@ -74,9 +80,9 @@ test('모의투자 프로필: 현금·보유·거래가 프로필마다 따로�
   assert.equal((await call('get_portfolio', { mode: 'paper', account: '공격형' })).start, '3000000');
   // 평가액 기록도 프로필마다
   await svc.invest.snapshot();
-  assert.equal(svc.invest.history('paper', 10, '안정형').length, 1);
-  assert.equal(svc.invest.history('paper', 10, '안정형')[0]?.value, '20000000');
-  assert.equal(svc.invest.history('paper', 10).length, 1);
+  assert.equal((await svc.invest.history('paper', 10, '안정형')).length, 1);
+  assert.equal((await svc.invest.history('paper', 10, '안정형'))[0]?.value, '20000000');
+  assert.equal((await svc.invest.history('paper', 10)).length, 1);
   // 현금 부족, 없는 프로필
   await assert.rejects(call('paper_order', { side: 'buy', symbol: '005930', qty: 1000, profile: '안정형' }), /모의 현금이 부족/);
   await assert.rejects(call('paper_order', { side: 'buy', symbol: '005930', qty: 1, profile: '없는' }), /프로필을 찾을 수 없습니다/);
@@ -84,21 +90,21 @@ test('모의투자 프로필: 현금·보유·거래가 프로필마다 따로�
 });
 
 test('모의투자 프로필: 실제 계좌 번호와 섞이지 않는다', async () => {
-  const { svc, call, L } = setup();
-  L.addAccount('토스증권', 'brokerage'); // 계좌 번호 1
-  svc.invest.setHolding('토스증권', '005930', 5, 60_000, 'test');
-  svc.invest.prices.setManual('005930', 70_000);
+  const { svc, call, L } = await setup();
+  await L.addAccount('토스증권', 'brokerage'); // 계좌 번호 1
+  await svc.invest.setHolding('토스증권', '005930', 5, 60_000, 'test');
+  await svc.invest.prices.setManual('005930', 70_000);
   await call('create_paper_profile', { name: '실험', market: 'stock' }); // 프로필 번호 1
   await call('paper_order', { side: 'buy', symbol: '005930', qty: 2, profile: '실험' });
   const real = await call('get_portfolio', { mode: 'real' });
   assert.deepEqual([real.items.length, real.items[0].qty, real.items[0].account], [1, '5', '토스증권']);
   const paper = await call('get_portfolio', { mode: 'paper', account: '실험' });
   assert.deepEqual([paper.items.length, paper.items[0].qty, paper.items[0].account], [1, '2', '모의투자']);
-  assert.equal(svc.invest.trades('real').length, 1, '실제 거래에 모의 거래가 끼지 않는다');
+  assert.equal((await svc.invest.trades('real')).length, 1, '실제 거래에 모의 거래가 끼지 않는다');
 });
 
 test('모의투자 프로필: 이름과 값 검사, 지우기', async () => {
-  const { call, L } = setup();
+  const { call, L } = await setup();
   await call('create_paper_profile', { name: '공격형', market: 'stock' });
   for (const [args, re] of [
     [{ name: '공격형', market: 'stock' }, /이미 있습니다/],
@@ -123,11 +129,11 @@ test('모의투자 프로필: 이름과 값 검사, 지우기', async () => {
     (await call('list_paper_profiles')).map((p: J) => p.name),
     ['기본'],
   );
-  assert.equal(L.get("SELECT COUNT(*) AS n FROM invest_holdings WHERE mode = 'paper' AND account_id < 0")?.n, 0);
+  assert.equal((await L.get("SELECT COUNT(*) AS n FROM invest_holdings WHERE mode = 'paper' AND account_id < 0"))?.n, 0);
 });
 
 test('모의투자 프로필: 봇은 프로필 폴더에서 돌고, 전략을 바꾸면 다시 시작한다', async () => {
-  const { svc, call, stateRoot } = setup();
+  const { svc, call, stateRoot } = await setup();
   const c = await call('create_paper_profile', {
     name: '코인추세',
     market: 'crypto',
@@ -175,7 +181,7 @@ test('모의투자 프로필: 봇은 프로필 폴더에서 돌고, 전략을 �
 });
 
 test('모의투자 프로필: 프로필이 생기기 전의 봇은 시장별 프로필로 옮겨 이어서 돈다', async () => {
-  const { svc, call, stateRoot, L } = setup();
+  const { svc, call, stateRoot, L } = await setup();
   // 예전 모양: 상태 폴더 바로 아래 코인 봇 둘(같은 전략), 주식 봇 하나, 설정의 주식 봇 목록
   for (const [sym, period] of [
     ['KRW-BTC', 100],
@@ -198,9 +204,9 @@ test('모의투자 프로필: 프로필이 생기기 전의 봇은 시장별 프
       }),
     );
   }
-  L.run("INSERT INTO settings(key, value) VALUES ('stock_bots', '[]')");
-  assert.equal(svc.profiles.migrateLegacyBots(), 3);
-  assert.equal(svc.profiles.migrateLegacyBots(), 0, '두 번째는 할 일이 없다');
+  await L.run("INSERT INTO settings(key, value) VALUES ('stock_bots', '[]')");
+  assert.equal(await svc.profiles.migrateLegacyBots(), 3);
+  assert.equal(await svc.profiles.migrateLegacyBots(), 0, '두 번째는 할 일이 없다');
   const list = (await call('list_paper_profiles')) as J[];
   const coin = list.find((p) => p.name === '코인 기본');
   const stock = list.find((p) => p.name === '주식 기본');
@@ -210,23 +216,23 @@ test('모의투자 프로필: 프로필이 생기기 전의 봇은 시장별 프
   );
   assert.ok(existsSync(join(stateRoot, `p${coin.id}`, 'KRW-BTC', 'state.json')) && !existsSync(join(stateRoot, 'KRW-BTC')));
   assert.equal(coin.bots.krw_equity, '2469134', '옮긴 봇의 평가액이 그대로다');
-  assert.equal(L.get("SELECT 1 AS x FROM settings WHERE key = 'stock_bots'"), undefined);
+  assert.equal(await L.get("SELECT 1 AS x FROM settings WHERE key = 'stock_bots'"), undefined);
 });
 
 test('모의투자 프로필: 체결 알림에 프로필 이름이 붙는다', async () => {
-  const { svc, call, stateRoot } = setup();
+  const { svc, call, stateRoot } = await setup();
   await call('create_paper_profile', { name: '공격형', strategy: 'trend', symbols: ['KRW-ETH'], market: 'crypto' });
   const dir = join(stateRoot, 'p1', 'KRW-ETH');
   mkdirSync(dir, { recursive: true });
   appendFileSync(join(dir, 'events.log'), '[2026-12-01T00:00:00+00:00] KRW-ETH 체결 BUY 1 @ 100 수수료 1.00\n');
-  svc.notifier.scan(); // 처음 보는 파일은 끝부터 본다
+  await svc.notifier.scan(); // 처음 보는 파일은 끝부터 본다
   appendFileSync(join(dir, 'events.log'), '[2026-12-08T00:00:00+00:00] KRW-ETH 체결 SELL 1 @ 120 수수료 1.00 손익 +18\n');
-  assert.equal(svc.notifier.scan(), 1);
+  assert.equal(await svc.notifier.scan(), 1);
   assert.equal(notifyEvents(svc.notifier).find((e) => e.kind === 'trade')?.title, '공격형 KRW-ETH 체결');
 });
 
 test('모의투자 프로필: 과거 일봉에 돌려 프로필끼리 견준다', async () => {
-  const { call } = setup();
+  const { call } = await setup();
   const sym = ['000660', '005930'];
   await call('create_paper_profile', { name: '추세20', strategy: 'trend', params: { period: 20, band: 0 }, symbols: sym, market: 'stock' });
   await call('create_paper_profile', {
@@ -251,7 +257,7 @@ test('모의투자 프로필: 과거 일봉에 돌려 프로필끼리 견준다'
 });
 
 test('모의투자 프로필: 하루 한 줄 성적을 남기고, 월요일에 주간 성적을 알린다', async () => {
-  const { svc, call, L } = setup();
+  const { svc, call, L } = await setup();
   await call('create_paper_profile', {
     name: '코인A',
     market: 'crypto',
@@ -270,10 +276,10 @@ test('모의투자 프로필: 하루 한 줄 성적을 남기고, 월요일에 �
   const pr = svc.profiles;
   // 지난주 월요일 기록(평가액을 낮춰 둔다)과 이번 주 월요일 10시(KST)
   pr.now = () => new Date('2026-11-30T01:00:00Z');
-  pr.snapshot();
-  L.run("UPDATE profile_snapshots SET krw_equity = '1900000', usd_equity = '9000' WHERE date = '2026-11-30'");
+  await pr.snapshot();
+  await L.run("UPDATE profile_snapshots SET krw_equity = '1900000', usd_equity = '9000' WHERE date = '2026-11-30'");
   pr.now = () => new Date('2026-12-07T01:00:00Z');
-  assert.equal(pr.snapshot(), 2);
+  assert.equal(await pr.snapshot(), 2);
   const h = (await call('get_profile_history', { days: 30 })) as J;
   assert.deepEqual(
     h.profiles.map((p: J) => [p.name, p.points.length]),
@@ -286,15 +292,15 @@ test('모의투자 프로필: 하루 한 줄 성적을 남기고, 월요일에 �
   const list = (await call('list_paper_profiles')) as J[];
   const a = list.find((p) => p.name === '코인A');
   assert.equal(a.bots.krw_week_pct, '5.26', '1주 전 1,900,000 → 2,000,000');
-  const id = pr.weeklyReport();
+  const id = await pr.weeklyReport();
   assert.ok(id);
-  assert.equal(pr.weeklyReport(), null, '같은 날은 한 번만');
+  assert.equal(await pr.weeklyReport(), null, '같은 날은 한 번만');
   const ev = notifyEvents(svc.notifier).find((e) => e.kind === 'bot_report');
   assert.match(String(ev?.title), /주간 성적: 주식B/);
   assert.match(String(ev?.text), /코인A 1주 \+5\.26%/);
   assert.match(String(ev?.text), /주식B 1주 \+11\.11%/);
   pr.now = () => new Date('2026-12-08T01:00:00Z'); // 화요일
-  assert.equal(pr.weeklyReport(), null);
+  assert.equal(await pr.weeklyReport(), null);
   await call('delete_paper_profile', { profile: '코인A' });
-  assert.equal(L.get('SELECT COUNT(*) AS n FROM profile_snapshots WHERE profile_id = 1')?.n, 0);
+  assert.equal((await L.get('SELECT COUNT(*) AS n FROM profile_snapshots WHERE profile_id = 1'))?.n, 0);
 });

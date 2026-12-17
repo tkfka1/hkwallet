@@ -85,17 +85,17 @@ export class Signals {
     this.now = now;
   }
 
-  config(): SignalConfig {
-    const r = this.L.get('SELECT value FROM settings WHERE key = ?', KEY);
+  async config(): Promise<SignalConfig> {
+    const r = await this.L.get('SELECT value FROM settings WHERE key = ?', KEY);
     const c = r ? (JSON.parse(r.value as string) as Partial<SignalConfig>) : {};
     return { strategy: c.strategy ?? DEFAULT.strategy, params: c.params ?? DEFAULT.params, watch: c.watch ?? [] };
   }
 
-  setConfig(
+  async setConfig(
     p: { strategy?: string | null; params?: Record<string, unknown> | null; watch?: string[] | null },
     actor = 'web',
-  ): SignalConfig {
-    const cur = this.config();
+  ): Promise<SignalConfig> {
+    const cur = await this.config();
     const strategy = p.strategy ?? cur.strategy;
     if (!(strategy in REGISTRY)) throw new SignalError(`전략은 ${Object.keys(REGISTRY).sort().join(', ')} 중 하나입니다`);
     const params = p.params
@@ -108,27 +108,27 @@ export class Signals {
     for (const s of watch) marketOf(s);
     if (watch.length > 30) throw new SignalError('지켜볼 종목은 30개까지입니다');
     const out = { strategy, params, watch };
-    this.L.run(
+    await this.L.run(
       'INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
       KEY,
       JSON.stringify(out),
     );
-    this.L.audit(actor, 'signal_config', out);
+    await this.L.audit(actor, 'signal_config', out);
     return out;
   }
 
   /** 보유 종목(내 투자)과 지켜볼 종목. */
   async symbols(): Promise<{ symbol: string; name: string; held: boolean }[]> {
-    const held = this.L.all("SELECT symbol, name FROM invest_holdings WHERE mode = 'real' ORDER BY symbol");
+    const held = await this.L.all("SELECT symbol, name FROM invest_holdings WHERE mode = 'real' ORDER BY symbol");
     const out = new Map<string, { symbol: string; name: string; held: boolean }>();
     for (const h of held)
       out.set(h.symbol as string, { symbol: h.symbol as string, name: (h.name as string) || (h.symbol as string), held: true });
-    for (const s of this.config().watch) if (!out.has(s)) out.set(s, { symbol: s, name: s, held: false });
+    for (const s of (await this.config()).watch) if (!out.has(s)) out.set(s, { symbol: s, name: s, held: false });
     return [...out.values()];
   }
 
   async state(symbol: string, name = symbol, held = false): Promise<SignalState> {
-    const c = this.config();
+    const c = await this.config();
     const strat = build(c.strategy, c.params);
     const base = { symbol, name, held, strategy: c.strategy, params: c.params };
     try {
@@ -179,16 +179,18 @@ export class Signals {
     for (const s of await this.states()) {
       if (!s.fresh || !s.last_signal) continue;
       const a = s.last_signal;
-      const h = s.held ? this.L.get("SELECT qty FROM invest_holdings WHERE mode = 'real' AND symbol = ? LIMIT 1", s.symbol) : undefined;
+      const h = s.held
+        ? await this.L.get("SELECT qty FROM invest_holdings WHERE mode = 'real' AND symbol = ? LIMIT 1", s.symbol)
+        : undefined;
       const text = `${a.date} 종가 ${commas(s.close ?? 0)}원 기준 ${a.reason}.${h ? ` 보유 ${h.qty}.` : ''} 참고용 신호이고 주문은 나가지 않습니다.`;
       const dedupe = `signal:${createHash('sha1').update(`${s.symbol}:${s.strategy}:${a.date}:${a.action}`).digest('hex')}`;
-      made += this.notifier.emit(
+      made += (await this.notifier.emit(
         'signal',
         `${s.name}(${s.symbol}) ${label(a.action)}`,
         text,
         { symbol: s.symbol, action: a.action, date: a.date, strategy: s.strategy, held: s.held },
         dedupe,
-      )
+      ))
         ? 1
         : 0;
     }

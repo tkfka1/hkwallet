@@ -2,7 +2,7 @@ import type { Notifier } from '../src/notify.ts';
 
 /** 알림 DB(notify.db)에 남은 알림을 만든 순서대로 읽는다. 시험 전용. */
 export function notifyEvents(n: Notifier) {
-  return n.db
+  return (n.db as NonNullable<typeof n.db>)
     .prepare('SELECT data FROM notify_events ORDER BY rowid')
     .all()
     .map((r) => JSON.parse(String(r.data)))

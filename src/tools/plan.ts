@@ -89,7 +89,7 @@ export const planTools: AnyTool[] = [
     description: '구독 등록을 지운다. 이미 적힌 거래는 남는다.',
     kind: 'write',
     shape: { id },
-    handler: ({ subs, actor }, a) => ({ removed: subs.delete(a.id, actor) }),
+    handler: async ({ subs, actor }, a) => ({ removed: await subs.delete(a.id, actor) }),
   }),
 
   // ---- 목표 ----
@@ -131,7 +131,7 @@ export const planTools: AnyTool[] = [
     description: '목표를 지운다.',
     kind: 'destructive',
     shape: { id },
-    handler: ({ plans, actor }, a) => ({ removed: plans.deleteGoal(a.id, actor) }),
+    handler: async ({ plans, actor }, a) => ({ removed: await plans.deleteGoal(a.id, actor) }),
   }),
 
   // ---- 대출 ----
@@ -183,7 +183,7 @@ export const planTools: AnyTool[] = [
     description: '대출 등록을 지운다. 장부의 거래와 계좌는 그대로다.',
     kind: 'destructive',
     shape: { id },
-    handler: ({ plans, actor }, a) => ({ removed: plans.deleteLoan(a.id, actor) }),
+    handler: async ({ plans, actor }, a) => ({ removed: await plans.deleteLoan(a.id, actor) }),
   }),
 
   // ---- 소비 분석 ----

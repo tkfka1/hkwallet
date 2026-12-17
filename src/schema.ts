@@ -1,4 +1,6 @@
-/** 장부 스키마. Python ledger.py의 SCHEMA와 글자 그대로 같다(같은 DB 파일을 두 구현이 읽는다). */
+/** 장부 스키마(SQLite). PostgreSQL은 pgSchema()가 같은 표를 만든다. */
+import { ddlToPostgres } from './db.ts';
+
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS accounts (
   id INTEGER PRIMARY KEY,
@@ -108,3 +110,19 @@ export const DEFAULT_CATEGORIES: [string, string][] = [
   ['카드 대금', 'transfer'],
   ['투자 이체', 'transfer'],
 ];
+
+/** PostgreSQL 장부 스키마: 같은 표, 활동·감사 기록은 트리거로 고치거나 지울 수 없게 한다. */
+export function pgSchema(): string {
+  const tables = SCHEMA.slice(0, SCHEMA.indexOf('CREATE TRIGGER'));
+  return `${ddlToPostgres(tables)}
+CREATE OR REPLACE FUNCTION hkw_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION '% log is append-only', TG_TABLE_NAME; END $$;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'activity_append_only' AND tgrelid = 'activity'::regclass) THEN
+    CREATE TRIGGER activity_append_only BEFORE UPDATE OR DELETE ON activity FOR EACH ROW EXECUTE FUNCTION hkw_append_only();
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'audit_append_only' AND tgrelid = 'audit'::regclass) THEN
+    CREATE TRIGGER audit_append_only BEFORE UPDATE OR DELETE ON audit FOR EACH ROW EXECUTE FUNCTION hkw_append_only();
+  END IF;
+END $$;`;
+}

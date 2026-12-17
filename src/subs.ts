@@ -9,7 +9,7 @@
 import { addDays, daysInMonth, diffDays, parts, weekday, ymd } from './dates.ts';
 import type { Ledger, Row } from './ledger.ts';
 import { Dec, Decimal, LedgerError, moneyDec, nowIso, parseDate, todayIso } from './money.ts';
-import { dsum, orElse, pyInt, q0 } from './util.ts';
+import { dsum, mapSeq, orElse, pyInt, q0 } from './util.ts';
 
 export const CYCLES: Record<string, string> = { days: '며칠마다', weekly: '매주', monthly: '매월', yearly: '매년' };
 const WEEKDAYS = '월화수목금토일';
@@ -125,17 +125,21 @@ export class Subscriptions {
 
   constructor(ledger: Ledger) {
     this.L = ledger;
-    const L = ledger;
-    L.db.exec(`CREATE TABLE IF NOT EXISTS subscriptions (
+  }
+
+  async init(): Promise<this> {
+    const L = this.L;
+    await L.schema(`CREATE TABLE IF NOT EXISTS subscriptions (
       id INTEGER PRIMARY KEY, name TEXT NOT NULL, amount TEXT NOT NULL, cycle TEXT NOT NULL DEFAULT 'monthly',
       day INTEGER NOT NULL, month INTEGER, category_id INTEGER, account_id INTEGER, start_on TEXT NOT NULL,
       active INTEGER NOT NULL DEFAULT 1, last_posted TEXT, memo TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)`);
-    const cols = new Set(L.all('PRAGMA table_info(subscriptions)').map((r) => r.name));
-    if (!cols.has('interval')) L.db.exec('ALTER TABLE subscriptions ADD COLUMN interval INTEGER NOT NULL DEFAULT 1');
-    if (!cols.has('anchor')) L.db.exec('ALTER TABLE subscriptions ADD COLUMN anchor TEXT');
+    const cols = new Set(await L.columns('subscriptions'));
+    if (!cols.has('interval')) await L.schema('ALTER TABLE subscriptions ADD COLUMN "interval" INTEGER NOT NULL DEFAULT 1');
+    if (!cols.has('anchor')) await L.schema('ALTER TABLE subscriptions ADD COLUMN anchor TEXT');
+    return this;
   }
 
-  private clean(d: Input, cur: Row = {}): Clean {
+  private async clean(d: Input, cur: Row = {}): Promise<Clean> {
     const pick = (k: string, dflt: unknown) => (k in d ? d[k] : (cur[k] ?? dflt));
     const name = String(pick('name', '')).trim();
     if (!name || [...name].length > 60) throw new SubscriptionError('구독 이름을 60자 안으로 넣어 주세요');
@@ -166,9 +170,9 @@ export class Subscriptions {
     }
     if (cycle === 'monthly') month = null;
     const cat = 'category' in d ? d.category : cur.category_id;
-    const cid = cat !== null && cat !== undefined && cat !== '' ? this.L.categoryId(cat as string | number) : null;
+    const cid = cat !== null && cat !== undefined && cat !== '' ? await this.L.categoryId(cat as string | number) : null;
     const acc = 'account' in d ? d.account : cur.account_id;
-    const aid = acc !== null && acc !== undefined && acc !== '' ? this.L.accountId(acc as string | number) : null;
+    const aid = acc !== null && acc !== undefined && acc !== '' ? await this.L.accountId(acc as string | number) : null;
     return {
       name,
       amount: amt.toString(),
@@ -183,45 +187,47 @@ export class Subscriptions {
     };
   }
 
-  add(d: Input, actor = 'web') {
-    const v = this.clean(d);
+  async add(d: Input, actor = 'web') {
+    const v = await this.clean(d);
     const start = d.start_on ? parseDate(String(d.start_on)) : todayIso();
-    const sid = this.L.tx(() => {
-      const id = this.L.run(
-        'INSERT INTO subscriptions(name, amount, cycle, day, month, interval, anchor, category_id, account_id, start_on, memo, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-        v.name,
-        v.amount,
-        v.cycle,
-        v.day,
-        v.month,
-        v.interval,
-        v.anchor,
-        v.category_id,
-        v.account_id,
-        start,
-        v.memo,
-        nowIso(),
+    const sid = await this.L.tx(async () => {
+      const id = (
+        await this.L.run(
+          'INSERT INTO subscriptions(name, amount, cycle, day, month, interval, anchor, category_id, account_id, start_on, memo, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+          v.name,
+          v.amount,
+          v.cycle,
+          v.day,
+          v.month,
+          v.interval,
+          v.anchor,
+          v.category_id,
+          v.account_id,
+          start,
+          v.memo,
+          nowIso(),
+        )
       ).lastId;
-      this.L.audit(actor, 'subscription_add', { id, ...v });
+      await this.L.audit(actor, 'subscription_add', { id, ...v });
       return id;
     });
     return this.get(sid);
   }
 
-  private row(sid: number): Row {
-    const r = this.L.get('SELECT * FROM subscriptions WHERE id = ?', pyInt(sid));
+  private async row(sid: number): Promise<Row> {
+    const r = await this.L.get('SELECT * FROM subscriptions WHERE id = ?', pyInt(sid));
     if (!r) throw new SubscriptionError(`구독을 찾을 수 없습니다: ${sid}`);
     return r;
   }
 
-  update(sid: number, d: Input, actor = 'web') {
-    const cur = this.row(sid);
-    const v = this.clean(d, cur);
+  async update(sid: number, d: Input, actor = 'web') {
+    const cur = await this.row(sid);
+    const v = await this.clean(d, cur);
     const active = 'active' in d ? (d.active ? 1 : 0) : Number(cur.active);
-    this.L.tx(() => {
+    await this.L.tx(async () => {
       // 다시 켜면 그동안의 결제일은 적지 않는다
       const last = active && !cur.active ? todayIso() : (cur.last_posted as string | null);
-      this.L.run(
+      await this.L.run(
         'UPDATE subscriptions SET name=?, amount=?, cycle=?, day=?, month=?, interval=?, anchor=?, category_id=?, account_id=?, memo=?, active=?, last_posted=? WHERE id=?',
         v.name,
         v.amount,
@@ -237,27 +243,27 @@ export class Subscriptions {
         last,
         pyInt(sid),
       );
-      this.L.audit(actor, 'subscription_update', { id: pyInt(sid), ...v, active });
+      await this.L.audit(actor, 'subscription_update', { id: pyInt(sid), ...v, active });
     });
     return this.get(sid);
   }
 
-  delete(sid: number, actor = 'web'): boolean {
-    const cur = this.row(sid);
-    this.L.tx(() => {
-      this.L.run('DELETE FROM subscriptions WHERE id = ?', pyInt(sid));
-      this.L.audit(actor, 'subscription_delete', { id: pyInt(sid), name: cur.name });
+  async delete(sid: number, actor = 'web'): Promise<boolean> {
+    const cur = await this.row(sid);
+    await this.L.tx(async () => {
+      await this.L.run('DELETE FROM subscriptions WHERE id = ?', pyInt(sid));
+      await this.L.audit(actor, 'subscription_delete', { id: pyInt(sid), name: cur.name });
     });
     return true;
   }
 
-  private view(r: Row, today: string) {
+  private async view(r: Row, today: string) {
     const anc = (r.anchor as string | null) || null;
     const iv = Number(r.interval) || 1;
     const nd = nextDate(r.cycle as string, Number(r.day), r.month as number | null, today, iv, anc);
     const amt = new Decimal(String(r.amount));
-    const cat = r.category_id ? this.L.get('SELECT name FROM categories WHERE id = ?', r.category_id) : undefined;
-    const acc = r.account_id ? this.L.get('SELECT name FROM accounts WHERE id = ?', r.account_id) : undefined;
+    const cat = r.category_id ? await this.L.get('SELECT name FROM categories WHERE id = ?', r.category_id) : undefined;
+    const acc = r.account_id ? await this.L.get('SELECT name FROM accounts WHERE id = ?', r.account_id) : undefined;
     const active = !!r.active;
     return {
       id: r.id as number,
@@ -284,12 +290,12 @@ export class Subscriptions {
     };
   }
 
-  get(sid: number, today: string = todayIso()) {
-    return this.view(this.row(sid), today);
+  async get(sid: number, today: string = todayIso()) {
+    return this.view(await this.row(sid), today);
   }
 
-  list(today: string = todayIso()) {
-    const items = this.L.all('SELECT * FROM subscriptions').map((r) => this.view(r, today));
+  async list(today: string = todayIso()) {
+    const items = await mapSeq(await this.L.all('SELECT * FROM subscriptions'), (r) => this.view(r, today));
     items.sort((a, b) => {
       const k = (i: typeof a) => [i.active ? 0 : 1, i.d_day ?? 999] as const;
       const [a0, a1] = k(a);
@@ -309,9 +315,9 @@ export class Subscriptions {
   }
 
   /** 결제일이 지난 구독을 거래로 적는다. */
-  postDue(today: string = todayIso(), actor = 'subscription') {
+  async postDue(today: string = todayIso(), actor = 'subscription') {
     const out: { subscription: string; date: string; amount: Decimal; transaction_id: number; existing: boolean }[] = [];
-    for (const r of this.L.all('SELECT * FROM subscriptions WHERE active = 1 AND account_id IS NOT NULL')) {
+    for (const r of await this.L.all('SELECT * FROM subscriptions WHERE active = 1 AND account_id IS NOT NULL')) {
       const startBefore = addDays(r.start_on as string, -1);
       const lp = (r.last_posted as string | null) || MIN_DATE;
       const after = [lp, startBefore].sort()[1] as string; // 둘 중 늦은 날(문자열 비교)
@@ -326,7 +332,7 @@ export class Subscriptions {
         anc,
       )) {
         const amt = Dec.parse(String(r.amount)).neg().toString();
-        const dup = this.L.get(
+        const dup = await this.L.get(
           'SELECT id FROM transactions WHERE account_id = ? AND date = ? AND amount = ? AND payee = ?',
           r.account_id,
           d,
@@ -335,13 +341,13 @@ export class Subscriptions {
         );
         const tid = dup
           ? Number(dup.id)
-          : this.L.addTransaction(r.account_id as number, d, amt, {
+          : await this.L.addTransaction(r.account_id as number, d, amt, {
               payee: r.name as string,
               memo: '구독 자동 기록',
               category: (r.category_id as number | null) ?? null,
               actor,
             });
-        this.L.run('UPDATE subscriptions SET last_posted = ? WHERE id = ?', d, r.id);
+        await this.L.run('UPDATE subscriptions SET last_posted = ? WHERE id = ?', d, r.id);
         out.push({ subscription: r.name as string, date: d, amount: new Decimal(amt), transaction_id: tid, existing: !!dup });
       }
     }
@@ -349,15 +355,15 @@ export class Subscriptions {
   }
 
   /** 10분마다 결제일을 확인하는 반복 작업. 멈추는 함수를 돌려준다. */
-  start(everyMs = 600_000, onPosted?: (p: ReturnType<Subscriptions['postDue']>[number]) => void): () => void {
-    const tick = () => {
+  async start(everyMs = 600_000, onPosted?: (p: Awaited<ReturnType<Subscriptions['postDue']>>[number]) => void): Promise<() => void> {
+    const tick = async () => {
       try {
-        for (const p of this.postDue()) onPosted?.(p);
+        for (const p of await this.postDue()) onPosted?.(p);
       } catch (e) {
         console.error('subscription post failed', e);
       }
     };
-    tick();
+    await tick();
     const t = setInterval(tick, everyMs);
     t.unref();
     return () => clearInterval(t);

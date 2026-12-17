@@ -227,7 +227,7 @@ export class Engine {
   sync(): void {
     for (const order of [...this.openOrders()]) {
       if (order.status === 'PENDING_APPROVAL') continue;
-      let upd: ReturnType<Broker['poll']>;
+      let upd: Awaited<ReturnType<Broker['poll']>>;
       try {
         upd = this.broker.poll(order);
       } catch (e) {

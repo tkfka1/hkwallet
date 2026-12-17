@@ -21,7 +21,7 @@ export const feeTools: AnyTool[] = [
     description: '직접 고친 수수료율을 지워 회사 기본값(또는 API 값)으로 되돌린다.',
     kind: 'write',
     shape: { account: ACCOUNT, market: market4 },
-    handler: ({ fees, ledger, actor }, a) => ({ reset: fees.reset(ledger.accountId(a.account), a.market, actor) }),
+    handler: async ({ fees, ledger, actor }, a) => ({ reset: await fees.reset(await ledger.accountId(a.account), a.market, actor) }),
   }),
   defineTool({
     name: 'set_paper_fee_basis',
@@ -38,7 +38,8 @@ export const feeTools: AnyTool[] = [
       '이벤트·등급·쿠폰으로 실제 요율이 다를 때 계좌의 시장별 수수료율을 정한다. rate는 0.015% 또는 0.00015처럼. market fx는 미국 주식 환전 스프레드. 고친 값은 API 동기화로 덮이지 않는다.',
     kind: 'write',
     shape: { account: ACCOUNT, market: market4, rate: S.max(20) },
-    handler: ({ fees, ledger, actor }, a) => fees.setRate(ledger.accountId(a.account), a.market, a.rate, 'manual', '직접 고침', actor),
+    handler: async ({ fees, ledger, actor }, a) =>
+      fees.setRate(await ledger.accountId(a.account), a.market, a.rate, 'manual', '직접 고침', actor),
   }),
   defineTool({
     name: 'get_connections',
@@ -46,6 +47,6 @@ export const feeTools: AnyTool[] = [
     description: '증권사·거래소·AI 연결이 설정됐는지, 마지막 동기화 결과. 키 값은 보여 주지 않는다.',
     kind: 'read',
     shape: {},
-    handler: ({ credentials }) => credentials.status().map(({ fields: _f, ...c }) => c),
+    handler: async ({ credentials }) => (await credentials.status()).map(({ fields: _f, ...c }) => c),
   }),
 ];

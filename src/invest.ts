@@ -86,12 +86,12 @@ export class Prices {
     this.env = env;
   }
 
-  private cached(symbol: string, ttl: number): Quote | null {
-    const r = this.L.get('SELECT * FROM invest_prices WHERE symbol = ?', symbol);
+  private async cached(symbol: string, ttl: number): Promise<Quote | null> {
+    const r = await this.L.get('SELECT * FROM invest_prices WHERE symbol = ?', symbol);
     return r && this.env.seconds() - Number(r.ts) < ttl ? quoteOf(r) : null;
   }
 
-  private store(
+  private async store(
     symbol: string,
     price: Decimal,
     native: Decimal,
@@ -99,7 +99,7 @@ export class Prices {
     name: string,
     change: Decimal | null,
     source: string,
-  ): Quote {
+  ): Promise<Quote> {
     const row: Quote = {
       symbol,
       price: plain(price),
@@ -110,8 +110,8 @@ export class Prices {
       source,
       ts: this.env.seconds(),
     };
-    this.L.run(
-      "INSERT INTO invest_prices VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(symbol) DO UPDATE SET price=excluded.price, native=excluded.native, currency=excluded.currency, name=CASE WHEN excluded.name != '' THEN excluded.name ELSE name END, change_pct=excluded.change_pct, source=excluded.source, ts=excluded.ts",
+    await this.L.run(
+      "INSERT INTO invest_prices VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(symbol) DO UPDATE SET price=excluded.price, native=excluded.native, currency=excluded.currency, name=CASE WHEN excluded.name != '' THEN excluded.name ELSE invest_prices.name END, change_pct=excluded.change_pct, source=excluded.source, ts=excluded.ts",
       row.symbol,
       row.price,
       row.native,
@@ -139,17 +139,17 @@ export class Prices {
   }
 
   async usdkrw(): Promise<Decimal> {
-    const c = this.cached('USDKRW', 600);
+    const c = await this.cached('USDKRW', 600);
     if (c) return new Decimal(c.price);
     const m = await this.yahoo('KRW=X');
     const v = d(m.regularMarketPrice);
-    this.store('USDKRW', v, v, 'KRW', '원/달러', null, 'yahoo');
+    await this.store('USDKRW', v, v, 'KRW', '원/달러', null, 'yahoo');
     return v;
   }
 
   async quote(symbolIn: string, ttl = PRICE_TTL): Promise<Quote> {
     const symbol = symbolIn.toUpperCase();
-    const c = this.cached(symbol, ttl);
+    const c = await this.cached(symbol, ttl);
     if (c) return c;
     const mk = marketOf(symbol);
     try {
@@ -159,7 +159,7 @@ export class Prices {
         if (r.status >= 400) throw new HttpError(`status ${r.status}`, 'HTTPStatusError');
         const t = (r.json() as Record<string, unknown>[])[0] as Record<string, unknown>;
         const p = d(t.trade_price);
-        return this.store(symbol, p, p, 'KRW', symbol.replace(/^KRW-/, ''), d(t.signed_change_rate).times(100), 'upbit');
+        return await this.store(symbol, p, p, 'KRW', symbol.replace(/^KRW-/, ''), d(t.signed_change_rate).times(100), 'upbit');
       }
       if (mk === 'kr') {
         let m: Record<string, unknown> | null = null;
@@ -177,7 +177,7 @@ export class Prices {
         const p = d(m.regularMarketPrice);
         const prev = m.chartPreviousClose || m.previousClose;
         const ch = prev ? p.div(d(prev)).minus(1).times(100) : null;
-        return this.store(symbol, p, p, 'KRW', String(m.longName || m.shortName || symbol), ch, 'yahoo');
+        return await this.store(symbol, p, p, 'KRW', String(m.longName || m.shortName || symbol), ch, 'yahoo');
       }
       const m = await this.yahoo(symbol);
       const native = d(m.regularMarketPrice);
@@ -185,16 +185,16 @@ export class Prices {
       const fx = cur === 'USD' ? await this.usdkrw() : new Decimal(1);
       const prev = m.chartPreviousClose || m.previousClose;
       const ch = prev ? native.div(d(prev)).minus(1).times(100) : null;
-      return this.store(symbol, won(native.times(fx)), native, cur, String(m.shortName || m.longName || symbol), ch, 'yahoo');
+      return await this.store(symbol, won(native.times(fx)), native, cur, String(m.shortName || m.longName || symbol), ch, 'yahoo');
     } catch (e) {
       if (!(e instanceof HttpError)) throw e;
-      const old = this.L.get('SELECT * FROM invest_prices WHERE symbol = ?', symbol);
+      const old = await this.L.get('SELECT * FROM invest_prices WHERE symbol = ?', symbol);
       if (old) return { ...quoteOf(old), stale: true };
       throw new InvestError(`시세를 받지 못했습니다(${e.name}). 잠시 뒤 다시 시도해 주세요`);
     }
   }
 
-  setManual(symbol: string, price: unknown): Quote {
+  async setManual(symbol: string, price: unknown): Promise<Quote> {
     const p = d(price);
     if (p.lte(0)) throw new InvestError('가격은 0보다 커야 합니다');
     return this.store(symbol.toUpperCase(), p, p, 'KRW', '', null, 'manual');
@@ -231,19 +231,27 @@ export class Invest {
     this.env = o.env ?? realEnv;
     this.credentials = o.credentials ?? new Credentials(ledger);
     this.fees = o.fees ?? new Fees(ledger);
-    ledger.db.exec(SCHEMA);
-    // 예전에 1.1E+2처럼 저장된 수량을 110으로 고친다
-    for (const [table, cols] of [
-      ['invest_holdings', ['qty', 'avg_cost']],
-      ['invest_trades', ['qty', 'price']],
-    ] as const) {
-      for (const c of cols) {
-        for (const r of ledger.all(`SELECT rowid AS rid, ${c} AS v FROM ${table} WHERE ${c} LIKE '%E%'`)) {
-          ledger.run(`UPDATE ${table} SET ${c} = ? WHERE rowid = ?`, plain(new Decimal(String(r.v))), r.rid);
+    this.prices = o.prices ?? new Prices(ledger, fetchHttp(), this.env);
+  }
+
+  async init(): Promise<this> {
+    const ledger = this.L;
+    await this.credentials.init();
+    await this.fees.init();
+    await ledger.schema(SCHEMA);
+    // 예전 SQLite 장부에 1.1E+2처럼 저장된 수량을 110으로 고친다(PostgreSQL로는 고친 값이 옮겨진다).
+    if (ledger.db.kind === 'sqlite')
+      for (const [table, cols] of [
+        ['invest_holdings', ['qty', 'avg_cost']],
+        ['invest_trades', ['qty', 'price']],
+      ] as const) {
+        for (const c of cols) {
+          for (const r of await ledger.all(`SELECT rowid AS rid, ${c} AS v FROM ${table} WHERE ${c} LIKE '%E%'`)) {
+            await ledger.run(`UPDATE ${table} SET ${c} = ? WHERE rowid = ?`, plain(new Decimal(String(r.v))), r.rid);
+          }
         }
       }
-    }
-    this.prices = o.prices ?? new Prices(ledger, fetchHttp(), this.env);
+    return this;
   }
 
   today(): string {
@@ -255,13 +263,13 @@ export class Invest {
   }
 
   // ---- 설정 ----
-  getSetting(key: string): string | null {
-    const r = this.L.get('SELECT value FROM settings WHERE key = ?', key);
+  async getSetting(key: string): Promise<string | null> {
+    const r = await this.L.get('SELECT value FROM settings WHERE key = ?', key);
     return r ? (r.value as string) : null;
   }
 
-  setSetting(key: string, value: string): void {
-    this.L.run('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, value);
+  async setSetting(key: string, value: string): Promise<void> {
+    await this.L.run('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, value);
   }
 
   // ---- 모의투자 프로필 ----
@@ -269,12 +277,12 @@ export class Invest {
   // (음수라서 실제 계좌 번호와 겹치지 않는다.)
 
   /** 프로필 이름이나 번호 → 번호. 비우거나 '기본'이면 0. */
-  paperProfile(ref: unknown): number {
+  async paperProfile(ref: unknown): Promise<number> {
     if (blank(ref) || ref === 0 || ref === '0' || ref === '기본') return 0;
     const r =
       typeof ref === 'number' || /^\d+$/.test(String(ref))
-        ? this.L.get('SELECT id FROM paper_profiles WHERE id = ?', Number(ref))
-        : this.L.get('SELECT id FROM paper_profiles WHERE name = ?', String(ref).trim());
+        ? await this.L.get('SELECT id FROM paper_profiles WHERE id = ?', Number(ref))
+        : await this.L.get('SELECT id FROM paper_profiles WHERE name = ?', String(ref).trim());
     if (!r) throw new InvestError(`모의투자 프로필을 찾을 수 없습니다: ${String(ref)}`);
     return r.id as number;
   }
@@ -286,48 +294,48 @@ export class Invest {
       : { cash: `paper_cash:${profile}`, start: `paper_start:${profile}`, snap: `paper:${profile}` };
   }
 
-  paperStartCash(profile = 0): Decimal {
-    if (profile === 0) return new Decimal(this.getSetting('paper_start') ?? PAPER_START.toFixed());
+  async paperStartCash(profile = 0): Promise<Decimal> {
+    if (profile === 0) return new Decimal((await this.getSetting('paper_start')) ?? PAPER_START.toFixed());
     return new Decimal(
-      this.getSetting(this.paperKeys(profile).start) ??
-        (this.L.get('SELECT cash FROM paper_profiles WHERE id = ?', profile)?.cash as string) ??
+      (await this.getSetting(this.paperKeys(profile).start)) ??
+        ((await this.L.get('SELECT cash FROM paper_profiles WHERE id = ?', profile))?.cash as string) ??
         PAPER_START.toFixed(),
     );
   }
 
-  paperCash(profile = 0): Decimal {
+  async paperCash(profile = 0): Promise<Decimal> {
     const k = this.paperKeys(profile);
-    const v = this.getSetting(k.cash);
+    const v = await this.getSetting(k.cash);
     if (v === null) {
-      const start = profile === 0 ? PAPER_START : this.paperStartCash(profile);
-      this.setSetting(k.cash, start.toFixed());
-      this.setSetting(k.start, start.toFixed());
+      const start = profile === 0 ? PAPER_START : await this.paperStartCash(profile);
+      await this.setSetting(k.cash, start.toFixed());
+      await this.setSetting(k.start, start.toFixed());
       return start;
     }
     return new Decimal(v);
   }
 
-  resetPaper(cash: unknown = PAPER_START, actor = 'web', profileRef: unknown = null) {
-    const profile = this.paperProfile(profileRef);
+  async resetPaper(cash: unknown = PAPER_START, actor = 'web', profileRef: unknown = null) {
+    const profile = await this.paperProfile(profileRef);
     const c = won(d(cash));
     if (c.lte(0) || c.gt(new Decimal(10).pow(12))) throw new InvestError('시작 금액은 1원 이상 1조 원 이하로 넣어 주세요');
     const k = this.paperKeys(profile);
-    this.L.tx(() => {
-      this.L.run("DELETE FROM invest_holdings WHERE mode = 'paper' AND account_id = ?", -profile);
-      this.L.run('DELETE FROM invest_snapshots WHERE mode = ?', k.snap);
-      this.setSetting(k.cash, c.toFixed());
-      this.setSetting(k.start, c.toFixed());
-      this.L.audit(actor, 'reset_paper', { cash: c.toFixed(), ...(profile && { profile }) });
+    await this.L.tx(async () => {
+      await this.L.run("DELETE FROM invest_holdings WHERE mode = 'paper' AND account_id = ?", -profile);
+      await this.L.run('DELETE FROM invest_snapshots WHERE mode = ?', k.snap);
+      await this.setSetting(k.cash, c.toFixed());
+      await this.setSetting(k.start, c.toFixed());
+      await this.L.audit(actor, 'reset_paper', { cash: c.toFixed(), ...(profile && { profile }) });
     });
     return { cash: c };
   }
 
   // ---- 거래 ----
-  account(mode: string, account: unknown): number {
-    if (mode === 'paper') return -this.paperProfile(account);
+  async account(mode: string, account: unknown): Promise<number> {
+    if (mode === 'paper') return -(await this.paperProfile(account));
     if (blank(account)) throw new InvestError('어느 계좌의 거래인지 골라 주세요');
-    const aid = this.L.accountId(account as string | number);
-    const kind = (this.L.get('SELECT kind FROM accounts WHERE id = ?', aid) as Row).kind as string;
+    const aid = await this.L.accountId(account as string | number);
+    const kind = ((await this.L.get('SELECT kind FROM accounts WHERE id = ?', aid)) as Row).kind as string;
     if (!['brokerage', 'crypto', 'pension', 'other'].includes(kind))
       throw new InvestError('투자 종목은 증권·코인·연금 계좌에만 넣을 수 있습니다');
     return aid;
@@ -342,7 +350,7 @@ export class Invest {
     if (!['buy', 'sell', 'dividend'].includes(side)) throw new InvestError('side는 buy, sell, dividend 중 하나입니다');
     const symbol = o.symbol.trim().toUpperCase();
     const mk = marketOf(symbol);
-    const aid = this.account(mode, o.account);
+    const aid = await this.account(mode, o.account);
     const q = side !== 'dividend' ? d(o.qty) : new Decimal(0);
     if (side !== 'dividend' && q.lte(0)) throw new InvestError('수량은 0보다 커야 합니다');
     if (mk !== 'crypto' && side !== 'dividend' && !q.isInteger()) throw new InvestError('주식은 1주 단위로 거래합니다');
@@ -364,20 +372,20 @@ export class Invest {
     const gross = side === 'dividend' ? p : q.times(p);
     // 수수료: 비우면 계좌(모의투자는 고른 회사)의 요율. 세금: 비우면 매도 때 시장별 세율.
     const autoFee = mode === 'paper' || blank(o.fee);
-    const rate = this.fees.rate(aid, mk, mode)[0];
+    const rate = (await this.fees.rate(aid, mk, mode))[0];
     let f = side === 'dividend' ? new Decimal(0) : autoFee ? won(gross.times(rate)) : won(d(o.fee));
     // 미국 주식은 원화를 달러로(또는 반대로) 바꾸는 환전 스프레드가 더 붙는다. 체결 내역의 수수료를 직접 넣었으면 이미 들어 있다고 본다.
     let fxCost = new Decimal(0);
     if (mk === 'us' && side !== 'dividend' && autoFee) {
-      fxCost = won(gross.times(this.fees.rate(aid, 'fx', mode)[0]));
+      fxCost = won(gross.times((await this.fees.rate(aid, 'fx', mode))[0]));
       f = f.plus(fxCost);
     }
     let tax: Decimal;
     if (side !== 'sell') tax = new Decimal(0);
     else if (mode === 'paper' || blank(o.tax)) tax = won(gross.times(this.fees.taxRate(mk)));
     else tax = won(d(o.tax));
-    return this.L.tx(() => {
-      const h = this.L.get('SELECT * FROM invest_holdings WHERE mode = ? AND account_id = ? AND symbol = ?', mode, aid, symbol);
+    return this.L.tx(async () => {
+      const h = await this.L.get('SELECT * FROM invest_holdings WHERE mode = ? AND account_id = ? AND symbol = ?', mode, aid, symbol);
       const hq = h ? new Decimal(h.qty as string) : new Decimal(0);
       const hc = h ? new Decimal(h.avg_cost as string) : new Decimal(0);
       let realized: Decimal | null = null;
@@ -387,9 +395,9 @@ export class Invest {
       if (side === 'buy') {
         const cost = gross.plus(f);
         if (mode === 'paper') {
-          const cash = this.paperCash(-aid);
+          const cash = await this.paperCash(-aid);
           if (cost.gt(cash)) throw new InvestError(`모의 현금이 부족합니다. 필요한 금액 ${commas(cost)}원, 남은 현금 ${commas(cash)}원`);
-          this.setSetting(this.paperKeys(-aid).cash, cash.minus(cost).toFixed());
+          await this.setSetting(this.paperKeys(-aid).cash, cash.minus(cost).toFixed());
         }
         nq = hq.plus(q);
         avg = hq.times(hc).plus(cost).div(nq);
@@ -398,7 +406,7 @@ export class Invest {
         if (q.gt(hq)) throw new InvestError(`가진 수량(${hq.toFixed()})보다 많이 팔 수 없습니다`);
         const proceeds = gross.minus(f).minus(tax);
         realized = won(proceeds.minus(q.times(hc)));
-        if (mode === 'paper') this.setSetting(this.paperKeys(-aid).cash, this.paperCash(-aid).plus(proceeds).toFixed());
+        if (mode === 'paper') await this.setSetting(this.paperKeys(-aid).cash, (await this.paperCash(-aid)).plus(proceeds).toFixed());
         nq = hq.minus(q);
         avg = hc;
         amount = proceeds;
@@ -410,8 +418,8 @@ export class Invest {
       }
       if (nq.gt(0)) {
         const name = quote?.name || (h ? (h.name as string) : '');
-        this.L.run(
-          "INSERT INTO invest_holdings VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(mode, account_id, symbol) DO UPDATE SET qty=excluded.qty, avg_cost=excluded.avg_cost, name=CASE WHEN excluded.name != '' THEN excluded.name ELSE name END, updated_at=excluded.updated_at",
+        await this.L.run(
+          "INSERT INTO invest_holdings VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(mode, account_id, symbol) DO UPDATE SET qty=excluded.qty, avg_cost=excluded.avg_cost, name=CASE WHEN excluded.name != '' THEN excluded.name ELSE invest_holdings.name END, updated_at=excluded.updated_at",
           mode,
           aid,
           symbol,
@@ -421,9 +429,9 @@ export class Invest {
           avg.toFixed(),
           this.now(),
         );
-      } else if (h) this.L.run('DELETE FROM invest_holdings WHERE mode = ? AND account_id = ? AND symbol = ?', mode, aid, symbol);
+      } else if (h) await this.L.run('DELETE FROM invest_holdings WHERE mode = ? AND account_id = ? AND symbol = ?', mode, aid, symbol);
       const tid = `it_${this.env.uuid().replaceAll('-', '').slice(0, 16)}`;
-      this.L.run(
+      await this.L.run(
         'INSERT INTO invest_trades VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         tid,
         mode,
@@ -441,30 +449,30 @@ export class Invest {
         memo.slice(0, 200),
         this.now(),
       );
-      this.L.audit(actor, `invest_${side}`, { mode, account_id: aid, symbol, qty: q.toFixed(), price: p.toFixed(), id: tid });
+      await this.L.audit(actor, `invest_${side}`, { mode, account_id: aid, symbol, qty: q.toFixed(), price: p.toFixed(), id: tid });
       return { id: tid, mode, side, symbol, qty: q, price: p, fee: f, fx_cost: fxCost, tax, realized, amount: won(amount) };
     });
   }
 
   /** 잘못 넣은 거래를 지운다. 보유 수량을 그 거래 전으로 다시 계산한다(내 투자만). */
-  deleteTrade(tradeId: string, actor = 'web') {
-    const t = this.L.get('SELECT * FROM invest_trades WHERE id = ?', tradeId);
+  async deleteTrade(tradeId: string, actor = 'web') {
+    const t = await this.L.get('SELECT * FROM invest_trades WHERE id = ?', tradeId);
     if (!t) throw new InvestError('거래를 찾을 수 없습니다');
     if (t.mode !== 'real') throw new InvestError('모의투자 거래는 지울 수 없습니다. 모의투자를 처음부터 다시 시작해 주세요');
-    this.L.tx(() => {
-      this.L.run('DELETE FROM invest_trades WHERE id = ?', tradeId);
-      this.rebuild(t.account_id as number, t.symbol as string);
-      this.L.audit(actor, 'invest_delete', t);
+    await this.L.tx(async () => {
+      await this.L.run('DELETE FROM invest_trades WHERE id = ?', tradeId);
+      await this.rebuild(t.account_id as number, t.symbol as string);
+      await this.L.audit(actor, 'invest_delete', t);
     });
     return { deleted: tradeId };
   }
 
-  private rebuild(aid: number, symbol: string): void {
+  private async rebuild(aid: number, symbol: string): Promise<void> {
     let q = new Decimal(0);
     let avg = new Decimal(0);
-    const h = this.L.get("SELECT name, market FROM invest_holdings WHERE mode='real' AND account_id=? AND symbol=?", aid, symbol);
+    const h = await this.L.get("SELECT name, market FROM invest_holdings WHERE mode='real' AND account_id=? AND symbol=?", aid, symbol);
     const name = h ? (h.name as string) : '';
-    for (const t of this.L.all(
+    for (const t of await this.L.all(
       "SELECT * FROM invest_trades WHERE mode='real' AND account_id=? AND symbol=? AND side != 'snapshot' ORDER BY date, created_at",
       aid,
       symbol,
@@ -477,9 +485,9 @@ export class Invest {
         q = q.plus(tq);
       } else if (t.side === 'sell') q = q.minus(tq);
     }
-    this.L.run("DELETE FROM invest_holdings WHERE mode='real' AND account_id=? AND symbol=?", aid, symbol);
+    await this.L.run("DELETE FROM invest_holdings WHERE mode='real' AND account_id=? AND symbol=?", aid, symbol);
     if (q.gt(0))
-      this.L.run(
+      await this.L.run(
         "INSERT INTO invest_holdings VALUES ('real', ?, ?, ?, ?, ?, ?, ?)",
         aid,
         symbol,
@@ -492,17 +500,17 @@ export class Invest {
   }
 
   /** 보유 종목을 그대로 적는다(처음 등록하거나 증권사 화면과 맞출 때). 거래 기록에는 '맞춤'으로 남는다. */
-  setHolding(account: unknown, symbolIn: string, qty: unknown, avgCost: unknown, actor = 'web', source = 'manual') {
+  async setHolding(account: unknown, symbolIn: string, qty: unknown, avgCost: unknown, actor = 'web', source = 'manual') {
     const symbol = symbolIn.trim().toUpperCase();
     const mk = marketOf(symbol);
-    const aid = this.account('real', account);
+    const aid = await this.account('real', account);
     const q = d(qty);
     const c = d(avgCost);
     if (q.lt(0) || c.lt(0)) throw new InvestError('수량과 평균 단가는 0 이상이어야 합니다');
-    this.L.tx(() => {
-      if (q.isZero()) this.L.run("DELETE FROM invest_holdings WHERE mode='real' AND account_id=? AND symbol=?", aid, symbol);
+    await this.L.tx(async () => {
+      if (q.isZero()) await this.L.run("DELETE FROM invest_holdings WHERE mode='real' AND account_id=? AND symbol=?", aid, symbol);
       else {
-        this.L.run(
+        await this.L.run(
           "INSERT INTO invest_holdings VALUES ('real', ?, ?, '', ?, ?, ?, ?) ON CONFLICT(mode, account_id, symbol) DO UPDATE SET qty=excluded.qty, avg_cost=excluded.avg_cost, updated_at=excluded.updated_at",
           aid,
           symbol,
@@ -512,7 +520,7 @@ export class Invest {
           this.now(),
         );
       }
-      this.L.run(
+      await this.L.run(
         "INSERT INTO invest_trades VALUES (?, 'real', ?, ?, ?, 'snapshot', ?, ?, '0', '0', '0', NULL, ?, '보유 맞춤', ?)",
         `it_${this.env.uuid().replaceAll('-', '').slice(0, 16)}`,
         aid,
@@ -523,7 +531,7 @@ export class Invest {
         source,
         this.now(),
       );
-      this.L.audit(actor, 'invest_set_holding', { account_id: aid, symbol, qty: q.toFixed(), avg_cost: c.toFixed() });
+      await this.L.audit(actor, 'invest_set_holding', { account_id: aid, symbol, qty: q.toFixed(), avg_cost: c.toFixed() });
     });
     return { account_id: aid, symbol, qty: q, avg_cost: c };
   }
@@ -531,9 +539,9 @@ export class Invest {
   // ---- 조회 ----
   async portfolio(mode: string, refresh = true, account: unknown = null) {
     if (!(mode in MODES)) throw new InvestError('mode는 real 또는 paper입니다');
-    const profile = mode === 'paper' ? this.paperProfile(account) : 0;
-    const only = mode === 'paper' ? -profile : !blank(account) ? this.account(mode, account) : null;
-    const rows = this.L.all(
+    const profile = mode === 'paper' ? await this.paperProfile(account) : 0;
+    const only = mode === 'paper' ? -profile : !blank(account) ? await this.account(mode, account) : null;
+    const rows = await this.L.all(
       `SELECT h.*, a.name AS account FROM invest_holdings h LEFT JOIN accounts a ON a.id = h.account_id AND h.mode = 'real' WHERE h.mode = ?${only !== null ? ' AND h.account_id = ?' : ''} ORDER BY h.account_id, h.symbol`,
       mode,
       ...(only !== null ? [only] : []),
@@ -570,7 +578,7 @@ export class Invest {
       try {
         if (refresh) pq = await this.prices.quote(r.symbol as string);
         else {
-          const row = this.L.get('SELECT * FROM invest_prices WHERE symbol = ?', r.symbol);
+          const row = await this.L.get('SELECT * FROM invest_prices WHERE symbol = ?', r.symbol);
           pq = row ? quoteOf(row) : null;
         }
       } catch (e) {
@@ -607,10 +615,12 @@ export class Invest {
       });
     }
     const realized = dsum(
-      this.L.all(
-        `SELECT realized FROM invest_trades WHERE mode = ? AND realized IS NOT NULL${only !== null ? ' AND account_id = ?' : ''}`,
-        mode,
-        ...(only !== null ? [only] : []),
+      (
+        await this.L.all(
+          `SELECT realized FROM invest_trades WHERE mode = ? AND realized IS NOT NULL${only !== null ? ' AND account_id = ?' : ''}`,
+          mode,
+          ...(only !== null ? [only] : []),
+        )
       ).map((x) => new Decimal(x.realized as string)),
     );
     for (const it of items) it.weight = value.isZero() ? ZERO : it.value.div(value).times(100).toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN);
@@ -630,7 +640,7 @@ export class Invest {
       by_market: byMarket,
     };
     if (mode === 'real') {
-      const cash = JSON.parse(this.getSetting('account_cash') ?? '{}') as Record<string, string>;
+      const cash = JSON.parse((await this.getSetting('account_cash')) ?? '{}') as Record<string, string>;
       type Acc = {
         account_id: number;
         account: string;
@@ -668,7 +678,7 @@ export class Invest {
         const aid = Number(aidS);
         if (only && aid !== only) continue; // 종목이 없어도 예수금이 있는 계좌
         if (!accts.has(aid)) {
-          const nm = this.L.get('SELECT name FROM accounts WHERE id = ?', aid);
+          const nm = await this.L.get('SELECT name FROM accounts WHERE id = ?', aid);
           accts.set(aid, mk(aid, nm ? (nm.name as string) : String(aid)));
         }
       }
@@ -683,8 +693,8 @@ export class Invest {
       out.account_id = only;
     }
     if (mode === 'paper') {
-      const cash = this.paperCash(profile);
-      const start = this.paperStartCash(profile);
+      const cash = await this.paperCash(profile);
+      const start = await this.paperStartCash(profile);
       const total = cash.plus(value);
       Object.assign(out, {
         profile,
@@ -697,16 +707,16 @@ export class Invest {
     return out;
   }
 
-  trades(mode: string, limit = 100, symbol: string | null = null, account: unknown = null) {
-    const only = mode === 'paper' ? -this.paperProfile(account) : !blank(account) ? this.account(mode, account) : null;
+  async trades(mode: string, limit = 100, symbol: string | null = null, account: unknown = null) {
+    const only = mode === 'paper' ? -(await this.paperProfile(account)) : !blank(account) ? await this.account(mode, account) : null;
     const sql = `SELECT t.*, a.name AS account FROM invest_trades t LEFT JOIN accounts a ON a.id = t.account_id AND t.mode = 'real' WHERE t.mode = ?${symbol ? ' AND t.symbol = ?' : ''}${only !== null ? ' AND t.account_id = ?' : ''} ORDER BY t.date DESC, t.created_at DESC LIMIT ?`;
     return this.L.all(sql, mode, ...(symbol ? [symbol.toUpperCase()] : []), ...(only !== null ? [only] : []), Math.min(limit, 500));
   }
 
   /** 평가액 추이. 모의투자는 프로필을 고를 수 있다. */
-  history(mode: string, days = 180, profileRef: unknown = null) {
-    const key = mode === 'paper' ? this.paperKeys(this.paperProfile(profileRef)).snap : mode;
-    return this.L.all('SELECT * FROM invest_snapshots WHERE mode = ? ORDER BY date DESC LIMIT ?', key, days).reverse();
+  async history(mode: string, days = 180, profileRef: unknown = null) {
+    const key = mode === 'paper' ? this.paperKeys(await this.paperProfile(profileRef)).snap : mode;
+    return (await this.L.all('SELECT * FROM invest_snapshots WHERE mode = ? ORDER BY date DESC LIMIT ?', key, days)).reverse();
   }
 
   // ---- 매일 할 일 ----
@@ -717,7 +727,7 @@ export class Invest {
     for (const mode of Object.keys(MODES)) {
       const p = await this.portfolio(mode);
       const cash = (p.cash as Decimal | undefined) ?? new Decimal(0);
-      this.L.run(
+      await this.L.run(
         'INSERT INTO invest_snapshots VALUES (?, ?, ?, ?, ?) ON CONFLICT(date, mode) DO UPDATE SET value=excluded.value, cost=excluded.cost, cash=excluded.cash',
         today,
         mode,
@@ -728,11 +738,11 @@ export class Invest {
       out[mode] = p.value.plus(cash);
       if (mode === 'paper') {
         // 프로필마다 따로 기록한다.
-        for (const pr of this.L.all('SELECT id FROM paper_profiles ORDER BY id')) {
+        for (const pr of await this.L.all('SELECT id FROM paper_profiles ORDER BY id')) {
           const id = pr.id as number;
           const pp = await this.portfolio('paper', true, id);
           const c = pp.cash as Decimal;
-          this.L.run(
+          await this.L.run(
             'INSERT INTO invest_snapshots VALUES (?, ?, ?, ?, ?) ON CONFLICT(date, mode) DO UPDATE SET value=excluded.value, cost=excluded.cost, cash=excluded.cash',
             today,
             this.paperKeys(id).snap,
@@ -746,9 +756,9 @@ export class Invest {
       if (mode === 'real' && syncValuations) {
         const per = new Map<number, Decimal>();
         for (const it of p.items) if (!it.stale) per.set(it.account_id, (per.get(it.account_id) ?? new Decimal(0)).plus(it.value));
-        const extra = JSON.parse(this.getSetting('account_cash') ?? '{}') as Record<string, string>;
+        const extra = JSON.parse((await this.getSetting('account_cash')) ?? '{}') as Record<string, string>;
         for (const [aid, v] of per)
-          this.L.setValuation(aid, v.plus(new Decimal(extra[String(aid)] ?? '0')), {
+          await this.L.setValuation(aid, v.plus(new Decimal(extra[String(aid)] ?? '0')), {
             on: today,
             note: '보유 종목 시세로 자동 반영',
             actor: 'invest',
@@ -759,18 +769,18 @@ export class Invest {
   }
 
   /** 증권 계좌 안의 예수금. 평가액 자동 반영 때 보유 종목 평가액에 더한다. */
-  setAccountCash(account: unknown, cash: unknown, actor = 'web') {
-    const aid = this.account('real', account);
+  async setAccountCash(account: unknown, cash: unknown, actor = 'web') {
+    const aid = await this.account('real', account);
     const c = won(d(cash));
-    const extra = JSON.parse(this.getSetting('account_cash') ?? '{}') as Record<string, string>;
+    const extra = JSON.parse((await this.getSetting('account_cash')) ?? '{}') as Record<string, string>;
     extra[String(aid)] = c.toFixed();
-    this.setSetting('account_cash', JSON.stringify(extra));
-    this.L.audit(actor, 'invest_account_cash', { account_id: aid, cash: c.toFixed() });
+    await this.setSetting('account_cash', JSON.stringify(extra));
+    await this.L.audit(actor, 'invest_account_cash', { account_id: aid, cash: c.toFixed() });
     return { account_id: aid, cash: c };
   }
 
   // ---- 증권사·거래소 잔고 읽기 (조회만) ----
-  applySync(
+  async applySync(
     aid: number,
     marketFilter: string[],
     rows: [string, Decimal, Decimal, string][],
@@ -782,14 +792,14 @@ export class Invest {
     for (const [sym, q, avg, name] of rows) {
       if (q.lte(0)) continue;
       seen.add(sym);
-      this.setHolding(aid, sym, q, avg, actor, source);
-      if (name) this.L.run("UPDATE invest_holdings SET name = ? WHERE mode='real' AND account_id=? AND symbol=?", name, aid, sym);
+      await this.setHolding(aid, sym, q, avg, actor, source);
+      if (name) await this.L.run("UPDATE invest_holdings SET name = ? WHERE mode='real' AND account_id=? AND symbol=?", name, aid, sym);
     }
-    for (const h of this.L.all("SELECT symbol, market FROM invest_holdings WHERE mode='real' AND account_id=?", aid)) {
+    for (const h of await this.L.all("SELECT symbol, market FROM invest_holdings WHERE mode='real' AND account_id=?", aid)) {
       if (marketFilter.includes(h.market as string) && !seen.has(h.symbol as string))
-        this.setHolding(aid, h.symbol as string, 0, 0, actor, source);
+        await this.setHolding(aid, h.symbol as string, 0, 0, actor, source);
     }
-    if (cash !== null) this.setAccountCash(aid, cash, actor);
+    if (cash !== null) await this.setAccountCash(aid, cash, actor);
     return { account_id: aid, symbols: [...seen].sort(), cash: cash === null ? null : won(cash) } as Record<string, unknown> & {
       symbols: string[];
     };
@@ -798,26 +808,26 @@ export class Invest {
   /** 설정에 넣은 키(또는 환경변수)로 잔고를 읽어 내 투자 보유 종목을 맞춘다. 주문 권한은 쓰지 않는다. */
   async sync(provider: string, account: unknown = null, actor = 'web', http?: Http) {
     let acc = account;
-    if (blank(acc)) acc = this.credentials.accountId(provider);
+    if (blank(acc)) acc = await this.credentials.accountId(provider);
     if (blank(acc)) throw new InvestError('어느 계좌에 맞출지 관리 → 연결에서 골라 주세요');
-    const aid = this.account('real', acc);
+    const aid = await this.account('real', acc);
     const c = http ?? this.prices.http;
     let out: Awaited<ReturnType<typeof syncProvider>>;
     try {
       out = await syncProvider(this, provider, aid, c, actor);
     } catch (e) {
       if (e instanceof InvestError) {
-        this.credentials.mark(provider, `실패: ${e.message}`);
+        await this.credentials.mark(provider, `실패: ${e.message}`);
         throw e;
       }
       if (e instanceof HttpError) {
-        this.credentials.mark(provider, `실패: 연결 오류 ${e.name}`);
+        await this.credentials.mark(provider, `실패: 연결 오류 ${e.name}`);
         throw new InvestError(`${provider} 서버에 연결하지 못했습니다`);
       }
       throw e;
     }
-    this.credentials.mark(provider, `성공: 종목 ${(out.symbols as string[]).length}개`);
-    this.setSetting(`synced:${provider}`, this.now());
+    await this.credentials.mark(provider, `성공: 종목 ${(out.symbols as string[]).length}개`);
+    await this.setSetting(`synced:${provider}`, this.now());
     return out;
   }
 
@@ -825,7 +835,7 @@ export class Invest {
   async autoSync() {
     const out: Record<string, unknown> = {};
     for (const p of ['toss', 'kis', 'kiwoom', 'upbit', 'bithumb', 'coinone', 'digitalx']) {
-      if (this.credentials.ready(p) && this.credentials.accountId(p)) {
+      if ((await this.credentials.ready(p)) && (await this.credentials.accountId(p))) {
         try {
           out[p] = await this.sync(p, null, 'auto-sync');
         } catch (e) {

@@ -77,7 +77,7 @@ export const profileTools: AnyTool[] = [
     description: '프로필과 그 모의 계좌(보유·거래·기록), 봇을 모두 지운다. 기본 프로필은 지울 수 없다.',
     kind: 'destructive',
     shape: { profile: REF },
-    handler: ({ profiles, actor }, a) => ({ removed: profiles.delete(a.profile, actor) }),
+    handler: async ({ profiles, actor }, a) => ({ removed: await profiles.delete(a.profile, actor) }),
   }),
   defineTool({
     name: 'add_profile_bot',

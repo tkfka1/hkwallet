@@ -8,7 +8,7 @@
 import { addMonths, diffDays } from './dates.ts';
 import type { Ledger, Row } from './ledger.ts';
 import { Dec, Decimal, LedgerError, money, moneyDec, nowIso, parseDate, todayIso } from './money.ts';
-import { dsum, pyInt, q1, won } from './util.ts';
+import { dsum, mapSeq, pyInt, q1, won } from './util.ts';
 
 export const METHODS: Record<string, string> = { annuity: '원리금균등', equal: '원금균등', bullet: '만기일시' };
 export const SOURCES: Record<string, string> = { manual: '직접 모으기', account: '계좌 잔액', networth: '순자산' };
@@ -83,8 +83,10 @@ export class Plans {
 
   constructor(ledger: Ledger) {
     this.L = ledger;
-    const L = ledger;
-    L.db.exec(`
+  }
+
+  async init(): Promise<this> {
+    await this.L.schema(`
       CREATE TABLE IF NOT EXISTS goals (
         id INTEGER PRIMARY KEY, name TEXT NOT NULL, target TEXT NOT NULL, deadline TEXT, source TEXT NOT NULL DEFAULT 'manual',
         account_id INTEGER, saved TEXT NOT NULL DEFAULT '0', start_amount TEXT NOT NULL DEFAULT '0', start_on TEXT NOT NULL,
@@ -92,19 +94,20 @@ export class Plans {
       CREATE TABLE IF NOT EXISTS loans (
         id INTEGER PRIMARY KEY, name TEXT NOT NULL, principal TEXT NOT NULL, rate TEXT NOT NULL, months INTEGER NOT NULL,
         method TEXT NOT NULL, start_on TEXT NOT NULL, account_id INTEGER, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);`);
+    return this;
   }
 
   // ---- 목표 ----
-  private networth(): Decimal {
-    const h = this.L.netWorthHistory(1);
+  private async networth(): Promise<Decimal> {
+    const h = await this.L.netWorthHistory(1);
     return (h[h.length - 1] as { net_worth: Decimal }).net_worth;
   }
 
-  private gview(r: Row, today: string) {
+  private async gview(r: Row, today: string) {
     const target = new Decimal(String(r.target));
     let cur: Decimal;
-    if (r.source === 'account' && r.account_id) cur = this.L.balance(r.account_id as number);
-    else if (r.source === 'networth') cur = this.networth();
+    if (r.source === 'account' && r.account_id) cur = await this.L.balance(r.account_id as number);
+    else if (r.source === 'networth') cur = await this.networth();
     else cur = new Decimal(String(r.saved));
     const gained = r.source !== 'manual' ? cur.minus(String(r.start_amount)) : cur;
     const elapsed = Math.max(diffDays(today, r.start_on as string) / 30.4375, 0);
@@ -133,7 +136,7 @@ export class Plans {
       account: null as string | null,
     };
     if (r.account_id) {
-      const a = this.L.get('SELECT name FROM accounts WHERE id = ?', r.account_id);
+      const a = await this.L.get('SELECT name FROM accounts WHERE id = ?', r.account_id);
       out.account = a ? (a.name as string) : null;
     }
     if (r.deadline && !done) {
@@ -149,8 +152,8 @@ export class Plans {
     return out;
   }
 
-  goals(today: string = todayIso()) {
-    const items = this.L.all('SELECT * FROM goals ORDER BY done_at IS NOT NULL, deadline IS NULL, deadline, id').map((r) =>
+  async goals(today: string = todayIso()) {
+    const items = await mapSeq(await this.L.all('SELECT * FROM goals ORDER BY done_at IS NOT NULL, deadline IS NULL, deadline, id'), (r) =>
       this.gview(r, today),
     );
     const act = items.filter((g) => !g.done);
@@ -162,7 +165,7 @@ export class Plans {
     };
   }
 
-  addGoal(
+  async addGoal(
     p: { name: string; target: unknown; deadline?: string | null; source?: string; account?: unknown; saved?: unknown; note?: string },
     actor = 'web',
   ) {
@@ -172,51 +175,53 @@ export class Plans {
     if (t.int <= 0n) throw new PlanError('목표 금액은 0보다 커야 합니다');
     const source = p.source ?? 'manual';
     if (!(source in SOURCES)) throw new PlanError('source는 manual, account, networth 중 하나입니다');
-    const aid = has(p.account) ? this.L.accountId(p.account as string | number) : null;
+    const aid = has(p.account) ? await this.L.accountId(p.account as string | number) : null;
     if (source === 'account' && !aid) throw new PlanError('계좌 잔액을 목표로 하려면 계좌를 골라 주세요');
     const dl = p.deadline ? parseDate(p.deadline) : null;
     if (dl && dl <= todayIso()) throw new PlanError('기한은 오늘 이후여야 합니다');
     let startAmount = ZERO;
-    if (source === 'account') startAmount = this.L.balance(aid as number);
-    else if (source === 'networth') startAmount = this.networth();
-    const gid = this.L.tx(() => {
-      const id = this.L.run(
-        'INSERT INTO goals(name, target, deadline, source, account_id, saved, start_amount, start_on, note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
-        name,
-        t.toString(),
-        dl,
-        source,
-        aid,
-        source === 'manual' ? moneyDec(p.saved ?? 0).toString() : '0',
-        startAmount.toFixed(),
-        todayIso(),
-        (p.note ?? '').slice(0, 200),
-        nowIso(),
+    if (source === 'account') startAmount = await this.L.balance(aid as number);
+    else if (source === 'networth') startAmount = await this.networth();
+    const gid = await this.L.tx(async () => {
+      const id = (
+        await this.L.run(
+          'INSERT INTO goals(name, target, deadline, source, account_id, saved, start_amount, start_on, note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+          name,
+          t.toString(),
+          dl,
+          source,
+          aid,
+          source === 'manual' ? moneyDec(p.saved ?? 0).toString() : '0',
+          startAmount.toFixed(),
+          todayIso(),
+          (p.note ?? '').slice(0, 200),
+          nowIso(),
+        )
       ).lastId;
-      this.L.audit(actor, 'goal_add', { id, name, target: t.toString(), source });
+      await this.L.audit(actor, 'goal_add', { id, name, target: t.toString(), source });
       return id;
     });
     return this.getGoal(gid);
   }
 
-  private grow(gid: number): Row {
-    const r = this.L.get('SELECT * FROM goals WHERE id = ?', pyInt(gid));
+  private async grow(gid: number): Promise<Row> {
+    const r = await this.L.get('SELECT * FROM goals WHERE id = ?', pyInt(gid));
     if (!r) throw new PlanError(`목표를 찾을 수 없습니다: ${gid}`);
     return r;
   }
 
-  getGoal(gid: number, today: string = todayIso()) {
-    return this.gview(this.grow(gid), today);
+  async getGoal(gid: number, today: string = todayIso()) {
+    return this.gview(await this.grow(gid), today);
   }
 
-  updateGoal(gid: number, d: Input, actor = 'web') {
-    const cur = this.grow(gid);
+  async updateGoal(gid: number, d: Input, actor = 'web') {
+    const cur = await this.grow(gid);
     const name = String('name' in d ? d.name : cur.name).trim();
     const target = moneyDec('target' in d ? d.target : cur.target);
     if (!name || target.int <= 0n) throw new PlanError('이름과 목표 금액을 확인해 주세요');
     const dl = d.deadline ? parseDate(String(d.deadline)) : 'deadline' in d ? null : ((cur.deadline as string | null) ?? null);
-    this.L.tx(() => {
-      this.L.run(
+    await this.L.tx(async () => {
+      await this.L.run(
         'UPDATE goals SET name = ?, target = ?, deadline = ?, note = ? WHERE id = ?',
         name,
         target.toString(),
@@ -224,38 +229,38 @@ export class Plans {
         String('note' in d ? d.note : cur.note).slice(0, 200),
         pyInt(gid),
       );
-      this.L.audit(actor, 'goal_update', { id: pyInt(gid), name, target: target.toString(), deadline: dl });
+      await this.L.audit(actor, 'goal_update', { id: pyInt(gid), name, target: target.toString(), deadline: dl });
     });
     return this.getGoal(gid);
   }
 
-  contribute(gid: number, amount: unknown, actor = 'web') {
-    const cur = this.grow(gid);
+  async contribute(gid: number, amount: unknown, actor = 'web') {
+    const cur = await this.grow(gid);
     if (cur.source !== 'manual') throw new PlanError('이 목표는 계좌 잔액이나 순자산으로 계산해서 직접 더할 수 없습니다');
     const add = moneyDec(amount);
     const next = Dec.parse(String(cur.saved)).add(add);
     if (next.int < 0n) throw new PlanError('모은 금액이 0보다 작아질 수 없습니다');
-    this.L.tx(() => {
-      this.L.run('UPDATE goals SET saved = ? WHERE id = ?', next.toString(), pyInt(gid));
-      this.L.audit(actor, 'goal_contribute', { id: pyInt(gid), amount: add.toString(), saved: next.toString() });
+    await this.L.tx(async () => {
+      await this.L.run('UPDATE goals SET saved = ? WHERE id = ?', next.toString(), pyInt(gid));
+      await this.L.audit(actor, 'goal_contribute', { id: pyInt(gid), amount: add.toString(), saved: next.toString() });
     });
-    const g = this.getGoal(gid);
-    if (g.done && !cur.done_at) this.L.run('UPDATE goals SET done_at = ? WHERE id = ?', nowIso(), pyInt(gid));
+    const g = await this.getGoal(gid);
+    if (g.done && !cur.done_at) await this.L.run('UPDATE goals SET done_at = ? WHERE id = ?', nowIso(), pyInt(gid));
     return g;
   }
 
-  deleteGoal(gid: number, actor = 'web'): boolean {
-    const cur = this.grow(gid);
-    this.L.tx(() => {
-      this.L.run('DELETE FROM goals WHERE id = ?', pyInt(gid));
-      this.L.audit(actor, 'goal_delete', { id: pyInt(gid), name: cur.name });
+  async deleteGoal(gid: number, actor = 'web'): Promise<boolean> {
+    const cur = await this.grow(gid);
+    await this.L.tx(async () => {
+      await this.L.run('DELETE FROM goals WHERE id = ?', pyInt(gid));
+      await this.L.audit(actor, 'goal_delete', { id: pyInt(gid), name: cur.name });
     });
     return true;
   }
 
   // ---- 대출 ----
-  private lrow(lid: number): Row {
-    const r = this.L.get('SELECT * FROM loans WHERE id = ?', pyInt(lid));
+  private async lrow(lid: number): Promise<Row> {
+    const r = await this.L.get('SELECT * FROM loans WHERE id = ?', pyInt(lid));
     if (!r) throw new PlanError(`대출을 찾을 수 없습니다: ${lid}`);
     return r;
   }
@@ -310,7 +315,7 @@ export class Plans {
     };
   }
 
-  addLoan(
+  async addLoan(
     p: {
       name: string;
       principal: unknown;
@@ -332,32 +337,34 @@ export class Plans {
     const day = p.start_on ? parseDate(p.start_on) : todayIso();
     const method = p.method ?? 'annuity';
     schedule(pr.toDecimal(), r, m, method, day); // 값 검사
-    const aid = has(p.account) ? this.L.accountId(p.account as string | number) : null;
-    const lid = this.L.tx(() => {
-      const id = this.L.run(
-        'INSERT INTO loans(name, principal, rate, months, method, start_on, account_id, note, created_at) VALUES (?,?,?,?,?,?,?,?,?)',
-        name,
-        pr.toString(),
-        rateDec(p.rate).toString(),
-        m,
-        method,
-        day,
-        aid,
-        (p.note ?? '').slice(0, 200),
-        nowIso(),
+    const aid = has(p.account) ? await this.L.accountId(p.account as string | number) : null;
+    const lid = await this.L.tx(async () => {
+      const id = (
+        await this.L.run(
+          'INSERT INTO loans(name, principal, rate, months, method, start_on, account_id, note, created_at) VALUES (?,?,?,?,?,?,?,?,?)',
+          name,
+          pr.toString(),
+          rateDec(p.rate).toString(),
+          m,
+          method,
+          day,
+          aid,
+          (p.note ?? '').slice(0, 200),
+          nowIso(),
+        )
       ).lastId;
-      this.L.audit(actor, 'loan_add', { id, name, principal: pr.toString(), rate: rateDec(p.rate).toString(), months: m, method });
+      await this.L.audit(actor, 'loan_add', { id, name, principal: pr.toString(), rate: rateDec(p.rate).toString(), months: m, method });
       return id;
     });
     return this.loan(lid);
   }
 
-  loan(lid: number, extraMonthly: unknown = 0, lump: unknown = 0, today: string = todayIso()) {
-    return this.lview(this.lrow(lid), today, money(extraMonthly), money(lump), true);
+  async loan(lid: number, extraMonthly: unknown = 0, lump: unknown = 0, today: string = todayIso()) {
+    return this.lview(await this.lrow(lid), today, money(extraMonthly), money(lump), true);
   }
 
-  loans(today: string = todayIso()) {
-    const items = this.L.all('SELECT * FROM loans ORDER BY id').map((r) => this.lview(r, today));
+  async loans(today: string = todayIso()) {
+    const items = (await this.L.all('SELECT * FROM loans ORDER BY id')).map((r) => this.lview(r, today));
     const act = items.filter((i) => !i.done);
     return {
       items,
@@ -395,16 +402,16 @@ export class Plans {
     return out;
   }
 
-  updateLoan(lid: number, d: Input, actor = 'web') {
-    const cur = this.lrow(lid);
+  async updateLoan(lid: number, d: Input, actor = 'web') {
+    const cur = await this.lrow(lid);
     const name = String('name' in d ? d.name : cur.name).trim();
     const rate = new Decimal(String('rate' in d ? d.rate : cur.rate).replaceAll('%', ''));
     if (!name || !(rate.gte(0) && rate.lte(100))) throw new PlanError('이름과 연이율을 확인해 주세요');
     let aid = (cur.account_id as number | null) ?? null;
-    if ('account' in d) aid = has(d.account) ? this.L.accountId(d.account as string | number) : null;
+    if ('account' in d) aid = has(d.account) ? await this.L.accountId(d.account as string | number) : null;
     const rateText = Dec.parse(String('rate' in d ? d.rate : cur.rate).replaceAll('%', '')).toString();
-    this.L.tx(() => {
-      this.L.run(
+    await this.L.tx(async () => {
+      await this.L.run(
         'UPDATE loans SET name = ?, rate = ?, account_id = ?, note = ? WHERE id = ?',
         name,
         rateText,
@@ -412,16 +419,16 @@ export class Plans {
         String('note' in d ? d.note : cur.note).slice(0, 200),
         pyInt(lid),
       );
-      this.L.audit(actor, 'loan_update', { id: pyInt(lid), name, rate: rateText });
+      await this.L.audit(actor, 'loan_update', { id: pyInt(lid), name, rate: rateText });
     });
     return this.loan(lid);
   }
 
-  deleteLoan(lid: number, actor = 'web'): boolean {
-    const cur = this.lrow(lid);
-    this.L.tx(() => {
-      this.L.run('DELETE FROM loans WHERE id = ?', pyInt(lid));
-      this.L.audit(actor, 'loan_delete', { id: pyInt(lid), name: cur.name });
+  async deleteLoan(lid: number, actor = 'web'): Promise<boolean> {
+    const cur = await this.lrow(lid);
+    await this.L.tx(async () => {
+      await this.L.run('DELETE FROM loans WHERE id = ?', pyInt(lid));
+      await this.L.audit(actor, 'loan_delete', { id: pyInt(lid), name: cur.name });
     });
     return true;
   }

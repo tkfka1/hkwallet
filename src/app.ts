@@ -8,21 +8,22 @@
 
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import type { DatabaseSync } from 'node:sqlite';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { type ClientMetadataDocumentOptions, createOAuthServer, sqliteStore } from 'hkaimcp';
+import { type ClientMetadataDocumentOptions, createOAuthServer, type OAuthStore } from 'hkaimcp';
 import { type Context, Hono } from 'hono';
 import type { AccessVerifier } from './access.ts';
 import { ApiError, createApi } from './api.ts';
 import { appName, notifyMode } from './apps.ts';
 import type { Config } from './config.ts';
+import type { Db } from './db.ts';
 import { createApiKeys } from './keys.ts';
 import type { Ledger } from './ledger.ts';
 import { createMcpServer, INSTRUCTIONS, SCOPES } from './mcp.ts';
 import { createOwner, OwnerError } from './owner.ts';
 import { APP_CSP, CONSENT_CSP, consentPage, MESSAGE_CSP, messagePage, ownerPage } from './pages.ts';
 import type { Registry } from './registry.ts';
+import { mapSeq } from './util.ts';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 const STATIC_DIR = new URL('../public/', import.meta.url);
@@ -63,8 +64,10 @@ export interface AppDeps {
   config: Config;
   ledger: Ledger;
   registry: Registry;
-  /** OAuth 연결은 장부와 다른 파일(oauth.db)에 둔다. hkaimcp 표 이름이 예전 Python 표와 겹치기 때문이다. */
-  oauthDb: DatabaseSync;
+  /** 로그인 비밀번호·세션·연결 키·연결 사용 시각(hkw_* 표). SQLite면 oauth.db, PostgreSQL이면 장부와 같은 DB */
+  authDb: Db;
+  /** OAuth 연결 저장소(hkaimcp). SQLite면 oauth.db, PostgreSQL이면 hkaimcp 스키마 */
+  oauthStore: OAuthStore;
   access?: AccessVerifier | null;
   /** 시험용: client ID metadata document를 가져오는 방법(DNS, 전송). 운영은 공개 주소에서 직접 가져온다. */
   clientDocuments?: ClientMetadataDocumentOptions;
@@ -87,20 +90,28 @@ function clientIp(c: Context, trustProxy: boolean): string | null {
   }
 }
 
-export function createApp(deps: AppDeps) {
+export async function createApp(deps: AppDeps) {
   const { config, ledger, registry, access } = deps;
   const webUrl = new URL(config.webOrigin);
   const mcpUrl = new URL(config.mcpOrigin);
   const splitHosts = webUrl.host !== mcpUrl.host;
   const staticFiles = loadStatic(STATIC_DIR);
-  const owner = createOwner(deps.oauthDb, webUrl.protocol === 'https:');
-  const keys = createApiKeys(deps.oauthDb, config.tokenPrefix);
+  const authDb = deps.authDb;
+  const owner = await createOwner(authDb, webUrl.protocol === 'https:');
+  const keys = await createApiKeys(authDb, config.tokenPrefix);
 
-  deps.oauthDb.exec('CREATE TABLE IF NOT EXISTS hkw_grant_use (grant_id TEXT PRIMARY KEY, last_used INTEGER NOT NULL)');
-  const touch = deps.oauthDb.prepare(
-    'INSERT INTO hkw_grant_use(grant_id, last_used) VALUES (?, ?) ON CONFLICT(grant_id) DO UPDATE SET last_used = excluded.last_used',
+  await authDb.exec(
+    `CREATE TABLE IF NOT EXISTS hkw_grant_use (grant_id TEXT PRIMARY KEY, last_used ${authDb.kind === 'postgres' ? 'BIGINT' : 'INTEGER'} NOT NULL)`,
   );
-  const used = deps.oauthDb.prepare('SELECT last_used FROM hkw_grant_use WHERE grant_id = ?');
+  const touch = {
+    run: (id: string, at: number) =>
+      authDb.run(
+        'INSERT INTO hkw_grant_use(grant_id, last_used) VALUES (?, ?) ON CONFLICT(grant_id) DO UPDATE SET last_used = excluded.last_used',
+        id,
+        at,
+      ),
+  };
+  const used = { get: (id: string) => authDb.get('SELECT last_used FROM hkw_grant_use WHERE grant_id = ?', id) };
   const lastTouch = new Map<string, number>();
 
   const oauth = createOAuthServer({
@@ -108,7 +119,7 @@ export function createApp(deps: AppDeps) {
     resource: `${config.mcpOrigin}/mcp`,
     consentUrl: `${config.webOrigin}/oauth/consent`,
     scopes: SCOPES,
-    store: sqliteStore(deps.oauthDb),
+    store: deps.oauthStore,
     tokenPrefix: config.tokenPrefix,
     resourceName: 'hkwallet',
     // client_id가 HTTPS 주소인 앱(OAuth Client ID Metadata Documents, MCP 2025-11-25)은 등록 없이 그 문서로 확인한다.
@@ -119,7 +130,7 @@ export function createApp(deps: AppDeps) {
     ledger,
     registry,
     oauth,
-    lastUsed: (id) => (used.get(id) as { last_used: number } | undefined)?.last_used ?? null,
+    lastUsed: async (id) => ((await used.get(id)) as { last_used: number } | undefined)?.last_used ?? null,
   });
 
   const app = new Hono();
@@ -151,10 +162,10 @@ export function createApp(deps: AppDeps) {
     // 고정 토큰은 공개 MCP 호스트가 아닌 내부 주소에서만 받는다.
     const isStatic = Boolean(config.mcpToken) && !isMcpHost(c) && authorization === `Bearer ${config.mcpToken}`;
     // 연결 키: OAuth를 못 하는 앱(Codex CLI, Claude Code, Paseo)이 쓰는 고정 Bearer 키. 연결 화면에서 만들고 끊는다.
-    const key = isStatic || turn ? undefined : keys.authenticate(authorization);
+    const key = isStatic || turn ? undefined : await keys.authenticate(authorization);
     const grant = isStatic || key || turn ? undefined : await oauth.authenticate(authorization);
     if (!isStatic && !key && !grant && !turn) {
-      ledger.logActivity(
+      await ledger.logActivity(
         'mcp',
         'mcp:?',
         'mcp:unauthorized',
@@ -183,7 +194,7 @@ export function createApp(deps: AppDeps) {
       const now = Math.floor(Date.now() / 1000);
       if (now - (lastTouch.get(grant.grantId) ?? 0) > 60) {
         lastTouch.set(grant.grantId, now);
-        touch.run(grant.grantId, now);
+        await touch.run(grant.grantId, now);
       }
     } else caller = { actor: 'mcp', scopes: ['read', 'write'], subscriber: 'key:static' };
 
@@ -204,7 +215,7 @@ export function createApp(deps: AppDeps) {
       /* SDK가 파싱 오류로 답한다 */
     }
     if (method === 'initialize')
-      ledger.logActivity(
+      await ledger.logActivity(
         'mcp',
         caller.actor,
         'mcp:initialize',
@@ -219,14 +230,14 @@ export function createApp(deps: AppDeps) {
         },
         ip,
       );
-    else if (method === 'tools/list') ledger.logActivity('mcp', caller.actor, 'mcp:tools/list', '', 'ok', {}, ip);
+    else if (method === 'tools/list') await ledger.logActivity('mcp', caller.actor, 'mcp:tools/list', '', 'ok', {}, ip);
     else if (method === 'tools/call' && params.name) {
       // 웹훅이 없는 앱(Meta Muse)은 정기 작업으로 안 읽은 알림을 읽는다. 읽은 적이 있으면 알림 설정이 끝난 것으로 본다.
       if (params.name === 'list_unread_activity' && caller.subscriber.startsWith('grant:'))
-        registry.svc.notifier.notePoll(caller.subscriber);
+        await registry.svc.notifier.notePoll(caller.subscriber);
       const t = registry.tools.get(params.name);
       if (!t || !(t.kind === 'read' ? caller.scopes.includes('read') : caller.scopes.includes('write'))) {
-        ledger.logActivity(
+        await ledger.logActivity(
           'mcp',
           caller.actor,
           `tool:${params.name}`,
@@ -264,7 +275,7 @@ export function createApp(deps: AppDeps) {
     if (res) {
       const path = new URL(c.req.url).pathname;
       if (path === '/token' || path === '/register' || path === '/revoke' || path === '/authorize') {
-        ledger.logActivity(
+        await ledger.logActivity(
           'oauth',
           'oauth:client',
           `oauth:${path.slice(1)}`,
@@ -280,8 +291,8 @@ export function createApp(deps: AppDeps) {
   });
 
   // MCP 호스트(또는 호스트가 하나뿐인 개발 환경)의 /mcp는 Access 없이, OAuth 토큰으로 받는다.
-  app.use('/mcp', (c, next) =>
-    isMcpHost(c) || !splitHosts || registry.svc.agent?.turnFor(c.req.header('authorization')) ? mcp(c.req.raw, c) : next(),
+  app.use('/mcp', async (c, next) =>
+    isMcpHost(c) || !splitHosts || registry.svc.agent?.turnFor(c.req.header('authorization')) ? await mcp(c.req.raw, c) : next(),
   );
 
   app.use('*', async (c, next) => {
@@ -302,7 +313,7 @@ export function createApp(deps: AppDeps) {
       return next();
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
-      ledger.logActivity('web', 'web:?', 'access:rejected', new URL(c.req.url).pathname.slice(0, 120), 'denied', { reason }, ipOf(c));
+      await ledger.logActivity('web', 'web:?', 'access:rejected', new URL(c.req.url).pathname.slice(0, 120), 'denied', { reason }, ipOf(c));
       return new Response(
         new URL(c.req.url).pathname.startsWith('/api/')
           ? JSON.stringify({ error: reason })
@@ -342,43 +353,50 @@ export function createApp(deps: AppDeps) {
     });
   const go = (to: string, cookieHeader?: string) =>
     new Response(null, { status: 303, headers: { Location: to, ...(cookieHeader && { 'Set-Cookie': cookieHeader }) } });
-  app.get('/setup', (c) => (owner.needsSetup() ? ownerHtml(ownerPage('setup', safeNext(c.req.query('next')))) : go('/login')));
+  app.get('/setup', async (c) =>
+    (await owner.needsSetup()) ? ownerHtml(ownerPage('setup', safeNext(c.req.query('next')))) : go('/login'),
+  );
   app.post('/setup', async (c) => {
     if (!sameOrigin(c)) return ownerHtml(ownerPage('setup', '/', '이 화면을 새로 열어 다시 시도해 주세요'), 400);
     const form = await c.req.parseBody();
     try {
-      const cookie = owner.setup(String(form.password ?? ''), String(form.confirm ?? ''), ipOf(c));
-      ledger.logActivity('web', actorOf(c), 'owner:setup', '', 'ok', {}, ipOf(c));
+      const cookie = await owner.setup(String(form.password ?? ''), String(form.confirm ?? ''), ipOf(c));
+      await ledger.logActivity('web', actorOf(c), 'owner:setup', '', 'ok', {}, ipOf(c));
       return go(safeNext(form.next), cookie);
     } catch (e) {
       if (!(e instanceof OwnerError)) throw e;
-      ledger.logActivity('web', actorOf(c), 'owner:setup', '', 'error', { error: e.message }, ipOf(c));
-      return owner.needsSetup() ? ownerHtml(ownerPage('setup', safeNext(form.next), e.message), 400) : go('/login');
+      await ledger.logActivity('web', actorOf(c), 'owner:setup', '', 'error', { error: e.message }, ipOf(c));
+      return (await owner.needsSetup()) ? ownerHtml(ownerPage('setup', safeNext(form.next), e.message), 400) : go('/login');
     }
   });
-  app.get('/login', (c) => (owner.needsSetup() ? go('/setup') : ownerHtml(ownerPage('login', safeNext(c.req.query('next'))))));
+  app.get('/login', async (c) =>
+    (await owner.needsSetup()) ? go('/setup') : ownerHtml(ownerPage('login', safeNext(c.req.query('next')))),
+  );
   app.post('/login', async (c) => {
     if (!sameOrigin(c)) return ownerHtml(ownerPage('login', '/', '이 화면을 새로 열어 다시 시도해 주세요'), 400);
     const form = await c.req.parseBody();
-    const cookie = owner.login(String(form.password ?? ''), ipOf(c));
-    ledger.logActivity('web', actorOf(c), 'owner:login', '', cookie ? 'ok' : 'denied', {}, ipOf(c));
+    const cookie = await owner.login(String(form.password ?? ''), ipOf(c));
+    await ledger.logActivity('web', actorOf(c), 'owner:login', '', cookie ? 'ok' : 'denied', {}, ipOf(c));
     if (!cookie)
       return ownerHtml(ownerPage('login', safeNext(form.next), '비밀번호가 맞지 않거나 시도가 너무 많습니다. 잠시 뒤 다시 해 주세요'), 400);
     return go(safeNext(form.next), cookie);
   });
-  app.post('/logout', (c) => {
+  app.post('/logout', async (c) => {
     if (!sameOrigin(c)) return text('forbidden', 403);
-    ledger.logActivity('web', actorOf(c), 'owner:logout', '', 'ok', {}, ipOf(c));
-    return go('/login', owner.logout(c.req.header('cookie')));
+    await ledger.logActivity('web', actorOf(c), 'owner:logout', '', 'ok', {}, ipOf(c));
+    return go('/login', await owner.logout(c.req.header('cookie')));
   });
   // 화면 파일(아이콘, css, js)은 로그인 화면에도 필요해서 열어 둔다. 장부 내용은 없다.
   app.use('*', async (c, next) => {
     const path = new URL(c.req.url).pathname;
     if (path.startsWith('/static/') || path === '/favicon.ico') return next();
-    if (owner.isOwner(c.req.header('cookie'))) return next();
+    if (await owner.isOwner(c.req.header('cookie'))) return next();
     if (path.startsWith('/api/')) {
       return new Response(
-        JSON.stringify({ error: owner.needsSetup() ? '처음 쓰는 비밀번호를 먼저 정해 주세요' : '로그인이 필요합니다', login: true }),
+        JSON.stringify({
+          error: (await owner.needsSetup()) ? '처음 쓰는 비밀번호를 먼저 정해 주세요' : '로그인이 필요합니다',
+          login: true,
+        }),
         {
           status: 401,
           headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -386,42 +404,50 @@ export function createApp(deps: AppDeps) {
       );
     }
     const next0 = path + new URL(c.req.url).search;
-    return go(`${owner.needsSetup() ? '/setup' : '/login'}?next=${encodeURIComponent(next0)}`);
+    return go(`${(await owner.needsSetup()) ? '/setup' : '/login'}?next=${encodeURIComponent(next0)}`);
   });
   // 연결 키(Codex CLI, Claude Code, Paseo처럼 OAuth를 못 하는 앱용). 만든 키는 이 응답에서 한 번만 보인다.
   app.get('/api/v1/keys', async (c) => {
-    ledger.logActivity('web', actorOf(c), 'api:GET keys', '', 'ok', {}, ipOf(c));
-    const list = keys.list();
-    const receives = await Promise.all(list.map((k) => registry.svc.notifier.receives(`key:${k.id}`)));
+    await ledger.logActivity('web', actorOf(c), 'api:GET keys', '', 'ok', {}, ipOf(c));
+    const list = await keys.list();
+    const receives = await mapSeq(list, (k) => registry.svc.notifier.receives(`key:${k.id}`));
     return c.json(list.map((k, i) => ({ ...k, receives: receives[i] })));
   });
   app.post('/api/v1/keys', async (c) => {
     if (!sameOrigin(c)) return c.json({ error: '이 화면에서 보낸 요청이 아닙니다' }, 403);
     const b = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
-    const k = keys.create(String(b.name ?? ''));
-    ledger.logActivity('web', actorOf(c), 'keys:create', k.name, 'ok', { id: k.id }, ipOf(c));
+    const k = await keys.create(String(b.name ?? ''));
+    await ledger.logActivity('web', actorOf(c), 'keys:create', k.name, 'ok', { id: k.id }, ipOf(c));
     return c.json(k);
   });
   app.post('/api/v1/keys/delete', async (c) => {
     if (!sameOrigin(c)) return c.json({ error: '이 화면에서 보낸 요청이 아닙니다' }, 403);
     const id = String(((await c.req.json().catch(() => ({}))) as Record<string, unknown>).id ?? '');
-    const removed = keys.remove(id);
+    const removed = await keys.remove(id);
     const subs = await registry.svc.notifier.dropGrant(`key:${id}`); // 그 키로 한 이벤트 구독도 지운다
-    ledger.logActivity('web', actorOf(c), 'keys:delete', id, removed ? 'ok' : 'error', { event_subscriptions_removed: subs }, ipOf(c));
+    await ledger.logActivity(
+      'web',
+      actorOf(c),
+      'keys:delete',
+      id,
+      removed ? 'ok' : 'error',
+      { event_subscriptions_removed: subs },
+      ipOf(c),
+    );
     return c.json({ removed, event_subscriptions_removed: subs });
   });
   app.post('/api/v1/owner/password', async (c) => {
     if (!sameOrigin(c)) return c.json({ error: '이 화면에서 보낸 요청이 아닙니다' }, 403);
     const b = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
     try {
-      const cookie = owner.change(String(b.current ?? ''), String(b.password ?? ''), String(b.confirm ?? ''), ipOf(c));
-      ledger.logActivity('web', actorOf(c), 'owner:password', '', 'ok', {}, ipOf(c));
+      const cookie = await owner.change(String(b.current ?? ''), String(b.password ?? ''), String(b.confirm ?? ''), ipOf(c));
+      await ledger.logActivity('web', actorOf(c), 'owner:password', '', 'ok', {}, ipOf(c));
       return new Response(JSON.stringify({ ok: true }), {
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Set-Cookie': cookie },
       });
     } catch (e) {
       if (!(e instanceof OwnerError)) throw e;
-      ledger.logActivity('web', actorOf(c), 'owner:password', '', 'error', { error: e.message }, ipOf(c));
+      await ledger.logActivity('web', actorOf(c), 'owner:password', '', 'error', { error: e.message }, ipOf(c));
       return c.json({ error: e.message }, 400);
     }
   });
@@ -447,7 +473,7 @@ export function createApp(deps: AppDeps) {
     const target = approve
       ? await oauth.approve(id, { subject: 'owner', scopes, ...(notify && { extra: { notify } }) })
       : await oauth.deny(id);
-    ledger.logActivity(
+    await ledger.logActivity(
       'oauth',
       actorOf(c),
       'oauth:consent',
@@ -502,7 +528,7 @@ export function createApp(deps: AppDeps) {
             .map(([k, v]) => [k, (path === 'credentials/save' && k === 'fields') || (path === 'ai/code' && k === 'code') ? '[숨김]' : v]),
         );
       if (res.status >= 400) detail.error = (JSON.parse(res.json) as { error?: string }).error;
-      ledger.logActivity(
+      await ledger.logActivity(
         'web',
         actor,
         `api:${method} ${path}`.slice(0, 80),

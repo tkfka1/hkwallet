@@ -86,12 +86,12 @@ async function chanceFee(
   } catch {
     return null;
   }
-  inv.fees.setRate(aid, 'crypto', fee, 'api', `${label} API 원화 마켓`, actor);
+  await inv.fees.setRate(aid, 'crypto', fee, 'api', `${label} API 원화 마켓`, actor);
   return fee.toFixed();
 }
 
 async function upbit(inv: Invest, aid: number, c: Http, actor: string): Promise<Out> {
-  const k = inv.credentials.get('upbit');
+  const k = await inv.credentials.get('upbit');
   const ak = k.access_key;
   const sk = k.secret_key;
   if (!ak || !sk)
@@ -110,13 +110,13 @@ async function upbit(inv: Invest, aid: number, c: Http, actor: string): Promise<
     if (a.currency === 'KRW') krw = q;
     else if (a.unit_currency === 'KRW') rows.push([`KRW-${a.currency}`, q, d(a.avg_buy_price), String(a.currency)]);
   }
-  const out = inv.applySync(aid, ['crypto'], rows, krw, actor, 'upbit-sync');
+  const out = await inv.applySync(aid, ['crypto'], rows, krw, actor, 'upbit-sync');
   out.fee = await chanceFee(inv, c, 'https://api.upbit.com', ak, sk, 'HS512', aid, actor, '업비트');
   return out;
 }
 
 async function bithumb(inv: Invest, aid: number, c: Http, actor: string): Promise<Out> {
-  const k = inv.credentials.get('bithumb');
+  const k = await inv.credentials.get('bithumb');
   const ak = k.access_key;
   const sk = k.secret_key;
   if (!ak || !sk) throw new InvestError('빗썸 키가 없습니다. 관리 → 연결에서 빗썸 Access Key와 Secret Key를 넣어 주세요');
@@ -136,13 +136,13 @@ async function bithumb(inv: Invest, aid: number, c: Http, actor: string): Promis
         d(or(a.avg_buy_price as string, '0')),
       ]),
   );
-  const out = inv.applySync(aid, ['crypto'], rows, krw, actor, 'bithumb-sync');
+  const out = await inv.applySync(aid, ['crypto'], rows, krw, actor, 'bithumb-sync');
   out.fee = await chanceFee(inv, c, 'https://api.bithumb.com', ak, sk, 'HS256', aid, actor, '빗썸');
   return out;
 }
 
 async function coinone(inv: Invest, aid: number, c: Http, actor: string): Promise<Out> {
-  const k = inv.credentials.get('coinone');
+  const k = await inv.credentials.get('coinone');
   const ak = k.access_key;
   const sk = k.secret_key;
   if (!ak || !sk) throw new InvestError('코인원 키가 없습니다. 관리 → 연결에서 Access Token과 Secret Key를 넣어 주세요');
@@ -167,14 +167,14 @@ async function coinone(inv: Invest, aid: number, c: Http, actor: string): Promis
       d(or(b.average_price as string, '0')),
     ]),
   );
-  const out = inv.applySync(aid, ['crypto'], rows, krw, actor, 'coinone-sync');
+  const out = await inv.applySync(aid, ['crypto'], rows, krw, actor, 'coinone-sync');
   try {
     const fr = arr((await call('/v2.1/account/trade_fee')).fee_rates)
       .filter((x) => x.quote_currency === 'KRW')
       .map((x) => d(x.taker));
     if (fr.length) {
       const fee = mostCommonValue(fr); // 가장 많은 종목에 붙는 요율
-      inv.fees.setRate(aid, 'crypto', fee, 'api', '코인원 API 원화 마켓(가장 흔한 요율)', actor);
+      await inv.fees.setRate(aid, 'crypto', fee, 'api', '코인원 API 원화 마켓(가장 흔한 요율)', actor);
       out.fee = fee.toFixed();
     }
   } catch (e) {
@@ -184,7 +184,7 @@ async function coinone(inv: Invest, aid: number, c: Http, actor: string): Promis
 }
 
 async function digitalx(inv: Invest, aid: number, c: Http, actor: string): Promise<Out> {
-  const k = inv.credentials.get('digitalx');
+  const k = await inv.credentials.get('digitalx');
   const ak = k.api_key;
   const sk = k.secret_key;
   if (!ak || !sk) throw new InvestError('디지털엑스 키가 없습니다. 관리 → 연결에서 API Key와 Secret Key를 넣어 주세요');
@@ -207,12 +207,12 @@ async function digitalx(inv: Invest, aid: number, c: Http, actor: string): Promi
       d(or(b.avgPrice as string, '0')),
     ]),
   );
-  const out = inv.applySync(aid, ['crypto'], rows, krw, actor, 'digitalx-sync');
+  const out = await inv.applySync(aid, ['crypto'], rows, krw, actor, 'digitalx-sync');
   try {
     const fr = (await call('/v2/tradingFeePolicy')).filter((x) => String(x.symbol ?? '').endsWith('_krw')).map((x) => d(x.takerFeeRate));
     if (fr.length) {
       const fee = mostCommonValue(fr);
-      inv.fees.setRate(aid, 'crypto', fee, 'api', '디지털엑스 API 원화 마켓 테이커(가장 흔한 요율)', actor);
+      await inv.fees.setRate(aid, 'crypto', fee, 'api', '디지털엑스 API 원화 마켓 테이커(가장 흔한 요율)', actor);
       out.fee = fee.toFixed();
     }
   } catch (e) {
@@ -222,9 +222,9 @@ async function digitalx(inv: Invest, aid: number, c: Http, actor: string): Promi
 }
 
 async function kiwoom(inv: Invest, aid: number, c: Http, actor: string): Promise<Out> {
-  const k = inv.credentials.get('kiwoom');
+  const k = await inv.credentials.get('kiwoom');
   if (!k.app_key || !k.secret_key) throw new InvestError('키움증권 App Key와 Secret Key를 관리 → 연결에 넣어 주세요');
-  const demo = !!inv.credentials.options('kiwoom').demo;
+  const demo = !!(await inv.credentials.options('kiwoom')).demo;
   const base = demo ? 'https://mockapi.kiwoom.com' : 'https://api.kiwoom.com';
   const t = await c.post(`${base}/oauth2/token`, {
     json: { grant_type: 'client_credentials', appkey: k.app_key, secretkey: k.secret_key },
@@ -264,11 +264,11 @@ async function kiwoom(inv: Invest, aid: number, c: Http, actor: string): Promise
 }
 
 async function kis(inv: Invest, aid: number, c: Http, actor: string): Promise<Out> {
-  const k = inv.credentials.get('kis');
+  const k = await inv.credentials.get('kis');
   const account = k.account ?? '';
   if (!k.app_key || !k.app_secret || !account.includes('-'))
     throw new InvestError('한국투자증권 App Key, App Secret, 계좌번호(12345678-01)를 관리 → 연결에 넣어 주세요');
-  const demo = !!inv.credentials.options('kis').demo;
+  const demo = !!(await inv.credentials.options('kis')).demo;
   const base = demo ? 'https://openapivts.koreainvestment.com:29443' : 'https://openapi.koreainvestment.com:9443';
   const t = await c.post(`${base}/oauth2/tokenP`, {
     json: { grant_type: 'client_credentials', appkey: k.app_key, appsecret: k.app_secret },
@@ -329,7 +329,7 @@ async function tossFetchTrades(c: Http, base: string, h: Record<string, string>,
 }
 
 /** 결제 끝난 매수·매도·배당을 원화로 바꿔 invest_trades에 넣는다. 같은 거래는 한 번만 들어간다. */
-export function tossImportTrades(inv: Invest, aid: number, items: Obj[], fxNow: Decimal): number {
+export async function tossImportTrades(inv: Invest, aid: number, items: Obj[], fxNow: Decimal): Promise<number> {
   let n = 0;
   for (const t of items) {
     const kind = ({ BUY: 'buy', SELL: 'sell', DIVIDEND: 'dividend' } as Record<string, string>)[String(t.transactionType)];
@@ -352,7 +352,7 @@ export function tossImportTrades(inv: Invest, aid: number, items: Obj[], fxNow: 
     if (kind === 'buy') amount = (net ?? gross.plus(fee)).neg();
     else if (kind === 'sell') amount = net ?? gross.minus(fee).minus(tax);
     else amount = net ?? gross.minus(tax);
-    const r = inv.L.run(
+    const r = await inv.L.run(
       "INSERT OR IGNORE INTO invest_trades VALUES (?, 'real', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'toss-import', '', ?)",
       tid,
       aid,
@@ -372,9 +372,9 @@ export function tossImportTrades(inv: Invest, aid: number, items: Obj[], fxNow: 
 }
 
 /** 가져온 거래를 순서대로 다시 계산해 매도·배당의 실현 손익을 채운다(이동평균, 수수료는 매입 원가에 포함). 종목별 (수량, 평균 단가)를 돌려준다. */
-export function replayImported(inv: Invest, aid: number): Map<string, [Decimal, Decimal]> {
+export async function replayImported(inv: Invest, aid: number): Promise<Map<string, [Decimal, Decimal]>> {
   const pos = new Map<string, [Decimal, Decimal]>(); // [수량, 총 원가]
-  const rows = inv.L.all(
+  const rows = await inv.L.all(
     "SELECT * FROM invest_trades WHERE mode = 'real' AND account_id = ? AND source = 'toss-import' ORDER BY created_at, id",
     aid,
   );
@@ -404,14 +404,14 @@ export function replayImported(inv: Invest, aid: number): Map<string, [Decimal, 
       }
     } else updates.push([won(amt).toFixed(), r.id as string]);
   }
-  for (const [realized, id] of updates) inv.L.run('UPDATE invest_trades SET realized = ? WHERE id = ?', realized, id);
+  for (const [realized, id] of updates) await inv.L.run('UPDATE invest_trades SET realized = ? WHERE id = ?', realized, id);
   const out = new Map<string, [Decimal, Decimal]>();
   for (const [k, v] of pos) if (v[0].gt(0)) out.set(k, [v[0], v[1].div(v[0])]);
   return out;
 }
 
 async function toss(inv: Invest, aid: number, c: Http, actor: string): Promise<Out> {
-  const k = inv.credentials.get('toss');
+  const k = await inv.credentials.get('toss');
   if (!k.client_id || !k.client_secret)
     throw new InvestError('토스증권 키가 없습니다. 관리 → 연결에서 Client ID와 Client Secret을 넣어 주세요');
   const base = 'https://openapi.tossinvest.com';
@@ -470,7 +470,14 @@ async function toss(inv: Invest, aid: number, c: Http, actor: string): Promise<O
         const m = ({ KR: 'kr', US: 'us' } as Record<string, string>)[String(x.marketCountry)];
         if (m) {
           const end = x.endDate as string | undefined;
-          inv.fees.setRate(aid, m, x.commissionRate, 'api', `토스증권 API${end && !end.startsWith('9999') ? `, ${end}까지` : ''}`, actor);
+          await inv.fees.setRate(
+            aid,
+            m,
+            x.commissionRate,
+            'api',
+            `토스증권 API${end && !end.startsWith('9999') ? `, ${end}까지` : ''}`,
+            actor,
+          );
           fees[m] = x.commissionRate;
         }
       }
@@ -482,12 +489,12 @@ async function toss(inv: Invest, aid: number, c: Http, actor: string): Promise<O
   let imported = 0;
   const fromHistory: string[] = [];
   try {
-    const since = inv.getSetting(`toss_tx_from:${aid}`);
+    const since = await inv.getSetting(`toss_tx_from:${aid}`);
     const items = await tossFetchTrades(c, base, acctH, since);
-    imported = tossImportTrades(inv, aid, items, fx ?? (await inv.prices.usdkrw()));
+    imported = await tossImportTrades(inv, aid, items, fx ?? (await inv.prices.usdkrw()));
     const days = items.map((t) => t.settlementDate as string | undefined).filter((x): x is string => !!x);
-    if (days.length) inv.setSetting(`toss_tx_from:${aid}`, addDays([...days].sort()[days.length - 1] as string, -10));
-    const replay = replayImported(inv, aid);
+    if (days.length) await inv.setSetting(`toss_tx_from:${aid}`, addDays([...days].sort()[days.length - 1] as string, -10));
+    const replay = await replayImported(inv, aid);
     const byCur = new Map(holdItems.map((it) => [String(it.symbol).toUpperCase(), it.currency as string | undefined]));
     const fixed: Row5[] = [];
     for (const [sym, q, avg, name] of rows) {
@@ -502,7 +509,7 @@ async function toss(inv: Invest, aid: number, c: Http, actor: string): Promise<O
     if (!(e instanceof InvestError || e instanceof HttpError || e instanceof TypeError)) throw e;
     console.warn(`toss history skipped: ${e.name}`);
   }
-  const out = inv.applySync(aid, ['kr', 'us'], rows, cash, actor, 'toss-sync');
+  const out = await inv.applySync(aid, ['kr', 'us'], rows, cash, actor, 'toss-sync');
   out.fee = Object.keys(fees).length ? fees : null;
   out.trades_imported = imported;
   out.avg_from_history = fromHistory;

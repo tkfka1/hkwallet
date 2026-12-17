@@ -11,26 +11,26 @@ export interface Preset {
 
 const ALLOWED = ['date', 'payee', 'amount', 'outflow', 'inflow', 'memo', 'date_format', 'negate'];
 
-function load(L: Ledger): Record<string, Preset> {
-  L.db.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
-  const r = L.get("SELECT value FROM settings WHERE key = 'csv_presets'");
+async function load(L: Ledger): Promise<Record<string, Preset>> {
+  await L.db.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+  const r = await L.get("SELECT value FROM settings WHERE key = 'csv_presets'");
   return r ? (JSON.parse(String(r.value)) as Record<string, Preset>) : {};
 }
 
-function store(L: Ledger, p: Record<string, Preset>): void {
-  L.run(
+async function store(L: Ledger, p: Record<string, Preset>): Promise<void> {
+  await L.run(
     "INSERT INTO settings(key, value) VALUES ('csv_presets', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
     JSON.stringify(p),
   );
 }
 
-export function listPresets(L: Ledger): ({ name: string } & Preset)[] {
-  return Object.entries(load(L))
+export async function listPresets(L: Ledger): Promise<({ name: string } & Preset)[]> {
+  return Object.entries(await load(L))
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([name, v]) => ({ name, ...v }));
 }
 
-export function savePreset(
+export async function savePreset(
   L: Ledger,
   name: string,
   mapping: Record<string, unknown>,
@@ -41,7 +41,7 @@ export function savePreset(
   const nm = (name ?? '').trim().slice(0, 40);
   if (!nm) throw new LedgerError('양식 이름을 넣어 주세요');
   if (!mapping.date) throw new LedgerError('날짜 열이 없는 양식은 저장할 수 없습니다');
-  const all = load(L);
+  const all = await load(L);
   all[nm] = {
     mapping: Object.fromEntries(
       Object.entries(mapping).filter(([k, v]) => ALLOWED.includes(k) && v !== null && v !== undefined && v !== ''),
@@ -50,14 +50,14 @@ export function savePreset(
     encoding: encoding || null,
     account: account ?? null,
   };
-  store(L, all);
+  await store(L, all);
   return { name: nm, ...all[nm] };
 }
 
-export function deletePreset(L: Ledger, name: string): boolean {
-  const all = load(L);
+export async function deletePreset(L: Ledger, name: string): Promise<boolean> {
+  const all = await load(L);
   if (!(name in all)) return false;
   delete all[name];
-  store(L, all);
+  await store(L, all);
   return true;
 }

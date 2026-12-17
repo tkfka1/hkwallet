@@ -19,6 +19,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Tests on PostgreSQL 17
+        run: |
+          docker run -d --name pg -e POSTGRES_PASSWORD=ci -p 127.0.0.1:5432:5432 postgres:17-alpine >/dev/null
+          for i in $(seq 1 30); do docker exec pg pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
+          HKWALLET_TEST_DATABASE_URL='postgres://postgres:ci@127.0.0.1:5432/postgres?sslmode=disable' npm test
       - name: hkaimcp check (MCP and OAuth conformance)
         run: |
           export HKWALLET_DATA_DIR=$RUNNER_TEMP/chk HKWALLET_WEB_ORIGIN=http://127.0.0.1:8788 PORT=8788

@@ -6,8 +6,10 @@
  * - TAXES: 매도할 때 붙는 세금·규제 수수료. 회사와 상관없이 같다.
  * 아래 카탈로그는 Python 쪽 값을 그대로 옮긴 것이다(요율을 바꾸면 두 곳을 함께 고치고 골든을 다시 만든다).
  */
+
 import type { Ledger, Row } from './ledger.ts';
 import { Decimal, LedgerError, nowIso } from './money.ts';
+import { mapSeq } from './util.ts';
 
 export interface Institution {
   label: string;
@@ -314,33 +316,37 @@ export class Fees {
 
   constructor(ledger: Ledger) {
     this.L = ledger;
-    ledger.db.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
-    ledger.db.exec(
-      "CREATE TABLE IF NOT EXISTS account_fees (account_id INTEGER NOT NULL, market TEXT NOT NULL, rate TEXT NOT NULL, source TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL, PRIMARY KEY (account_id, market))",
-    );
   }
 
-  institutionOf(accountId: number | null | undefined): string | null {
+  async init(): Promise<this> {
+    await this.L.schema('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+    await this.L.schema(
+      "CREATE TABLE IF NOT EXISTS account_fees (account_id INTEGER NOT NULL, market TEXT NOT NULL, rate TEXT NOT NULL, source TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL, PRIMARY KEY (account_id, market))",
+    );
+    return this;
+  }
+
+  async institutionOf(accountId: number | null | undefined): Promise<string | null> {
     if (!accountId) return null;
-    const r = this.L.get('SELECT institution, name FROM accounts WHERE id = ?', accountId);
+    const r = await this.L.get('SELECT institution, name FROM accounts WHERE id = ?', accountId);
     return r ? (byLabel(r.institution as string) ?? byLabel(r.name as string)) : null;
   }
 
   /** [요율, 출처]. 계좌에 정한 값 → 회사 기본값 → 기타 기본값. */
-  rate(accountId: number | null | undefined, market: string, mode = 'real'): [Decimal, string] {
+  async rate(accountId: number | null | undefined, market: string, mode = 'real'): Promise<[Decimal, string]> {
     const other = INSTITUTIONS.other as Institution;
     if (mode === 'paper') {
       const base = market === 'fx' ? 'us' : market; // 환전 스프레드는 미국 주식 기준 회사를 따른다
-      const key = this.L.get('SELECT value FROM settings WHERE key = ?', `paper_fee:${base}`);
+      const key = await this.L.get('SELECT value FROM settings WHERE key = ?', `paper_fee:${base}`);
       const inst = key ? (key.value as string) : (PAPER_PRESET[base] as string);
       const v = (INSTITUTIONS[inst] ?? other).fees[market];
       return [new Decimal(v ?? (other.fees[market] as string)), `preset:${inst}`];
     }
     if (accountId) {
-      const r = this.L.get('SELECT rate, source FROM account_fees WHERE account_id = ? AND market = ?', accountId, market);
+      const r = await this.L.get('SELECT rate, source FROM account_fees WHERE account_id = ? AND market = ?', accountId, market);
       if (r) return [new Decimal(r.rate as string), r.source as string];
     }
-    let inst = this.institutionOf(accountId);
+    let inst = await this.institutionOf(accountId);
     let v = (INSTITUTIONS[inst ?? 'other'] ?? other).fees[market];
     if (v === undefined) {
       v = other.fees[market] as string;
@@ -358,7 +364,7 @@ export class Fees {
     return Fees.taxRate(market);
   }
 
-  setRate(accountId: number, market: string, rate: unknown, source = 'manual', note = '', actor = 'web') {
+  async setRate(accountId: number, market: string, rate: unknown, source = 'manual', note = '', actor = 'web') {
     if (!(market in MARKETS)) throw new FeeError('시장은 kr, us, crypto 중 하나입니다');
     const text = String(rate).trim();
     let r: Decimal;
@@ -370,13 +376,13 @@ export class Fees {
       throw new FeeError('수수료율은 숫자로 넣어 주세요 (예: 0.015%)');
     }
     if (r.lt(0) || r.gt('0.01')) throw new FeeError('수수료율은 0%에서 1% 사이여야 합니다');
-    const old = this.L.get('SELECT rate, source FROM account_fees WHERE account_id = ? AND market = ?', accountId, market);
+    const old = await this.L.get('SELECT rate, source FROM account_fees WHERE account_id = ? AND market = ?', accountId, market);
     if (source !== 'manual' && old && old.source === 'manual') {
       // 사람이 고친 값은 API 값으로 덮지 않는다
       return { account_id: accountId, market, rate: new Decimal(old.rate as string), source: 'manual', kept: true };
     }
     if (old && new Decimal(old.rate as string).eq(r) && old.source === source) return { account_id: accountId, market, rate: r, source };
-    this.L.run(
+    await this.L.run(
       'INSERT INTO account_fees(account_id, market, rate, source, note, updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(account_id, market) DO UPDATE SET rate=excluded.rate, source=excluded.source, note=excluded.note, updated_at=excluded.updated_at',
       accountId,
       market,
@@ -385,48 +391,50 @@ export class Fees {
       note.slice(0, 200),
       nowIso(),
     );
-    this.L.audit(actor, 'fee_set', { account_id: accountId, market, rate: r.toFixed(), source });
+    await this.L.audit(actor, 'fee_set', { account_id: accountId, market, rate: r.toFixed(), source });
     return { account_id: accountId, market, rate: r, source };
   }
 
-  reset(accountId: number, market: string, actor = 'web'): boolean {
-    const n = this.L.run('DELETE FROM account_fees WHERE account_id = ? AND market = ?', accountId, market).changes;
-    this.L.audit(actor, 'fee_reset', { account_id: accountId, market });
+  async reset(accountId: number, market: string, actor = 'web'): Promise<boolean> {
+    const n = (await this.L.run('DELETE FROM account_fees WHERE account_id = ? AND market = ?', accountId, market)).changes;
+    await this.L.audit(actor, 'fee_reset', { account_id: accountId, market });
     return n > 0;
   }
 
-  setPaperPreset(market: string, institution: string, actor = 'web') {
+  async setPaperPreset(market: string, institution: string, actor = 'web') {
     const inst = INSTITUTIONS[institution];
     if (!(market in MARKETS) || !inst || !(market in inst.fees)) throw new FeeError('그 회사는 이 시장을 다루지 않습니다');
-    this.L.run(
+    await this.L.run(
       'INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
       `paper_fee:${market}`,
       institution,
     );
-    this.L.audit(actor, 'paper_fee_preset', { market, institution });
+    await this.L.audit(actor, 'paper_fee_preset', { market, institution });
     return { market, institution };
   }
 
-  overview() {
-    const accts = this.L.all(
+  async overview() {
+    const accts = await this.L.all(
       "SELECT id, name, kind, institution FROM accounts WHERE closed_on IS NULL AND kind IN ('brokerage','crypto','pension') ORDER BY id",
     );
-    const rows = accts.map((a: Row) => {
-      const inst = this.institutionOf(a.id as number);
+    const rows = await mapSeq(accts, async (a: Row) => {
+      const inst = await this.institutionOf(a.id as number);
       const markets = a.kind === 'crypto' ? ['crypto'] : ['kr', 'us', 'fx'];
-      const fees = markets.map((m) => {
-        const [r, src] = this.rate(a.id as number, m);
-        const o = this.L.get('SELECT note, updated_at FROM account_fees WHERE account_id = ? AND market = ?', a.id, m);
-        return {
-          market: m,
-          label: MARKETS[m] as string,
-          rate: r,
-          source: src,
-          note: o ? (o.note as string) : '',
-          updated_at: o ? (o.updated_at as string) : null,
-          tax: this.taxRate(m),
-        };
-      });
+      const fees = await Promise.all(
+        markets.map(async (m) => {
+          const [r, src] = await this.rate(a.id as number, m);
+          const o = await this.L.get('SELECT note, updated_at FROM account_fees WHERE account_id = ? AND market = ?', a.id, m);
+          return {
+            market: m,
+            label: MARKETS[m] as string,
+            rate: r,
+            source: src,
+            note: o ? (o.note as string) : '',
+            updated_at: o ? (o.updated_at as string) : null,
+            tax: this.taxRate(m),
+          };
+        }),
+      );
       return {
         account_id: a.id as number,
         name: a.name as string,
@@ -439,7 +447,7 @@ export class Fees {
     });
     const paper: Record<string, { institution: string; rate: Decimal; tax: Decimal }> = {};
     for (const m of ['kr', 'us', 'crypto']) {
-      const [r, src] = this.rate(null, m, 'paper');
+      const [r, src] = await this.rate(null, m, 'paper');
       paper[m] = { institution: src.split(':', 2)[1] as string, rate: r, tax: this.taxRate(m) };
     }
     return {

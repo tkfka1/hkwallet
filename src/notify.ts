@@ -33,7 +33,7 @@ import { monthlyReport } from './insights.ts';
 import type { Ledger, Row } from './ledger.ts';
 import { Decimal, LedgerError, nowIso } from './money.ts';
 import type { Subscriptions } from './subs.ts';
-import { commas, dsum } from './util.ts';
+import { commas, dsum, mapSeq } from './util.ts';
 
 export const KINDS: Record<string, string> = {
   large_expense: '큰 지출',
@@ -105,8 +105,6 @@ const DEFAULTS = { large_expense_krw: '100000', enabled: JSON.stringify(Object.k
 
 const SCHEMA = 'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);';
 
-/** sqliteNotifyStore answers synchronously; emit() relies on that so the ledger scans stay synchronous. */
-type Sync<T> = { [K in keyof T]: T[K] extends (...args: infer A) => infer R ? (...args: A) => Awaited<R> : T[K] };
 const OWNER = 'owner';
 const GROK_TARGET = `grok:${OWNER}`;
 /** 예전 Grok 받는 곳 id. 이미 저장해 둔 앱이 있어 새 id로 바꿔 받는다. */
@@ -136,8 +134,10 @@ export interface NotifyOptions {
   now?: () => Date;
   /** 자동매매 상태 폴더. `<종목>/events.log`의 체결 줄을 알림으로 만든다. */
   stateRoot?: string | null;
-  /** 알림 DB. 기본은 장부 파일 옆 notify.db(메모리 장부면 메모리). */
+  /** 알림 DB(SQLite). 기본은 장부 파일 옆 notify.db(메모리 장부면 메모리). */
   notifyDb?: DatabaseSync;
+  /** 알림 저장소를 직접 준다(PostgreSQL: hkaimcp postgresNotifyStore). 주면 notifyDb는 쓰지 않는다. */
+  store?: NotifyStore;
 }
 
 export class Notifier {
@@ -147,8 +147,11 @@ export class Notifier {
   readonly now: () => Date;
   readonly stateRoot: string | null;
   /** 알림 DB(notify.db)와 그 위의 hkaimcp 저장소·알림 엔진. */
-  readonly db: DatabaseSync;
-  readonly store: Sync<NotifyStore>;
+  /** SQLite 알림 DB(PostgreSQL이면 null) */
+  readonly db: DatabaseSync | null;
+  /** 켜 둔 알림 종류(설정에서 읽어 둔다. 보낼 때마다 DB를 읽지 않게) */
+  private enabledKinds: string[] = [];
+  readonly store: NotifyStore;
   readonly lib: LibraryNotifier;
   subs: Subscriptions | null = null;
   /** 연결(grant) 목록. 승인 때 「알림 받기」를 고른 앱을 찾는 데 쓴다. */
@@ -162,10 +165,15 @@ export class Notifier {
     this.post = { policy: this.policy, ...o.post };
     this.now = o.now ?? (() => new Date());
     this.stateRoot = o.stateRoot ?? null;
-    ledger.db.exec(SCHEMA);
-    this.db = o.notifyDb ?? new DatabaseSync(ledger.path === ':memory:' ? ':memory:' : join(dirname(ledger.path), 'notify.db'));
-    this.db.exec(`PRAGMA busy_timeout = 5000;${ledger.path === ':memory:' ? '' : ' PRAGMA journal_mode = WAL;'}`);
-    this.store = sqliteNotifyStore(this.db) as unknown as Sync<NotifyStore>;
+    if (o.store) {
+      this.db = null;
+      this.store = o.store;
+    } else {
+      const path = ledger.path === null || ledger.path === ':memory:' ? ':memory:' : join(dirname(ledger.path), 'notify.db');
+      this.db = o.notifyDb ?? new DatabaseSync(path);
+      this.db.exec(`PRAGMA busy_timeout = 5000;${path === ':memory:' ? '' : ' PRAGMA journal_mode = WAL;'}`);
+      this.store = sqliteNotifyStore(this.db);
+    }
     this.lib = createNotifier({
       store: this.store,
       events: EVENTS,
@@ -176,9 +184,9 @@ export class Notifier {
       headers: { 'User-Agent': 'hkwallet-notify' },
       format: (event, target) => this.format(event, target),
       accept: (event, target) => this.accepts(event, target),
-      onDelivery: ({ target, event, status, outcome, attempts }) => {
+      onDelivery: async ({ target, event, status, outcome, attempts }) => {
         if (outcome === 'delivered') this.delivered += 1;
-        this.L.logActivity(
+        await this.L.logActivity(
           'notify',
           `notify:${this.providerOf(target)}`,
           `notify:${this.kindOf(event)}`,
@@ -193,62 +201,76 @@ export class Notifier {
         );
       },
     });
+  }
+
+  /** 설정 표를 만들고, 새 알림 종류를 켜고, 예전 알림 표를 옮긴다. 서버를 켤 때 한 번. */
+  async init(): Promise<this> {
+    const ledger = this.L;
+    await ledger.schema(SCHEMA);
     // 새로 생긴 알림 종류는 켜서 시작한다(사용자가 끈 종류는 그대로 둔다).
-    const known = JSON.parse(this.get('known_kinds') ?? 'null') as string[] | null;
-    const stored = this.get('enabled');
+    const known = JSON.parse((await this.get('known_kinds')) ?? 'null') as string[] | null;
+    const stored = await this.get('enabled');
     if (stored !== null && known !== null) {
       const added = Object.keys(KINDS).filter((k) => !known.includes(k));
-      if (added.length) this.set('enabled', JSON.stringify([...new Set([...(JSON.parse(stored) as string[]), ...added])].sort()));
+      if (added.length) await this.set('enabled', JSON.stringify([...new Set([...(JSON.parse(stored) as string[]), ...added])].sort()));
     } else if (stored !== null) {
-      this.set(
+      await this.set(
         'enabled',
         JSON.stringify(
           [...new Set([...(JSON.parse(stored) as string[]), 'subscription_due', 'subscription_posted', 'tools_changed'])].sort(),
         ),
       );
     }
-    this.set('known_kinds', JSON.stringify(Object.keys(KINDS).sort()));
+    await this.set('known_kinds', JSON.stringify(Object.keys(KINDS).sort()));
     // 처음 켜질 때 이전 기록으로 알림이 쏟아지지 않게 지금 위치부터 본다.
     for (const [key, sql] of [
       ['cursor_tx', 'SELECT COALESCE(MAX(id), 0) AS v FROM transactions'],
       ['cursor_activity', 'SELECT COALESCE(MAX(id), 0) AS v FROM activity'],
     ] as const) {
-      if (this.get(key) === null) this.set(key, String((ledger.get(sql) as Row).v));
+      if ((await this.get(key)) === null) await this.set(key, String(((await ledger.get(sql)) as Row).v));
     }
-    this.migrate();
-    this.dropLegacyTables();
+    // 예전 장부 안의 notify_* 표(SQLite 시절)는 SQLite에서만 옮기고 지운다.
+    // PostgreSQL에서는 hkaimcp 표가 다른 스키마에 있지만, 이름이 같아 실수로 지우지 않게 아예 하지 않는다.
+    if (ledger.db.kind === 'sqlite') {
+      await this.migrate();
+      await this.dropLegacyTables();
+    }
+    this.enabledKinds = (await this.rules()).enabled;
+    return this;
   }
 
   // ---- 설정 ----
-  private get(key: string): string | null {
-    const r = this.L.get('SELECT value FROM settings WHERE key = ?', key);
+  private async get(key: string): Promise<string | null> {
+    const r = await this.L.get('SELECT value FROM settings WHERE key = ?', key);
     return r ? (r.value as string) : null;
   }
 
-  private set(key: string, value: string): void {
-    this.L.run('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, value);
+  private async set(key: string, value: string): Promise<void> {
+    await this.L.run('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, value);
   }
 
-  rules() {
+  async rules() {
     return {
-      large_expense_krw: Number.parseInt(this.get('large_expense_krw') ?? DEFAULTS.large_expense_krw, 10),
-      enabled: JSON.parse(this.get('enabled') ?? DEFAULTS.enabled) as string[],
+      large_expense_krw: Number.parseInt((await this.get('large_expense_krw')) ?? DEFAULTS.large_expense_krw, 10),
+      enabled: JSON.parse((await this.get('enabled')) ?? DEFAULTS.enabled) as string[],
       kinds: KINDS,
     };
   }
 
-  setRules(largeExpenseKrw?: number | null, enabled?: string[] | null) {
+  async setRules(largeExpenseKrw?: number | null, enabled?: string[] | null) {
     if (largeExpenseKrw !== undefined && largeExpenseKrw !== null) {
       if (!(Math.trunc(largeExpenseKrw) > 0 && Math.trunc(largeExpenseKrw) <= 10 ** 12))
         throw new AlertError('큰 지출 기준은 1원 이상이어야 합니다');
-      this.set('large_expense_krw', String(Math.trunc(largeExpenseKrw)));
+      await this.set('large_expense_krw', String(Math.trunc(largeExpenseKrw)));
     }
     if (enabled !== undefined && enabled !== null) {
       const bad = enabled.filter((k) => !(k in KINDS));
       if (bad.length) throw new AlertError(`모르는 알림 종류: ${[...new Set(bad)].sort().join(', ')}`);
-      this.set('enabled', JSON.stringify([...new Set(enabled)].sort()));
+      await this.set('enabled', JSON.stringify([...new Set(enabled)].sort()));
     }
-    return this.rules();
+    const r = await this.rules();
+    this.enabledKinds = r.enabled;
+    return r;
   }
 
   // ---- 받는 곳 ----
@@ -262,7 +284,7 @@ export class Notifier {
 
   /** 앱 구독은 고른 이벤트를 모두 받고, 다른 받는 곳은 켜 둔 종류만 받는다. */
   private accepts(event: NotifyEvent, target: NotifyTarget): boolean {
-    return target.kind === 'subscription' || this.rules().enabled.includes(this.kindOf(event));
+    return target.kind === 'subscription' || this.enabledKinds.includes(this.kindOf(event));
   }
 
   /** 웹훅에는 id와 종류만(내용은 get_notification으로), MCP events 구독자에게는 내용까지 보낸다. */
@@ -289,8 +311,8 @@ export class Notifier {
     };
   }
 
-  private lastDelivery(targetId: string) {
-    const [d] = this.store.deliveries(OWNER, { targetId, limit: 1 });
+  private async lastDelivery(targetId: string) {
+    const [d] = await this.store.deliveries(OWNER, { targetId, limit: 1 });
     return d ? { status: d.attempts ? String(d.lastStatus ?? 'network') : null, at: d.updatedAt } : null;
   }
 
@@ -302,11 +324,11 @@ export class Notifier {
     throw error;
   }
 
-  targets() {
-    const list = this.store.listTargets(OWNER).map((t) => {
+  async targets() {
+    const list = await mapSeq(await this.store.listTargets(OWNER), async (t) => {
       const host = new URL(t.url).hostname;
       const provider = this.providerOf(t);
-      const last = this.lastDelivery(t.id);
+      const last = await this.lastDelivery(t.id);
       return {
         id: t.id,
         provider,
@@ -327,7 +349,7 @@ export class Notifier {
       };
     });
     // 확인 전인 첫 Grok 루틴은 교체 대기로 있지만, 받는 곳 목록에는 확인 전 받는 곳으로 보인다.
-    const pending = this.store.getGrokPending(OWNER);
+    const pending = await this.store.getGrokPending(OWNER);
     if (pending && !list.some((t) => t.id === GROK_TARGET)) {
       const host = new URL(pending.url).hostname;
       list.push({
@@ -385,7 +407,7 @@ export class Notifier {
     const url = await this.checkUrl(urlIn, 'grok');
     const steps = (rep: string) =>
       `senderSecret을 Grok 루틴의 set_sender_secret에 그대로 넣고(채팅에 보이지 않게), test_notification_webhook을 provider grok${rep}으로 부르세요.`;
-    const saved = this.store.getTarget(GROK_TARGET);
+    const saved = await this.store.getTarget(GROK_TARGET);
     const r = await this.lib
       .prepareGrok(OWNER, { url, rotateSecret, label: [...(label || 'Grok Bot 루틴')].slice(0, 60).join('') })
       .catch((e: unknown) => this.alert(e));
@@ -420,8 +442,7 @@ export class Notifier {
     const wanted = ((await this.grants?.()) ?? []).filter((g) => g.extra?.notify && g.refreshExpiresAt > now);
     if (!wanted.length) return null;
     const grokWanted = wanted.some((g) => g.extra?.notify === 'grok');
-    const done = this.store
-      .listTargets(OWNER)
+    const done = (await this.store.listTargets(OWNER))
       .filter((t) => t.kind !== 'subscription' && t.verifiedAt)
       .map((t) => t.verifiedAt as string)
       .sort()
@@ -430,8 +451,7 @@ export class Notifier {
     // Meta Muse는 웹훅을 받지 못한다. 정기 작업으로 list_unread_activity를 부르면 끝난 것으로 본다(3일 안에 부른 적이 있으면).
     const muse = wanted.filter((g) => g.extra?.notify === 'muse');
     if (muse.length && muse.length === wanted.length) {
-      const polled = muse
-        .map((g) => this.get(`poll_seen:grant:${g.id}`))
+      const polled = (await mapSeq(muse, (g) => this.get(`poll_seen:grant:${g.id}`)))
         .filter((at): at is string => !!at)
         .sort()
         .at(-1);
@@ -473,19 +493,19 @@ export class Notifier {
   }
 
   /** 웹훅 없는 앱(Meta Muse)이 list_unread_activity를 부른 때. 알림 설정이 끝났는지 볼 때 쓴다. */
-  notePoll(subscriber: string): void {
-    this.set(`poll_seen:${subscriber}`, nowIso(this.now()));
+  async notePoll(subscriber: string): Promise<void> {
+    await this.set(`poll_seen:${subscriber}`, nowIso(this.now()));
   }
 
   /** 그 연결이 마지막으로 list_unread_activity를 부른 때. */
-  lastPoll(subscriber: string): string | null {
+  async lastPoll(subscriber: string): Promise<string | null> {
     return this.get(`poll_seen:${subscriber}`);
   }
 
   /** get_notification_webhook 응답(kongroo-dot과 같은 모양). */
   async config() {
-    const pending = this.store.getGrokPending(OWNER);
-    const targets = this.targets()
+    const pending = await this.store.getGrokPending(OWNER);
+    const targets = (await this.targets())
       .filter((t) => t.provider !== 'mcp')
       .map((t) => ({
         provider: t.provider,
@@ -514,7 +534,7 @@ export class Notifier {
         occurred_at: 'ISO 8601',
       },
       targets,
-      rules: this.rules(),
+      rules: await this.rules(),
       ...(st && { setup: st }),
     };
   }
@@ -537,8 +557,8 @@ export class Notifier {
     return { target_id: added.id, verified: false, next: 'test_notification_webhook으로 연결을 확인해 주세요' };
   }
 
-  targetFor(provider: string | null | undefined): string {
-    const [latest] = this.targets()
+  async targetFor(provider: string | null | undefined): Promise<string> {
+    const [latest] = (await this.targets())
       .filter((t) => t.provider === (provider ?? ''))
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
     if (!latest) throw new AlertError('그 종류의 받는 곳이 없습니다');
@@ -548,7 +568,7 @@ export class Notifier {
   /** 받는 곳 이름을 바꾸거나 잠시 멈춘다(hkaimcp 0.4 configure). 멈춘 곳에는 아무것도 보내지 않고 테스트도 안 된다. */
   async configure(tidIn: string, input: { label?: string | null; paused?: boolean; kinds?: string[] | null }) {
     const tid = legacyId(tidIn);
-    const t = this.store.getTarget(tid);
+    const t = await this.store.getTarget(tid);
     if (!t || t.owner !== OWNER) throw new AlertError('받는 곳이 없습니다. get_notification_webhook으로 target_id를 확인하세요');
     const label =
       input.label === undefined ? undefined : input.label === null ? null : [...input.label.trim()].slice(0, 60).join('') || null;
@@ -560,43 +580,44 @@ export class Notifier {
     if (input.kinds !== undefined) {
       if (t.kind === 'subscription') throw new AlertError('MCP events 구독은 앱이 고른 이벤트를 받습니다. 앱에서 바꿔 주세요');
       for (const k of input.kinds ?? []) if (!(k in KINDS)) throw new AlertError(`모르는 알림 종류: ${k}`);
-      const now = this.store.getTarget(tid) as NotifyTarget;
-      this.store.saveTarget({
+      const now = (await this.store.getTarget(tid)) as NotifyTarget;
+      await this.store.saveTarget({
         ...now,
         events: input.kinds?.length ? [...new Set(input.kinds.map((k) => EVENT_NAMES[k] as string))] : null,
       });
     }
-    return this.targets().find((x) => x.id === tid);
+    return (await this.targets()).find((x) => x.id === tid);
   }
 
   /** 오래된 알림·전송 기록과 끝난 MCP events 구독을 지운다(hkaimcp 템플릿처럼 한 시간마다). */
-  purge(days = 90): number {
-    this.dropLegacyTables();
-    return Number(this.lib.purge(days)) || 0;
+  async purge(days = 90): Promise<number> {
+    await this.dropLegacyTables();
+    return Number(await this.lib.purge(days)) || 0;
   }
 
   /**
    * notify.db로 옮긴 지 14일이 지나면 장부의 예전 notify_* 표를 지운다. 그 전에는 이전 버전으로 되돌릴 수 있게 둔다.
    * 서버를 켤 때와 한 시간마다 확인한다.
    */
-  private dropLegacyTables(): void {
-    const migrated = this.get('notify_store_migrated');
-    if (!migrated || this.get('notify_legacy_dropped')) return;
+  private async dropLegacyTables(): Promise<void> {
+    if (this.L.db.kind !== 'sqlite') return;
+    const migrated = await this.get('notify_store_migrated');
+    if (!migrated || (await this.get('notify_legacy_dropped'))) return;
     if (Date.parse(migrated) > this.now().getTime() - 14 * 86_400_000) return;
     // 전송 기록이 알림을 가리키므로(REFERENCES) 먼저 지운다.
-    this.L.db.exec(
+    await this.L.exec(
       'DROP TABLE IF EXISTS notify_deliveries; DROP TABLE IF EXISTS notify_replacements; DROP TABLE IF EXISTS notify_events; DROP TABLE IF EXISTS notify_targets;',
     );
-    this.set('notify_legacy_dropped', nowIso(this.now()));
+    await this.set('notify_legacy_dropped', nowIso(this.now()));
   }
 
-  removeTarget(tidIn: string): boolean {
+  async removeTarget(tidIn: string): Promise<boolean> {
     const tid = legacyId(tidIn);
-    const hadPending = tid === GROK_TARGET && !!this.store.getGrokPending(OWNER);
-    if (tid === GROK_TARGET) this.store.setGrokPending(OWNER, null);
-    const t = this.store.getTarget(tid);
+    const hadPending = tid === GROK_TARGET && !!(await this.store.getGrokPending(OWNER));
+    if (tid === GROK_TARGET) await this.store.setGrokPending(OWNER, null);
+    const t = await this.store.getTarget(tid);
     if (!t || t.owner !== OWNER) return hadPending;
-    this.store.deleteTarget(tid);
+    await this.store.deleteTarget(tid);
     return true;
   }
 
@@ -604,24 +625,27 @@ export class Notifier {
     let tid = tidIn ? legacyId(tidIn) : null;
     if (!tid && provider)
       tid =
-        this.targets()
-          .filter((t) => t.provider === provider)
-          .sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.id ?? null;
+        (await this.targets()).filter((t) => t.provider === provider).sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.id ??
+        null;
     const missing = () => new AlertError('받는 곳이 없습니다. prepare_grok_webhook 또는 set_notification_webhook을 먼저 부르세요');
     if (!tid) throw missing();
-    const pending = tid === GROK_TARGET ? this.store.getGrokPending(OWNER) : undefined;
-    const saved = this.store.getTarget(tid);
+    const pending = tid === GROK_TARGET ? await this.store.getGrokPending(OWNER) : undefined;
+    const saved = await this.store.getTarget(tid);
     if (!saved && !pending) throw missing();
     if (replacementId && (!pending || pending.id !== replacementId))
       throw new AlertError('맞는 교체(replacementId)가 없습니다. prepare_grok_webhook을 다시 부르세요');
     // 확인 전인 첫 Grok 루틴은 준비된 키로 바로 시험하고, 성공하면 켠다.
     const usePending = pending && (replacementId || !saved?.verifiedAt);
-    const r = await (usePending
-      ? this.lib.test(OWNER, { provider: 'grok', replacementId: pending.id })
-      : this.lib.test(OWNER, { targetId: tid })
-    ).catch((e: unknown) => this.alert(e));
+    let r: Awaited<ReturnType<LibraryNotifier['test']>>;
+    try {
+      r = usePending
+        ? await this.lib.test(OWNER, { provider: 'grok', replacementId: pending.id })
+        : await this.lib.test(OWNER, { targetId: tid });
+    } catch (e) {
+      this.alert(e);
+    }
     const ok = r.status >= 200 && r.status < 300;
-    const after = this.store.getTarget(tid);
+    const after = await this.store.getTarget(tid);
     return {
       provider: after ? this.providerOf(after) : 'grok',
       target_id: tid,
@@ -648,19 +672,19 @@ export class Notifier {
     };
   }
 
-  getEvent(eid: string) {
-    const e = this.store.getEvent(eid);
+  async getEvent(eid: string) {
+    const e = await this.store.getEvent(eid);
     if (!e || e.owner !== OWNER || e.type === 'test') throw new AlertError('알림을 찾을 수 없습니다');
     return this.eventView(e);
   }
 
-  failures(provider?: string | null, limit = 20) {
+  async failures(provider?: string | null, limit = 20) {
     const n = Math.min(limit, 100);
     const out = [];
-    for (const d of this.store.deliveries(OWNER, { state: 'failed', limit: n * 3 })) {
-      const e = this.store.getEvent(d.eventId);
+    for (const d of await this.store.deliveries(OWNER, { state: 'failed', limit: n * 3 })) {
+      const e = await this.store.getEvent(d.eventId);
       if (!e || e.type === 'test') continue;
-      const t = this.store.getTarget(d.targetId);
+      const t = await this.store.getTarget(d.targetId);
       const prov = t ? this.providerOf(t) : null;
       if (provider && prov !== provider) continue;
       const v = this.eventView(e);
@@ -684,7 +708,13 @@ export class Notifier {
    * 알림을 남기고 받을 곳마다 보낼 일을 쌓는다. 같은 dedupe 키는 한 번만. 장부 훑기가 동기라 여기도 동기다:
    * hkaimcp의 SQLite 저장소에 바로 쓴다(라이브러리 emit과 같은 표·규칙).
    */
-  emit(kind: string, title: string, text: string, data: Record<string, unknown> = {}, dedupe: string | null = null): string | null {
+  async emit(
+    kind: string,
+    title: string,
+    text: string,
+    data: Record<string, unknown> = {},
+    dedupe: string | null = null,
+  ): Promise<string | null> {
     if (!(kind in KINDS)) throw new AlertError(`모르는 알림 종류: ${kind}`);
     const type = EVENT_NAMES[kind] as string;
     const id = `ev_${randomUUID().replaceAll('-', '').slice(0, 20)}`;
@@ -700,8 +730,8 @@ export class Notifier {
       dedupe,
     };
     const now = Date.now();
-    const targets = this.store.receivers(OWNER, type, now).filter((t) => !t.paused && this.accepts(event, t));
-    const added = this.store.addEvent(
+    const targets = (await this.store.receivers(OWNER, type, now)).filter((t) => !t.paused && this.accepts(event, t));
+    const added = await this.store.addEvent(
       event,
       targets.map((t) => ({
         id: randomUUID(),
@@ -719,23 +749,29 @@ export class Notifier {
   }
 
   /** 새 거래, 활동 기록을 보고 알림을 만든다. 만든 개수를 돌려준다. */
-  scan(now: Date = this.now()): number {
-    return this.scanTransactions() + this.scanActivity() + this.scanTrades() + this.monthly(now) + this.scanSubs(now);
+  async scan(now: Date = this.now()): Promise<number> {
+    return (
+      (await this.scanTransactions()) +
+      (await this.scanActivity()) +
+      (await this.scanTrades()) +
+      (await this.monthly(now)) +
+      (await this.scanSubs(now))
+    );
   }
 
   /** 내일 결제할 구독을 오전 9시(KST) 이후 한 번 알린다. */
-  private scanSubs(now: Date): number {
+  private async scanSubs(now: Date): Promise<number> {
     if (!this.subs || kstHour(now) < 9) return 0;
     let made = 0;
-    for (const i of this.subs.list(kstDate(now)).items) {
+    for (const i of (await this.subs.list(kstDate(now))).items) {
       if (i.active && i.d_day === 1) {
-        made += this.emit(
+        made += (await this.emit(
           'subscription_due',
           `내일 ${i.name} ${won(i.amount)} 결제`,
           `${i.next_date} ${i.schedule} · ${i.account ?? '결제 계좌 없음'}`,
           { subscription_id: i.id, date: i.next_date, amount: i.amount.toFixed() },
           `subdue:${i.id}:${i.next_date}`,
-        )
+        ))
           ? 1
           : 0;
       }
@@ -744,11 +780,11 @@ export class Notifier {
   }
 
   /** 서버가 켜질 때 도구 목록이 지난번과 다르면 tools_changed 알림을 만든다. */
-  toolsChanged(names: string[], digest: string): string | null {
-    const prev = this.get('tools_digest');
-    const old = new Set(JSON.parse(this.get('tools_names') ?? '[]') as string[]);
-    this.set('tools_digest', digest);
-    this.set('tools_names', JSON.stringify([...names].sort()));
+  async toolsChanged(names: string[], digest: string): Promise<string | null> {
+    const prev = await this.get('tools_digest');
+    const old = new Set(JSON.parse((await this.get('tools_names')) ?? '[]') as string[]);
+    await this.set('tools_digest', digest);
+    await this.set('tools_names', JSON.stringify([...names].sort()));
     if (prev === null || prev === digest) return null;
     const added = names.filter((n) => !old.has(n)).sort();
     const removed = [...old].filter((n) => !names.includes(n)).sort();
@@ -758,50 +794,50 @@ export class Notifier {
     return this.emit('tools_changed', 'hkwallet MCP 도구 변경', text, { count: names.length, added, removed, digest }, `tools:${digest}`);
   }
 
-  private scanTransactions(): number {
-    const last = Number.parseInt(this.get('cursor_tx') ?? '0', 10);
-    const rows = this.L.all(
+  private async scanTransactions(): Promise<number> {
+    const last = Number.parseInt((await this.get('cursor_tx')) ?? '0', 10);
+    const rows = await this.L.all(
       'SELECT t.*, a.name AS account, c.name AS category, c.kind AS ckind FROM transactions t JOIN accounts a ON a.id = t.account_id LEFT JOIN categories c ON c.id = t.category_id WHERE t.id > ? ORDER BY t.id LIMIT 2000',
       last,
     );
     if (!rows.length) return 0;
-    this.set('cursor_tx', String((rows[rows.length - 1] as Row).id));
+    await this.set('cursor_tx', String((rows[rows.length - 1] as Row).id));
     const posted = rows.filter((r) => ((r.source as string) || '') === 'subscription');
-    const limit = new Decimal(this.rules().large_expense_krw);
+    const limit = new Decimal((await this.rules()).large_expense_krw);
     const amt = (r: Row) => new Decimal(String(r.amount));
     const big = rows.filter((r) => !r.transfer_id && r.ckind !== 'transfer' && amt(r).neg().gte(limit));
     let made = 0;
     if (big.length > 3) {
       const total = dsum(big.map((r) => amt(r).neg()));
-      made += this.emit(
+      made += (await this.emit(
         'large_expense',
         `큰 지출 ${big.length}건`,
         `${won(limit)} 이상 지출이 ${big.length}건, 합계 ${won(total)}입니다.`,
         { count: big.length, total: total.toFixed(), ids: big.map((r) => r.id).slice(0, 50) },
-      )
+      ))
         ? 1
         : 0;
     } else {
       for (const r of big) {
-        made += this.emit(
+        made += (await this.emit(
           'large_expense',
           `큰 지출 ${won(amt(r).neg())}`,
           `${r.date} ${r.account} · ${r.payee || '거래처 없음'} · ${r.category || '미분류'}`,
           { transaction_id: r.id, amount: r.amount, date: r.date },
           `large:${r.id}`,
-        )
+        ))
           ? 1
           : 0;
       }
     }
     for (const r of posted) {
-      made += this.emit(
+      made += (await this.emit(
         'subscription_posted',
         `${r.payee} ${won(amt(r).neg())} 기록`,
         `${r.date} ${r.account}에 구독 결제를 자동으로 적었습니다.`,
         { transaction_id: r.id, amount: r.amount, date: r.date },
         `subpost:${r.id}`,
-      )
+      ))
         ? 1
         : 0;
     }
@@ -811,21 +847,21 @@ export class Notifier {
         imported.set(r.account as string, [...(imported.get(r.account as string) ?? []), r]);
     for (const [acct, rs] of imported) {
       const dates = rs.map((x) => x.date as string).sort();
-      made += this.emit(
+      made += (await this.emit(
         'import_done',
         `${acct} CSV 가져오기`,
         `${acct}에 거래 ${rs.length}건이 들어왔습니다 (${dates[0]} ~ ${dates[dates.length - 1]}). 미분류 ${rs.filter((x) => x.category_id === null).length}건.`,
         { account: acct, count: rs.length, first_id: (rs[0] as Row).id, last_id: (rs[rs.length - 1] as Row).id },
         `import:${(rs[0] as Row).id}:${(rs[rs.length - 1] as Row).id}`,
-      )
+      ))
         ? 1
         : 0;
     }
     const months = [...new Set(rows.map((r) => (r.date as string).slice(0, 7)))].sort();
     for (const mo of months) {
-      let cf: ReturnType<Ledger['cashflow']>;
+      let cf: Awaited<ReturnType<Ledger['cashflow']>>;
       try {
-        cf = this.L.cashflow(mo);
+        cf = await this.L.cashflow(mo);
       } catch (e) {
         if (e instanceof LedgerError) continue;
         throw e;
@@ -835,23 +871,23 @@ export class Notifier {
         const budget = c.budget.neg();
         const used = c.amount.neg();
         if (used.gte(budget)) {
-          made += this.emit(
+          made += (await this.emit(
             'budget_exceeded',
             `${c.category} 예산 초과`,
             `${mo} ${c.category}에 ${won(used)}을 써서 예산 ${won(budget)}보다 ${won(used.minus(budget))} 더 썼습니다.`,
             { month: mo, category: c.category, used: used.toFixed(), budget: budget.toFixed() },
             `budget100:${mo}:${c.category}`,
-          )
+          ))
             ? 1
             : 0;
         } else if (used.gte(budget.times('0.8'))) {
-          made += this.emit(
+          made += (await this.emit(
             'budget_warning',
             `${c.category} 예산 ${used.div(budget).times(100).trunc().toFixed()}% 사용`,
             `${mo} ${c.category} 예산 ${won(budget)} 중 ${won(budget.minus(used))} 남았습니다.`,
             { month: mo, category: c.category, used: used.toFixed(), budget: budget.toFixed() },
             `budget80:${mo}:${c.category}`,
-          )
+          ))
             ? 1
             : 0;
         }
@@ -860,22 +896,22 @@ export class Notifier {
     return made;
   }
 
-  private scanActivity(): number {
-    const last = Number.parseInt(this.get('cursor_activity') ?? '0', 10);
-    const rows = this.L.all('SELECT * FROM activity WHERE id > ? ORDER BY id LIMIT 5000', last);
+  private async scanActivity(): Promise<number> {
+    const last = Number.parseInt((await this.get('cursor_activity')) ?? '0', 10);
+    const rows = await this.L.all('SELECT * FROM activity WHERE id > ? ORDER BY id LIMIT 5000', last);
     if (!rows.length) return 0;
-    this.set('cursor_activity', String((rows[rows.length - 1] as Row).id));
+    await this.set('cursor_activity', String((rows[rows.length - 1] as Row).id));
     let made = 0;
     for (const r of rows) {
       const d = JSON.parse((r.detail as string) || '{}') as { scope?: string[] };
       if (r.action === 'oauth:consent' && r.status === 'ok') {
-        made += this.emit(
+        made += (await this.emit(
           'agent_connected',
           `외부 에이전트 연결: ${r.target || '이름 없음'}`,
           `${r.actor}가 「${r.target}」에 ${(d.scope ?? []).join(', ')} 권한을 허용했습니다. 모르는 연결이면 설정에서 바로 끊어 주세요.`,
           { client: r.target, scope: d.scope ?? null, ip: r.ip },
           `consent:${r.id}`,
-        )
+        ))
           ? 1
           : 0;
       }
@@ -884,13 +920,13 @@ export class Notifier {
     if (fails.length >= 5) {
       const hour = this.now().toISOString().slice(0, 13);
       const ips = [...new Set(fails.map((r) => (r.ip as string) || '?'))].sort().slice(0, 10);
-      made += this.emit(
+      made += (await this.emit(
         'security',
         `인증 실패 ${fails.length}건`,
         `짧은 시간에 토큰 없음이나 잘못된 로그인 시도가 ${fails.length}건 있었습니다. IP: ${ips.join(', ')}`,
         { count: fails.length, ips },
         `security:${hour}`,
-      )
+      ))
         ? 1
         : 0;
     }
@@ -898,7 +934,7 @@ export class Notifier {
   }
 
   /** 자동매매 체결: 상태 폴더의 events.log에 새로 붙은 체결 줄. 처음 보는 파일은 지금 끝부터 본다. */
-  private scanTrades(): number {
+  private async scanTrades(): Promise<number> {
     if (!this.stateRoot || !existsSync(this.stateRoot)) return 0;
     // 기본 프로필의 봇은 `<종목>/`, 다른 프로필의 봇은 `p<번호>/<종목>/` 아래에 있다.
     const logs: { key: string; label: string; symbol: string; file: string; profile?: string; muted?: boolean }[] = [];
@@ -907,7 +943,7 @@ export class Notifier {
       if (!statSync(dir).isDirectory()) continue;
       const m = /^p(\d+)$/.exec(name);
       if (m) {
-        const pr = this.L.get('SELECT * FROM paper_profiles WHERE id = ?', Number(m[1]));
+        const pr = await this.L.get('SELECT * FROM paper_profiles WHERE id = ?', Number(m[1]));
         for (const sym of readdirSync(dir).sort()) {
           const f = join(dir, sym, 'events.log');
           if (existsSync(f))
@@ -926,15 +962,15 @@ export class Notifier {
     let made = 0;
     for (const { key: logKey, label, symbol, file: f, profile, muted } of logs) {
       const key = `cursor_trade:${logKey}`;
-      const stored = this.get(key);
+      const stored = await this.get(key);
       const pos = stored === null ? -1 : Number.parseInt(stored, 10);
       const size = statSync(f).size;
       if (pos < 0) {
-        this.set(key, String(size)); // 처음 보는 파일은 지금 끝부터 본다.
+        await this.set(key, String(size)); // 처음 보는 파일은 지금 끝부터 본다.
         continue;
       }
       if (size <= pos) {
-        if (size < pos) this.set(key, String(size));
+        if (size < pos) await this.set(key, String(size));
         continue;
       }
       const buf = Buffer.alloc(size - pos);
@@ -944,17 +980,17 @@ export class Notifier {
       } finally {
         closeSync(fd);
       }
-      this.set(key, String(size));
+      await this.set(key, String(size));
       if (muted) continue;
       for (const line of buf.toString('utf8').split(/\r?\n/)) {
         if (` ${line} `.includes(' 체결 ') || line.includes('체결 BUY') || line.includes('체결 SELL')) {
-          made += this.emit(
+          made += (await this.emit(
             'trade',
             `${label} 체결`,
             line.trim().slice(0, 300),
             { symbol, line: line.trim().slice(0, 300), ...(profile && { profile }) },
             `trade:${createHash('sha1').update(`${logKey}:${line}`).digest('hex')}`,
-          )
+          ))
             ? 1
             : 0;
         }
@@ -963,13 +999,13 @@ export class Notifier {
     return made;
   }
 
-  private monthly(now: Date): number {
+  private async monthly(now: Date): Promise<number> {
     const local = kst(now);
     if (local.getUTCDate() !== 1 || local.getUTCHours() < 9) return 0;
     const today = kstDate(now);
     const prev = addDays(`${today.slice(0, 8)}01`, -1).slice(0, 7);
-    if (this.db.prepare('SELECT 1 FROM notify_events WHERE owner = ? AND dedupe = ?').get(OWNER, `monthly:${prev}`)) return 0;
-    const r = monthlyReport(this.L, prev, today);
+    if ((await this.store.recentEvents(OWNER, 1000)).some((e) => e.dedupe === `monthly:${prev}`)) return 0;
+    const r = await monthlyReport(this.L, prev, today);
     if (!r.has_data) return 0;
     const sign = (v: Decimal) => (v.gte(0) ? '+' : '-') + won(v.abs());
     const vs = r.expense_vs_prev;
@@ -997,13 +1033,13 @@ export class Notifier {
       (r.realized_count ? `투자 실현 손익 ${sign(r.realized_pnl)}. ` : '') +
       (r.uncategorized ? `미분류 ${r.uncategorized}건.` : '')
     ).trim();
-    return this.emit(
+    return (await this.emit(
       'monthly_report',
       `${prev} 월간 요약`,
       text,
       { month: prev, income: r.income.toFixed(), expense: r.expense.toFixed(), net_worth: r.net_worth.toFixed() },
       `monthly:${prev}`,
-    )
+    ))
       ? 1
       : 0;
   }
@@ -1017,9 +1053,9 @@ export class Notifier {
   }
 
   async retry(failureId: string, targetId?: string | null) {
-    const failed = this.store
-      .deliveries(OWNER, { state: 'failed', ...(targetId && { targetId }), limit: 200 })
-      .find((d) => d.id === failureId);
+    const failed = (await this.store.deliveries(OWNER, { state: 'failed', ...(targetId && { targetId }), limit: 200 })).find(
+      (d) => d.id === failureId,
+    );
     if (!failed) throw new AlertError('다시 보낼 실패 건이 없습니다');
     return this.lib.retry(OWNER, failureId).catch((e: unknown) => this.alert(e));
   }
@@ -1045,24 +1081,24 @@ export class Notifier {
 
   /** 앱 연결을 끊으면 그 앱의 이벤트 구독도 지운다. 지운 개수를 돌려준다. */
   async dropGrant(grantOwner: string): Promise<number> {
-    const count = this.subscriptionsOf(grantOwner).length;
+    const count = (await this.subscriptionsOf(grantOwner)).length;
     await this.lib.removeSubscriber(OWNER, grantOwner);
     await this.lib.removeReader(OWNER, grantOwner); // 그 연결의 「받을 알림」과 읽은 자리도 지운다
     return count;
   }
 
   /** 연결(grant)별 이벤트 구독. 연결 화면에 보인다. */
-  subscriptionsOf(owner: string) {
-    return this.store
-      .listTargets(OWNER)
-      .filter((t) => t.kind === 'subscription' && t.subscriber === owner)
-      .map((t) => ({
+  async subscriptionsOf(owner: string) {
+    return await mapSeq(
+      (await this.store.listTargets(OWNER)).filter((t) => t.kind === 'subscription' && t.subscriber === owner),
+      async (t) => ({
         grant_id: t.subscriber,
         event_name: t.events?.[0] ?? null,
         verified_at: t.verifiedAt,
         expires_at: t.expiresAt ? new Date(t.expiresAt).toISOString() : null,
-        last_status: this.lastDelivery(t.id)?.status ?? null,
-      }));
+        last_status: (await this.lastDelivery(t.id))?.status ?? null,
+      }),
+    );
   }
 
   /** 웹훅이 없는 앱(Meta Muse 예약 작업)용: 아직 안 읽은 알림을 오래된 것부터. 기본으로 읽음 표시를 한다. */
@@ -1082,7 +1118,7 @@ export class Notifier {
     const savedProfiles = o.subscriber
       ? ((await this.lib.getReader(OWNER, o.subscriber)).meta?.profiles as string[] | undefined)
       : undefined;
-    const tradeOf = (v: ReturnType<Notifier['eventView']>, name: string) => {
+    const tradeOf = (v: Awaited<ReturnType<Notifier['eventView']>>, name: string) => {
       const p = (v.data as { profile?: string }).profile;
       return p ? p === name : v.title.startsWith(`${name} `);
     };
@@ -1097,7 +1133,7 @@ export class Notifier {
       if (o.app && v.kind === 'agent_connected' && (v.data as { client?: string }).client === o.app) return false;
       return true;
     };
-    if (o.subscriber) this.carryReadPosition(o.subscriber);
+    if (o.subscriber) await this.carryReadPosition(o.subscriber);
     const r = await this.lib.unread(OWNER, {
       limit: n,
       markRead,
@@ -1105,8 +1141,7 @@ export class Notifier {
       types: o.kinds?.length ? o.kinds.map((k) => EVENT_NAMES[k] as string) : undefined,
       filter: want,
     });
-    const events = r.events
-      .map((e) => this.store.getEvent(String(e.id)))
+    const events = (await mapSeq(r.events, (e) => this.store.getEvent(String(e.id))))
       .filter((e): e is NotifyEvent => !!e)
       .map((e) => this.unreadView(e));
     return { events, more: r.more };
@@ -1135,14 +1170,14 @@ export class Notifier {
   }
 
   /** hkaimcp 0.10 전에 장부 설정에 두던 연결별 자리(read_pos:<연결>)를 notify.db로 한 번 옮긴다. */
-  private carryReadPosition(subscriber: string): void {
+  private async carryReadPosition(subscriber: string): Promise<void> {
     const key = `read_pos:${subscriber}`;
-    const old = this.get(key);
+    const old = await this.get(key);
     if (!old) return;
     const pos = JSON.parse(old) as { at: string; ids: string[] };
-    if (!this.store.getReadPosition?.(OWNER, subscriber))
-      this.store.setReadPosition?.(OWNER, subscriber, { at: pos.at, ids: pos.ids, updatedAt: nowIso(this.now()) });
-    this.L.run('DELETE FROM settings WHERE key = ?', key);
+    if (!(await this.store.getReadPosition?.(OWNER, subscriber)))
+      await this.store.setReadPosition?.(OWNER, subscriber, { at: pos.at, ids: pos.ids, updatedAt: nowIso(this.now()) });
+    await this.L.run('DELETE FROM settings WHERE key = ?', key);
   }
 
   private unreadView(r: NotifyEvent) {
@@ -1150,22 +1185,18 @@ export class Notifier {
     return { id: v.id, kind: v.kind, title: v.title, text: v.text, data: v.data, created_at: v.created_at, kind_label: v.kind_label };
   }
 
-  history(limit = 50) {
+  async history(limit = 50) {
     const n = Math.min(limit, 200);
-    return this.store
-      .recentEvents(OWNER, n + 50)
-      .filter((e) => e.type !== 'test')
-      .slice(0, n)
-      .map((e) => ({
-        ...this.eventView(e),
-        deliveries: this.store.deliveries(OWNER, { eventId: e.id, limit: 50 }).map((d) => ({
-          target_id: d.targetId,
-          state: d.state,
-          attempts: d.attempts,
-          last_code: d.attempts ? String(d.lastStatus ?? 'network') : null,
-          done_at: d.state === 'queued' ? null : d.updatedAt,
-        })),
-      }));
+    return await mapSeq((await this.store.recentEvents(OWNER, n + 50)).filter((e) => e.type !== 'test').slice(0, n), async (e) => ({
+      ...this.eventView(e),
+      deliveries: (await this.store.deliveries(OWNER, { eventId: e.id, limit: 50 })).map((d) => ({
+        target_id: d.targetId,
+        state: d.state,
+        attempts: d.attempts,
+        last_code: d.attempts ? String(d.lastStatus ?? 'network') : null,
+        done_at: d.state === 'queued' ? null : d.updatedAt,
+      })),
+    }));
   }
 
   /**
@@ -1173,12 +1204,12 @@ export class Notifier {
    * 모든 알림을 dedupe 키·읽음 표시와 함께 옮겨, 같은 알림이 다시 나가지 않고 안 읽은 알림도 그대로 남는다.
    * MCP events 구독은 옮기지 않는다: 앱이 7일 안에 다시 구독한다.
    */
-  private migrate(): void {
-    if (this.get('notify_store_migrated')) return;
-    const has = (table: string) => !!this.L.get("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = ?", table);
+  private async migrate(): Promise<void> {
+    if (await this.get('notify_store_migrated')) return;
+    const has = async (table: string) => !!(await this.L.get("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = ?", table));
     const moved = new Set<string>();
-    if (has('notify_targets')) {
-      for (const r of this.L.all("SELECT * FROM notify_targets WHERE provider != 'mcp'")) {
+    if (await has('notify_targets')) {
+      for (const r of await this.L.all("SELECT * FROM notify_targets WHERE provider != 'mcp'")) {
         const target: NotifyTarget = {
           id: legacyId(String(r.id)),
           owner: OWNER,
@@ -1198,7 +1229,7 @@ export class Notifier {
           createdAt: String(r.created_at),
         };
         if (r.id === 'nt_grok' && !target.verifiedAt) {
-          this.store.setGrokPending(OWNER, {
+          await this.store.setGrokPending(OWNER, {
             owner: OWNER,
             id: randomUUID(),
             url: target.url,
@@ -1208,12 +1239,12 @@ export class Notifier {
           });
           continue;
         }
-        this.store.saveTarget(target);
+        await this.store.saveTarget(target);
         moved.add(String(r.id));
       }
-      if (has('notify_replacements')) {
-        for (const p of this.L.all("SELECT * FROM notify_replacements WHERE target_id = 'nt_grok'")) {
-          this.store.setGrokPending(OWNER, {
+      if (await has('notify_replacements')) {
+        for (const p of await this.L.all("SELECT * FROM notify_replacements WHERE target_id = 'nt_grok'")) {
+          await this.store.setGrokPending(OWNER, {
             owner: OWNER,
             id: String(p.id),
             url: String(p.url),
@@ -1224,15 +1255,15 @@ export class Notifier {
         }
       }
     }
-    if (has('notify_events')) {
+    if (await has('notify_events')) {
       const queued = new Map<string, Row[]>();
-      if (has('notify_deliveries')) {
-        for (const d of this.L.all("SELECT * FROM notify_deliveries WHERE state = 'queued'")) {
+      if (await has('notify_deliveries')) {
+        for (const d of await this.L.all("SELECT * FROM notify_deliveries WHERE state = 'queued'")) {
           if (!moved.has(String(d.target_id))) continue;
           queued.set(String(d.event_id), [...(queued.get(String(d.event_id)) ?? []), d]);
         }
       }
-      for (const e of this.L.all('SELECT * FROM notify_events ORDER BY created_at, rowid')) {
+      for (const e of await this.L.all('SELECT * FROM notify_events ORDER BY created_at, rowid')) {
         const kind = String(e.kind);
         const type = EVENT_NAMES[kind] ?? kind;
         const event: NotifyEvent = {
@@ -1256,21 +1287,30 @@ export class Notifier {
           lastStatus: null,
           updatedAt: nowIso(),
         }));
-        this.store.addEvent(event, deliveries);
+        await this.store.addEvent(event, deliveries);
       }
     }
-    this.set('notify_store_migrated', nowIso(this.now()));
+    await this.set('notify_store_migrated', nowIso(this.now()));
   }
 
   // ---- 반복 ----
   start(intervalMs = 10_000): () => void {
-    this.timer ??= setInterval(() => {
+    let busy = false; // 지난번 훑기가 아직 안 끝났으면 건너뛴다(DB가 느릴 때 겹치지 않게)
+    this.timer ??= setInterval(async () => {
+      if (busy) return;
+      busy = true;
       try {
-        this.scan();
+        await this.scan();
       } catch (e) {
         console.error('alerts scan failed', e);
       }
-      this.deliver().catch((e) => console.error('alerts deliver failed', e));
+      try {
+        await this.deliver();
+      } catch (e) {
+        console.error('alerts deliver failed', e);
+      } finally {
+        busy = false;
+      }
     }, intervalMs);
     this.timer.unref();
     return () => this.stop();

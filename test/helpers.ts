@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
-import { DatabaseSync } from 'node:sqlite';
 import { serve } from '@hono/node-server';
 import type { OAuthClientProvider } from '@modelcontextprotocol/sdk/client/auth.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { OAuthClientInformationMixed, OAuthTokens } from '@modelcontextprotocol/sdk/shared/auth.js';
-import type { PostOptions } from 'hkaimcp';
+import { type PostOptions, sqliteStore } from 'hkaimcp';
 import { AccessVerifier } from '../src/access.ts';
 import { type AppDeps, createApp } from '../src/app.ts';
 import type { Config } from '../src/config.ts';
+import { sqliteDb } from '../src/db.ts';
 import { Ledger } from '../src/ledger.ts';
 import { Notifier } from '../src/notify.ts';
 import { Registry } from '../src/registry.ts';
@@ -47,10 +47,12 @@ export async function startApp(
     clientDocuments?: AppDeps['clientDocuments'];
   } = {},
 ) {
-  const ledger = new Ledger(':memory:');
-  const oauthDb = new DatabaseSync(':memory:');
-  const notifier = new Notifier(ledger, { ...(opts.post && { post: opts.post }) });
-  const registry = new Registry(ledger, { notifier }).add(...ledgerTools, ...notifyTools);
+  const ledger = await Ledger.open(':memory:');
+  const oauthDb = sqliteDb(':memory:');
+  // PostgreSQL로 시험할 때는 로그인·연결 키 표도 장부 DB에 둔다(운영과 같다). OAuth 저장소는 hkaimcp가 따로 시험한다.
+  const authDb = ledger.db.kind === 'postgres' ? ledger.db : oauthDb;
+  const notifier = await new Notifier(ledger, { ...(opts.post && { post: opts.post }) }).init();
+  const registry = (await Registry.create(ledger, { notifier })).add(...ledgerTools, ...notifyTools);
   const access = new AccessVerifier({
     issuer: ISS,
     audience: AUD,
@@ -58,8 +60,12 @@ export async function startApp(
     required: opts.accessRequired ?? true,
     fetchKeys: async () => [jwk as never],
   });
-  let built: ReturnType<typeof createApp> | undefined;
-  const server = serve({ fetch: (r, env) => (built as ReturnType<typeof createApp>).app.fetch(r, env), port: 0, hostname: '127.0.0.1' });
+  let built: Awaited<ReturnType<typeof createApp>> | undefined;
+  const server = serve({
+    fetch: (r, env) => (built as Awaited<ReturnType<typeof createApp>>).app.fetch(r, env),
+    port: 0,
+    hostname: '127.0.0.1',
+  });
   await new Promise<void>((resolve) => server.once('listening', resolve));
   const port = (server.address() as AddressInfo).port;
   const web = `http://127.0.0.1:${port}`;
@@ -75,8 +81,16 @@ export async function startApp(
     trustProxy: opts.trustProxy ?? true,
     ...(opts.mcpToken && { mcpToken: opts.mcpToken }),
   };
-  built = createApp({ config, ledger, registry, oauthDb, access, ...(opts.clientDocuments && { clientDocuments: opts.clientDocuments }) });
-  notifier.grants = () => (built as ReturnType<typeof createApp>).oauth.grants('owner');
+  built = await createApp({
+    config,
+    ledger,
+    registry,
+    authDb,
+    oauthStore: sqliteStore(oauthDb.raw),
+    access,
+    ...(opts.clientDocuments && { clientDocuments: opts.clientDocuments }),
+  });
+  notifier.grants = () => (built as Awaited<ReturnType<typeof createApp>>).oauth.grants('owner');
   // 처음 실행: 소유자 비밀번호를 정하고 그 세션 쿠키로 요청한다.
   const access0 = { 'Cf-Access-Jwt-Assertion': accessToken(), Origin: web };
   const setup = await fetch(`${web}/setup`, {
@@ -98,9 +112,9 @@ export async function startApp(
     accessOnly: access0,
     close: () =>
       new Promise<void>((resolve) =>
-        server.close(() => {
-          ledger.close();
-          oauthDb.close();
+        server.close(async () => {
+          await ledger.close();
+          await oauthDb.close();
           resolve();
         }),
       ),

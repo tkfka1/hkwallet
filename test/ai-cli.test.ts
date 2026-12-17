@@ -55,12 +55,12 @@ describe('구독 AI CLI로 도는 오른쪽 채팅', () => {
     assert.equal(info.configured, true);
     assert.equal(info.cli, 'claude');
     // 코드는 기록에 남지 않는다
-    const logged = app.ledger.all("SELECT detail FROM activity WHERE action = 'api:POST ai/code'");
+    const logged = await app.ledger.all("SELECT detail FROM activity WHERE action = 'api:POST ai/code'");
     assert.ok(logged.length && !JSON.stringify(logged).includes('good-code'));
   });
 
   it('조회 도구는 CLI가 MCP로 불러 실행하고, 대화가 이어진다', async () => {
-    app.ledger.addAccount('월급통장', 'bank', { openingBalance: 1500000, actor: 'test' });
+    await app.ledger.addAccount('월급통장', 'bank', { openingBalance: 1500000, actor: 'test' });
     let r = await post('chat', { text: '안녕' });
     const t0 = await r.json();
     r = await post('chat', { session: t0.session, text: '순자산 얼마야' });
@@ -83,13 +83,13 @@ describe('구독 AI CLI로 도는 오른쪽 채팅', () => {
     assert.equal(t.done, false);
     const card = t.events.find((e: { type: string }) => e.type === 'approval');
     assert.equal(card.name, 'add_account');
-    assert.equal(app.ledger.accounts().filter((a: { name: string }) => a.name === '새 통장').length, 0);
+    assert.equal((await app.ledger.accounts()).filter((a: { name: string }) => a.name === '새 통장').length, 0);
     r = await post('chat/decide', { session: t.session, id: card.id, approve: true });
     const d = await r.json();
     assert.equal(r.status, 200, JSON.stringify(d));
     assert.equal(d.events[0].status, 'success');
     assert.equal(d.events.at(-1).text, '계좌를 추가했습니다.');
-    assert.equal(app.ledger.accounts().filter((a: { name: string }) => a.name === '새 통장').length, 1);
+    assert.equal((await app.ledger.accounts()).filter((a: { name: string }) => a.name === '새 통장').length, 1);
   });
 
   it('턴이 끝난 토큰과 모르는 토큰은 MCP에 들어오지 못한다', async () => {
